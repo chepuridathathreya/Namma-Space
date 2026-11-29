@@ -32,6 +32,8 @@ SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(SCRIPTS_DIR, "..", ".."))
 REMOTE_DIR = os.path.join(REPO_ROOT, "src", "training")
 WORKSPACE = os.path.join(REPO_ROOT, "workspace")
+PIPELINE_DIR = os.path.join(REPO_ROOT, "src", "pipeline")
+sys.path.insert(0, PIPELINE_DIR)
 sys.path.insert(0, SCRIPTS_DIR)
 
 from pack_lingbot_test import find_default_inputs  # noqa: E402
@@ -341,7 +343,7 @@ def main():
     print("[3/4] running build_collision_from_colmap.py (floor + metric scale + collision grid)...")
     subprocess.run([
         sys.executable,
-        os.path.join(SCRIPTS_DIR, "build_collision_from_colmap.py"),
+        os.path.join(PIPELINE_DIR, "build_collision_from_colmap.py"),
         "--sparse", best_dir,
         "--out", world_dir,
         "--name", scene,

@@ -4,148 +4,267 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Technical report | NammaSpace</title>
-<meta name="description" content="Technical report: how NammaSpace turns one phone video into a walkable 3D Gaussian splat scene.">
+<meta name="description" content="Technical report, Round 2 edition: how NammaSpace turns one phone video into a walkable 3D Gaussian splat scene with searchable places and obstacle-aware routes.">
 <link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="report.css">
 </head>
-<body>
+<body class="report">
 <div class="top"><div class="in">
 <a class="site" href="../index.html">NammaSpace</a>
-<div class="tabs"><a href="../index.html">Project</a><a href="../report/index.html" class="on">Report</a><a href="../sop/index.html">SOP</a><a href="../results/index.html">Results</a><a href="../roadmap/index.html">Roadmap</a></div>
+<div class="tabs"><a href="../index.html">Project</a><a href="../report/index.html" class="on">Report</a><a href="../research/index.html">Research</a><a href="../sop/index.html">SOP</a><a href="../results/index.html">Results</a><a href="../roadmap/index.html">Roadmap</a></div>
 </div></div>
-<div class="page">
-<h1>NammaSpace Technical Report</h1>
-<p class="authors">Matrix <span class="sep">|</span> <a href="https://github.com/chepuridathathreya">Chepuri Dathatreya</a></p>
-<p class="small">IIT Techfest 2026, NammaSpace challenge &middot; 28 October 2026</p>
+
+<main class="doc">
+<p class="eyebrow">Technical report &middot; Round 2 edition</p>
+<h1>NammaSpace: Walkable, Searchable Digital Twins from a Single Phone Video</h1>
+<p class="byline">Team Matrix<span class="sep">|</span><a href="https://github.com/chepuridathathreya">Chepuri Dathatreya</a><span class="sep">|</span>IIT Techfest 2026, NammaSpace challenge<span class="sep">|</span>Updated 29 November 2026 (first edition 28 October)</p>
+
 <nav class="toc" aria-label="Contents">
-      <a href="#summary">1. Summary</a>
-      <a href="#capture">2. Capture and frame selection</a>
-      <a href="#poses">3. Camera poses</a>
-      <a href="#world">4. Floor, scale and the world frame</a>
-      <a href="#training">5. Gaussian splat training</a>
-      <a href="#finish">6. Alignment, cleaning and compression</a>
-      <a href="#collision">7. Collision</a>
-      <a href="#viewer">8. The web viewer</a>
-      <a href="#results">9. Results</a>
-      <a href="#problems">10. Problems we met and how we handled them</a>
-      <a href="#repro">11. Reproducibility</a>
-      <a href="#limits">12. Limitations and next steps</a>
-      <a href="#refs">References</a>
-    </nav>
+  <div class="group">Overview</div>
+  <a href="#summary">Summary</a>
+  <a href="#pipeline">1. Pipeline at a glance</a>
+  <div class="group">Part I &middot; Reconstruction</div>
+  <a href="#capture">2. Capture and frame selection</a>
+  <a href="#poses">3. Camera poses</a>
+  <a href="#world">4. Floor, scale and world frame</a>
+  <a href="#training">5. Gaussian splat training</a>
+  <a href="#finish">6. Alignment, cleaning and export</a>
+  <a href="#collision">7. Collision</a>
+  <div class="group">Part II &middot; Places and navigation</div>
+  <a href="#places">8. Place data and tagging</a>
+  <a href="#search">9. Search and spatial index</a>
+  <a href="#pathfinding">10. Pathfinding</a>
+  <a href="#interface">11. Interface and transitions</a>
+  <a href="#testing">12. Testing</a>
+  <div class="group">Part III &middot; Results</div>
+  <a href="#results">13. Results</a>
+  <a href="#lingbot">14. Experiment: LingBot</a>
+  <a href="#research">15. What we researched</a>
+  <a href="#problems">16. Problems and fixes</a>
+  <a href="#repro">17. Reproducibility</a>
+  <a href="#limits">18. Limitations</a>
+  <a href="#refs">References</a>
+</nav>
 
-    <h2 id="summary">1. Summary</h2>
-    <p>The goal is a <em>walkable digital twin</em>: a copy of a real room that looks real and that a person can walk through in a browser, without hand modelling and without a depth scanner. The input is one ordinary phone video of a slow walk through the room. The output is a static website of a few megabytes.</p>
-    <p>The system has two parts that are kept deliberately separate. A <strong>3D Gaussian splat</strong> [1] draws the room. A <strong>collision grid</strong> built from the scan decides where the viewer can stand. A splat is made of translucent blobs and has no solid surfaces, so appearance and physics need separate representations.</p>
-
-    <figure>
-      <img src="../img/hero_sparse.jpg" width="2400" height="800" alt="Sparse COLMAP reconstructions of two scenes with the camera path in red">
-      <figcaption>Figure 1. Sparse COLMAP reconstructions with the camera path (red dots): Room (left) and a longer hallway and bedroom capture, v3 (right). Ceiling points removed. Rendered with our own point renderer from the world-frame point files the pipeline writes.</figcaption>
-    </figure>
-
-    <h2 id="capture">2. Capture and frame selection</h2>
-    <p>A phone video is filmed landscape at a steady height, held about at chest or eye level and tilted slightly down, with focus and exposure locked, walking slowly (about half a metre per second) along one continuous path that ends where it started. Raising the phone toward the ceiling in a second lap bent an early capture, so the rule is one lap at one height.</p>
-    <p>A video has many more frames than a reconstruction needs, and some are blurred by hand shake. The frame picker scores <em>every</em> frame for sharpness using the variance of its Laplacian on a reduced copy, divides the video into half-second windows, and keeps the sharpest frame of each window. Frames keep their original colour: an early version measured sharpness on a greyscale copy and accidentally saved that grey copy, which produced grey scenes, so the pipeline now checks the colour of the frames and refuses to continue if they are grey. Frames are scaled to at most 1920 pixels wide.</p>
-
-    <h2 id="poses">3. Camera poses</h2>
-    <p>COLMAP [2] runs feature extraction, matching and mapping. Because the input is a video, each frame is matched with its neighbours in time, which suits sequential data. The mapper solves every camera position, the lens model and a sparse set of 3D points together. A health check then counts the frames that were placed, keeps the largest model, warns when fewer than 80% of the frames are placed or when the walk breaks into two large pieces, and stops below 40%. Poses are final once solved and are never re-run.</p>
-    <p>COLMAP is the slowest step on a laptop. For the Room scene (613 frames) preparation took about 21 minutes. A 7-minute capture with 883 frames took 87 minutes, mostly bundle adjustment on the CPU.</p>
-
-    <h2 id="world">4. Floor, scale and the world frame</h2>
-    <p>COLMAP's coordinates are arbitrary: they have no up direction and no units. A video also cannot measure gravity, so the floor is found from the data. A plane is fitted to the lowest points under the walking path, which gives the up direction and sets the floor to height zero. The scale is then set by assuming the phone was 1.4 m above the floor. This is an assumption we have not checked with a tape measure, so metre figures are approximate. The result is a recipe, <code>world.json</code>, with a scale, a rotation and a translation that maps COLMAP coordinates into a shared <em>world frame</em> in metres with Y up.</p>
-    <p>Sanity checks print where known objects land (a bed surface should be 0.45 to 0.55 m and a ceiling 2.5 to 3.1 m), and the script stops if the camera up directions disagree, which happens when the phone was not held upright. The fixed phone height is an assumption, not a measurement, and is listed under limitations.</p>
-
-    <h2 id="training">5. Gaussian splat training</h2>
-    <p>Training uses nerfstudio [3] with the <code>splatfacto</code> method and the gsplat library [4], for 30,000 steps at full image size. Every frame is used for training except those held out for scoring. The images are cached on the CPU automatically when there are more than 500 frames, which does not change quality. The Room run took 819 s on an NVIDIA RTX PRO 6000 Blackwell GPU with a peak of 16,251 MiB of GPU memory measured over the whole card, so about 16 GB or more is a sensible requirement at full 1080p. We did not train on a smaller card.</p>
-    <p>The export is a PLY with one row per Gaussian: position, colour, opacity, three scales stored as logarithms and a rotation. The Room scene has 541,337 Gaussians after 7,444 almost-transparent ones were dropped.</p>
-
-    <h2 id="finish">6. Alignment, cleaning and compression</h2>
-    <p>nerfstudio re-centres, rotates and rescales a scene for training and records it in <code>dataparser_transforms.json</code>. The finishing step reverses that transform and then applies <code>world.json</code>, so the splat lands in the same metric frame as the collision grid, with positions, rotations and sizes all transformed. It then <em>checks</em> the alignment by measuring how far the Gaussians are from the real COLMAP points, and it stops rather than publish a scene whose median distance exceeds 0.4 m.</p>
-    <p>Cleaning removes almost transparent Gaussians, absurdly large ones, and floaters more than 1.2 m from anything the cameras saw. Glossy floors and wardrobes cannot be modelled as mirrors, so training invents ghost copies of reflected objects below the floor; everything more than 12 cm under the floor, and anything above 3.3 m, is deleted. The remaining Gaussians are sorted most-important-first by opacity times size, which means a file prefix is always the best subset. They are packed into our own <code>.qsplat</code> format, 17 bytes per Gaussian (positions as three 16-bit values, scales, colour with opacity and rotation as 8-bit values) and gzip-compressed. The Room splat is about 8 MB.</p>
-
-    <h2 id="collision">7. Collision</h2>
-    <p>The collision grid has 10 cm cells. A cell is <em>occupied</em> when at least three points lie in it between 0.15 m and 1.7 m above the floor, which captures walls and furniture. Free space comes from the cells near where the camera walked and floor cells seen near that path, and anything within 20 cm of the walked path cannot be an obstacle. A 25 cm margin, the player's radius, is added around obstacles to give the <em>blocked</em> grid, and unreachable pockets are blocked.</p>
-    <p>The trained splat is a second, independent source of evidence. A second map is built from the cleaned splat, the two are combined, only the connected region that contains the walked path is kept, and a cell also stays blocked when the splat map sees a solid obstacle there. The step stops if the walked path or the start point would end up blocked. On the Room scene this removed 17 of 430 walkable cells (to 413) while the walked path stayed 100% walkable.</p>
-    <div class="grid">
-      <figure><img src="../img/room_map.png" width="852" height="782" alt="Room collision grid" class="map"><figcaption>Figure 2a. Room collision grid, 430 walkable cells (published before the splat-obstacle rule).</figcaption></figure>
-      <figure><img src="../img/hallway_map.png" width="1286" height="1076" alt="Hallway collision grid" class="map"><figcaption>Figure 2b. Hallway and Bedroom collision grid, 1,576 walkable cells. Walkable cells are green, obstacles orange, the blocked margin grey, the blue dot is the start.</figcaption></figure>
-    </div>
-
-    <h2 id="viewer">8. The web viewer</h2>
-    <p>The viewer is plain static files with no build step. It decodes the <code>.qsplat</code> and draws the Gaussians with our own WebGL2 renderer, sorting them back to front every moment so translucent blobs blend correctly. Movement is first-person with W A S D, mouse look, run and jump. Every frame it tries to move the viewer and, if the target cell is blocked, slides along the wall instead. A live map drawn from the collision grid shows walkable floor, obstacles, the position and the viewing cone. Buttons set how many splats are drawn (250k, 500k or all), which works because the file is sorted best-first.</p>
-    <figure>
-      <img src="../img/viewer_ui.jpg" width="1280" height="720" alt="The viewer with live map and controls" loading="lazy">
-      <figcaption>Figure 3. The viewer in the Room scene, with the live map at the bottom left and the grouped controls bar.</figcaption>
-    </figure>
-    <p>Frame rate depends on how many Gaussians are drawn and on which GPU the browser actually uses. On a laptop with both an integrated and a discrete GPU, Windows may run the browser on the integrated one. We saw 24 to 38 fps with all splats on the integrated GPU and 170 to 180 fps on the RTX 3060 laptop GPU. These are informal single-machine observations with all splats drawn, not a standardized benchmark: browser version, resolution, test length and camera path were not controlled, so they do not guarantee the same speed on other hardware. A web page cannot choose the GPU, so the viewer measures its frame rate about 2.5 seconds after loading and, below 35 fps, steps down through lower splat counts and render resolutions and tells the user.</p>
-
-    <h2 id="results">9. Results</h2>
-    <p>Scores are measured on held-out frames: for the hallway run every eighth frame was held out (109 of 868). Settings and timings for each scene are in its training report in the repository.</p>
-    <div class="wrap">
-      <table>
-        <thead><tr><th>Scene</th><th>Frames</th><th>Gaussians</th><th>PSNR</th><th>SSIM</th><th>LPIPS</th><th>Training</th><th>Walkable floor</th></tr></thead>
-        <tbody>
-          <tr><td>Room</td><td class="n">613</td><td class="n">541,337</td><td class="n">27.14 dB</td><td class="n">0.913</td><td class="n">0.191</td><td class="n">819 s</td><td class="n">4.3 m&sup2;</td></tr>
-          <tr><td>Hallway and Bedroom (v2)</td><td class="n">868</td><td class="n">650,654</td><td class="n">26.46 dB</td><td class="n">0.874</td><td class="n">0.244</td><td class="n">995 s</td><td class="n">15.8 m&sup2;</td></tr>
-          <tr><td>Early Bedroom</td><td class="n">not recorded</td><td class="n">700,000 shown</td><td class="n">&ndash;</td><td class="n">&ndash;</td><td class="n">&ndash;</td><td class="n">&ndash;</td><td class="n">8.1 m&sup2;</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="small">The walkable floor is the area your body centre can reach after the 25 cm margin, so it is smaller than the room. Within the hallway family, a first run scored 23.56 dB with 709 frames and the improved run 26.46 dB with 868 frames; the Room is a different scene, so that comparison shows pipeline progress rather than a like-for-like gain. The Early Bedroom was captured before the evaluation step existed.</p>
-
-    <h2 id="problems">10. Problems we met and how we handled them</h2>
-    <p>The scenes are a progression, and each one exposed a fault that changed the pipeline. Some faults are fixed and some are only reduced. Both kinds are listed.</p>
-
-    <h3>Capture</h3>
-    <ul>
-      <li><strong>Early Bedroom, ceiling not captured.</strong> The walk was at eye level and never looked up, and a plain white ceiling gives COLMAP few points to lock onto, so the ceiling rendered black. This was a capture fault, not a rendering fault.</li>
-      <li><strong>First hallway and bedroom capture, doubled walls.</strong> The video included a second lap with the phone raised toward the ceiling. COLMAP placed the same wall in two slightly different places, which gave bent doors and a double window. We now film one continuous lap at one height.</li>
-      <li><strong>Room, ceiling and corners.</strong> To improve coverage of the ceiling and corners we added a separate set of about 25 still photos. They were taken with the same phone and lens as the video, in landscape, at the same resolution and proportions, from the same height and in the same lighting, so that COLMAP can match each photo to the video frames. The pipeline reads them from their own folder and adds them to the frame set. The ceiling is still the weakest part of every scene.</li>
-      <li><strong>Hallway and Bedroom, v2 and v3.</strong> The ceiling is still weak, and glossy floors and wardrobes reflect the lights. A splat can only imitate a reflection with ghost copies, so we remove the ones that fall below the floor. For v3 we filmed a separate 4K ceiling pass, but it is not merged and v3 is not published, because merging it has to be tested as its own experiment.</li>
-    </ul>
-
-    <h3>Software</h3>
-    <ul>
-      <li><strong>Grey frames.</strong> A blur filter saved a greyscale copy of each frame, so COLMAP and the first splat were grey. Both steps now check that the frames really have colour and stop if they do not.</li>
-      <li><strong>A fake splat.</strong> An early test converted raw COLMAP points straight into a splat file. That is not trained, so it was removed and the rule is that a splat always comes from real training.</li>
-      <li><strong>Two scenes on one website.</strong> Two captures on one site do not belong together. One video is now one scene and one website.</li>
-      <li><strong>Silent no-ops.</strong> The half-size image folder did nothing, the training profiles only ran the plain method, and a wrong header meant the compressed splat file never opened. Each was fixed, and the profile fix has only been syntax-checked.</li>
-      <li><strong>Viewer faults.</strong> Pressing 2 on a scene without a mesh gave a black screen, a late depth-sort result occasionally drew a scrambled frame, and collision first worked only near the walked path. We fixed the first two and now combine the camera path with a map built from the splat itself for the third.</li>
-    </ul>
-
-    <h3>Compute and GPU</h3>
-    <ul>
-      <li><strong>Laptop.</strong> A 6 GB RTX 3060 with about 14 GB of RAM can run COLMAP but not splat training. A training crash we first blamed on the graphics driver was the laptop running out of RAM, so training now runs only on a remote GPU machine. COLMAP itself is slow on a laptop, 87 minutes for the 883-frame capture, mostly on the CPU. The Room, with 613 sharpest-frame picks, took about 21 minutes.</li>
-      <li><strong>Remote GPU.</strong> The first remote machine was replaced by one with an RTX PRO 6000 Blackwell card. That card needs CUDA 12.8 builds, so the CUDA 12.1 setup in the nerfstudio repository does not work on it, and we built a matching environment. Newer PyTorch also needs a loading flag for nerfstudio 1.1.5. The machine is shared, and another user's job once slowed a run to 235 s instead of 123 s, so each report records what else was running. The system may stop very long jobs under memory pressure, and a user-service workaround is written down but has not been needed or tested. Files move between machines through a shared drive.</li>
-      <li><strong>Browser frame rate.</strong> On a laptop with two GPUs the browser may run on the integrated one, which gave 24 to 38 fps against 170 to 180 fps on the RTX 3060. A web page cannot choose the GPU, so the viewer measures its frame rate and lowers detail with a message when it is slow.</li>
-      <li><strong>Not yet verified.</strong> The one-machine training path has not been run on a separate clean GPU machine.</li>
-    </ul>
-
-    <h2 id="repro">11. Reproducibility</h2>
-    <p>The repository contains the three scenes, the pipeline and a small test sample. One script runs everything on one machine.</p>
-<pre>python run_all.py --check     # list missing requirements
-python run_all.py --test      # bundled sample, short training
-python run_all.py --video my_walkthrough.mp4</pre>
-    <p>Requirements are Linux or WSL2, an NVIDIA GPU with 16 GB or more, 20 GB of free disk, ffmpeg, COLMAP 3.9 or newer and nerfstudio with gsplat. Tested so far: the preparation and finishing steps on Windows, training on Linux in our two-machine setup, and the requirement check and finishing step on the bundled sample. The one-machine training run has not yet been tried on a separate clean GPU machine.</p>
-
-    <h2 id="limits">12. Limitations and next steps</h2>
-    <ul>
-      <li><strong>Ceilings and unseen areas</strong> are rough or dark because the camera barely saw them.</li>
-      <li><strong>Collision is two-dimensional.</strong> It stops the viewer at walls and furniture but does not model stairs or overhangs.</li>
-      <li><strong>Scale is assumed</strong> from a 1.4 m phone height, not measured from a reference object, so real-world dimensions are approximate.</li>
-      <li><strong>Collision is derived, not surveyed.</strong> The grid comes automatically from the camera path, sparse points and splat evidence. It has not been validated against measured walls, furniture or doorways, so it is a believable walking boundary, not surveyed geometry.</li>
-      <li><strong>Quality depends on the capture.</strong> A fast or non-continuous walk reduces the number of frames COLMAP can place.</li>
-      <li><strong>Training needs a large GPU</strong> (about 16 GB), which is why our own setup trains on a separate machine.</li>
-    </ul>
-    <p>Planned next: points of interest placed on the same grid the live map reads, a navigation method between them, an AI model to make reconstruction faster and more robust, a way to fill areas the camera never saw, an augmented reality view, and stronger collision where the two sources of evidence disagree.</p>
-
-    <h2 id="refs">References</h2>
-    <ol class="refs">
-      <li>B. Kerbl, G. Kopanas, T. Leimk&uuml;hler, G. Drettakis. 3D Gaussian Splatting for Real-Time Radiance Field Rendering. ACM Transactions on Graphics (SIGGRAPH), 2023.</li>
-      <li>J. L. Sch&ouml;nberger, J.-M. Frahm. Structure-from-Motion Revisited. CVPR, 2016.</li>
-      <li>M. Tancik et al. Nerfstudio: A Modular Framework for Neural Radiance Field Development. ACM SIGGRAPH, 2023.</li>
-      <li>V. Ye et al. gsplat: An Open-Source Library for Gaussian Splatting. arXiv:2409.06765, 2024.</li>
-    </ol>
-  
+<div class="abstract" id="summary">
+<strong class="k">Summary</strong>
+One ordinary phone video of a slow walk through a home becomes a photoreal 3D Gaussian splat that anyone can walk through in a web browser. A separate 10 cm collision grid, built from the scan itself, stops the visitor at walls and furniture. Round 2 adds named places that can be tagged, searched by name, other names or with typos, and reached by an A* route drawn on the same walkable floor. On the best scene, a 4K capture of a hallway and bedroom, the splat reaches 29.12 dB PSNR on frames held out from training after 26 minutes on a free cloud GPU.
 </div>
+
+<div class="stats">
+  <div><b>29.12 dB</b><span>held-out PSNR, 4K scene (SSIM 0.912)</span></div>
+  <div><b>15</b><span>tagged places, all with a stand spot</span></div>
+  <div><b>26 min</b><span>training on a free T4 GPU</span></div>
+  <div><b>35 / 35</b><span>automated route and place tests pass</span></div>
+</div>
+
+<h2 id="pipeline"><span class="num">1</span>Pipeline at a glance</h2>
+<p>The system keeps two representations of the same room deliberately separate. A <strong>3D Gaussian splat</strong> [1] draws the room: hundreds of thousands of soft, coloured, translucent blobs fitted to the real frames. A splat has no solid surfaces, so a <strong>collision grid</strong> decides where a person can stand. The places, the search and the routes of Round 2 all work on that same grid, so a route can never pass through something the visitor would bump into.</p>
+<figure><img src="../img/r2/architecture.svg" alt="Pipeline: phone video, prepare, train, finish, tag places, web viewer" loading="lazy" style="background:#fff"><figcaption><b>Figure 1.</b> The pipeline. STEP 1 and STEP 3 run on a laptop, STEP 2 on a free cloud GPU, STEP 4 in the browser.</figcaption></figure>
+<div class="wrap"><table>
+<thead><tr><th>Step</th><th>What it does</th><th>Output</th></tr></thead>
+<tbody>
+<tr><td>1. Prepare</td><td>Keeps the sharpest frame of every half second, solves camera poses with COLMAP, finds the floor, sets the metric scale and builds a first collision grid from the camera path.</td><td><code>bundle.zip</code></td></tr>
+<tr><td>2. Train</td><td>Trains the splat for 30,000 steps with nerfstudio and scores it on held-out frames.</td><td><code>splat.ply</code></td></tr>
+<tr><td>3. Finish</td><td>Moves the splat into the metric world frame, removes floaters and mirror ghosts, compresses it and merges a second collision map built from the splat.</td><td><code>.spz</code>, <code>collision.json</code></td></tr>
+<tr><td>4. Tag places</td><td>A browser editor: aim at an object, press <span class="kbd">T</span>, name it. Every place is checked against the walkable grid before it is saved.</td><td><code>pois.json</code></td></tr>
+</tbody></table></div>
+
+<p class="part">Part I &middot; Reconstruction</p>
+
+<h2 id="capture"><span class="num">2</span>Capture and frame selection</h2>
+<p>The phone is held landscape at a steady height, about chest or eye level and tilted slightly down, with focus and exposure locked, while walking slowly (about half a metre per second) along one continuous path that ends where it started. Raising the phone toward the ceiling in a second lap bent an early capture, so the rule is one lap at one height. Separate still photos of corners and the ceiling are added when coverage is thin.</p>
+<p>A video has many more frames than reconstruction needs, and some are blurred by hand shake. The frame picker scores every frame for sharpness with the variance of its Laplacian on a reduced copy, splits the video into half-second windows and keeps the sharpest frame of each. Frames keep their original colour, and the pipeline refuses to continue if they turn out grey, a fault that once produced grey scenes.</p>
+<p>The best scene so far is a 4K capture: a 3840 &times; 2160 video of 7 min 43 s plus 79 extra photos. The picker kept 937 sharp frames at 1920 &times; 1080; 47 half-second windows had no sharp frame.</p>
+
+<h2 id="poses"><span class="num">3</span>Camera poses</h2>
+<p>COLMAP [2] extracts features, matches each frame with its neighbours in time, and solves every camera position, the lens model and a sparse set of 3D points together. A health check keeps the largest model, warns when fewer than 80% of the images are placed or when the walk breaks into two pieces, and stops below 40%.</p>
+<p>For the 4K scene COLMAP placed 954 of 1,016 images (94%), including all 79 photos, with 143,053 points. It is the slowest step: 50 min 7 s on a laptop CPU, of which the mapper took 40 min 36 s. We tested the faster global mapper GLOMAP [5] on the same capture. Its mapper took 15 minutes against 40 and placed 994 images against 954, but the scene trained from it scored 0.5 dB lower (28.60 against 29.12 dB) and was thinner in places, so the default mapper stays. A faster replacement based on a neural network is the subject of the experiment in <a href="#lingbot">Section 14</a>.</p>
+<figure class="fig2">
+  <img src="../img/r2/colmap4k_sparse_a.jpg" width="1400" height="788" alt="Sparse COLMAP reconstruction of the 4K scene, view 1" loading="lazy">
+  <img src="../img/r2/colmap4k_sparse_b.jpg" width="1400" height="788" alt="Sparse COLMAP reconstruction of the 4K scene, view 2" loading="lazy">
+</figure>
+<p class="tabcap" style="margin-top:-12px"><b>Figure 2.</b> The 4K scene after COLMAP: 954 registered cameras (red) and 143,053 sparse points.</p>
+
+<h2 id="world"><span class="num">4</span>Floor, scale and the world frame</h2>
+<p>COLMAP coordinates have no up direction and no units, and a video cannot measure gravity, so the floor is found from the data. A plane is fitted to the lowest points under the walking path, which gives the up direction and puts the floor at height zero. The scale comes from assuming the phone was held 1.4 m above the floor. The result, <code>world.json</code>, maps COLMAP coordinates into a shared world frame in metres with Y up. Sanity checks print where known objects land (a bed surface should sit at 0.45 to 0.55 m, a ceiling at 2.5 to 3.1 m), and the step stops if the camera up directions disagree.</p>
+
+<h2 id="training"><span class="num">5</span>Gaussian splat training</h2>
+<p>Training uses nerfstudio [3] with the <code>splatfacto</code> method and the gsplat library [4] for 30,000 steps, with every frame used except those held out for scoring. In Round 1 it ran on a shared lab GPU (the Room scene took 819 s on an RTX PRO 6000). Since Round 2 it runs in two notebooks on the free NVIDIA T4 GPUs of Google Colab and Kaggle, so no special hardware is needed. On a T4 the images are used at half size (1920 &times; 1080 for the 4K capture) and cached in CPU memory to fit the 16 GB card.</p>
+<p>For the 4K scene both platforms gave the same quality: Kaggle 1,448 s and 29.12 dB, Colab 1,534 s and 29.12 dB with 394,846 Gaussians. The Colab result is the published one because it looked slightly sharper in the viewer.</p>
+
+<h2 id="finish"><span class="num">6</span>Alignment, cleaning and export</h2>
+<p>nerfstudio re-centres and rescales a scene for training. The finishing step reverses that transform and applies <code>world.json</code>, so the splat lands in the same metric frame as the collision grid, then checks the alignment against the real COLMAP points and refuses to publish if the median distance exceeds 0.4 m.</p>
+<p>Cleaning removes almost transparent and absurdly large Gaussians and floaters far from anything the cameras saw. Glossy floors and wardrobes make training invent mirror copies of objects below the floor; everything more than 12 cm under the floor and above 3.3 m is deleted (3,640 ghosts in the 4K scene). The 4K site shows 344,084 Gaussians in full colour (spherical harmonics of degree 3) in a single 13.0 MiB <code>.spz</code> file drawn with Spark [6] on three.js [7]. A compact 5.4 MB base-colour file sorted most-important-first remains as a fallback.</p>
+
+<h2 id="collision"><span class="num">7</span>Collision</h2>
+<p>The collision grid has 10 cm cells. A cell is an obstacle when at least three points lie in it between 0.15 m and 1.7 m above the floor. Free space comes from where the camera walked and the floor seen near that path. A 25 cm margin, the visitor's radius, is added around obstacles, and pockets that cannot be reached are blocked. A second map is built from the cleaned splat itself; the two are combined and only the region connected to the walked path is kept. The step stops if the walked path or the start point would end up blocked.</p>
+<p>In the 4K scene the camera-path map had 1,065 walkable cells, the splat map 983, and the combined map 1,131 (about 11.3 m&sup2; of reachable floor). Each obstacle cell also stores its height (the tallest is 2.31 m), so the viewer can draw fences at their real height.</p>
+<figure><img src="../img/r2/grid_overlay.jpg" width="1400" height="788" alt="Collision grid drawn over the 4K scene" loading="lazy"><figcaption><b>Figure 3.</b> The collision grid drawn into the 4K scene (press <span class="kbd">M</span>): obstacles in red with their real height, the safety margin hatched.</figcaption></figure>
+
+<p class="part">Part II &middot; Places and navigation</p>
+
+<h2 id="places"><span class="num">8</span>Place data and tagging</h2>
+<p>A place (point of interest) is one entry in <code>site/assets/pois.json</code>, which the scene's <code>manifest.json</code> names. Positions are in the same metric world frame as the splat and the grid, so no conversion is needed anywhere.</p>
+<pre><code>{ "id": "fridge", "name": "Fridge",
+  "aliases": ["refrigerator", "freezer", "cooler", "water cans", "kitchen"],
+  "category": "appliance", "x": 0.5, "y": 1.15, "z": -1.35,
+  "description": "Grey refrigerator in the kitchen corner, next to the water cans",
+  "stand": { "x": -0.08, "z": -1.1 } }</code></pre>
+<p><code>x</code>, <code>y</code>, <code>z</code> are in metres with <code>y</code> as height. <code>aliases</code> hold other names people use (for example "almirah" for the wardrobe). <code>stand</code> is where a visitor should end up; without it the viewer picks a walkable spot about 1.2 m in front of the place.</p>
+<p>Places are tagged in STEP 4, which opens the scene in a browser editor. You walk to an object, aim the centre dot at it and press <span class="kbd">T</span>, then fill in the name, other names, category and description. <span class="kbd">V</span> moves the chosen place to the dot, and <em>Stand here</em> records the visitor's spot. <em>Save to project</em> sends the file to a small local server that checks every place against the walkable grid, backs up the old file and writes the new one.</p>
+<p>The 4K scene has 15 places in six categories (furniture, appliance, fixture, electrical, door and room), all with a stand spot. The Room and the older hallway scene have 6 each.</p>
+<figure><img src="../img/r2/step4_editor.jpg" width="1400" height="788" alt="The STEP 4 place editor" loading="lazy"><figcaption><b>Figure 4.</b> The STEP 4 editor: the list of places at the top, the form for the chosen place below it, and the save and download buttons.</figcaption></figure>
+
+<h2 id="search"><span class="num">9</span>Search and spatial index</h2>
+<p>Search runs entirely in the browser in <code>poi.js</code>. The query and every name are normalised (lower case, accents and punctuation removed), then each place gets the best score over its name and aliases:</p>
+<div class="wrap"><table>
+<thead><tr><th>Match</th><th class="n">Score</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Exact name or alias</td><td class="n">100</td><td>"fridge" &rarr; Fridge</td></tr>
+<tr><td>Name starts with the query</td><td class="n">85</td><td>"ward" &rarr; Wardrobe</td></tr>
+<tr><td>A word of the name matches</td><td class="n">up to 80</td><td>"cabinet" &rarr; Kitchen Wall Cabinet</td></tr>
+<tr><td>Category</td><td class="n">50</td><td>"electrical" &rarr; WiFi Router</td></tr>
+<tr><td>Description</td><td class="n">25</td><td>"grey" &rarr; Fridge</td></tr>
+<tr><td>Typo: 1 letter off for queries up to 4 letters, 2 for longer</td><td class="n">16</td><td>"swich" &rarr; Switchboard</td></tr>
+</tbody></table></div>
+<p>Results with equal scores are ordered by <em>walking</em> distance, not straight-line distance, taken from a distance field computed on the walkable grid from where the visitor stands.</p>
+<p>For things that depend on position, places are kept in a spatial hash of 2 m &times; 2 m buckets. Each frame the viewer asks only the nearby buckets which places lie within 12 m (to draw their labels, with names shown within 7 m), and each place card lists up to four other places within 3 m as "Nearby". This avoids checking every place on every frame and keeps working as scenes grow.</p>
+<figure class="fig4">
+  <img src="../img/r2/phone_alias.jpg" width="520" height="1125" alt="Search for almirah finds Wardrobe" loading="lazy">
+  <img src="../img/r2/phone_typo.jpg" width="520" height="1125" alt="Search for swich finds Switchboard" loading="lazy">
+  <img src="../img/r2/phone_card.jpg" width="520" height="1125" alt="Place card for the Switchboard" loading="lazy">
+  <img src="../img/r2/phone_arrived.jpg" width="520" height="1125" alt="Arrived at the Switchboard" loading="lazy">
+</figure>
+<p class="tabcap" style="margin-top:-12px"><b>Figure 5.</b> On a phone, left to right: "almirah" finds the Wardrobe through an alias; the typo "swich" finds the Switchboard; its place card with walking distance and time; arrival.</p>
+
+<h2 id="pathfinding"><span class="num">10</span>Pathfinding</h2>
+<p>Routes are planned with A* [8] in <code>nav.js</code> on the same 10 cm collision grid that stops the visitor at walls:</p>
+<ul>
+<li><strong>Graph.</strong> Every walkable cell is a node with eight neighbours. Straight steps cost 1 and diagonal steps &radic;2. A diagonal step is refused when either cell beside it is blocked, so routes never cut a corner.</li>
+<li><strong>Heuristic.</strong> The octile distance, which is exact on an obstacle-free 8-connected grid, so A* stays optimal while exploring few cells. The open list is a binary heap.</li>
+<li><strong>Clearance.</strong> The grid already includes the 25 cm body margin, so every cell on the route keeps the visitor's whole body clear of obstacles.</li>
+<li><strong>Endpoints.</strong> The route starts at the nearest walkable cell to the visitor and ends at the place's stand spot. Only cells connected to the entrance count, so a route can never lead into a sealed pocket.</li>
+<li><strong>Smoothing.</strong> The staircase of cells is reduced to its corners with a line-of-sight test that walks the grid cell by cell, so the drawn path is short and natural but still only crosses walkable cells.</li>
+</ul>
+<p>The route is drawn on the floor as a ribbon of moving chevrons and on the live map. <em>Walk there</em> (<span class="kbd">G</span>) moves the visitor along it under the normal collision rules; <em>Fly there</em> (<span class="kbd">F</span>) glides the camera straight to the place.</p>
+<figure><img src="../img/r2/route_astar.jpg" width="1400" height="788" alt="A* route drawn on the floor around obstacles to the Bedroom Window" loading="lazy"><figcaption><b>Figure 6.</b> A route to the Bedroom Window (6.8 m, about 5 s) drawn on the walkable floor with the collision grid shown: obstacles in red, the safety margin hatched. The place card lists nearby places.</figcaption></figure>
+
+<h2 id="interface"><span class="num">11</span>Interface and transitions</h2>
+<div class="wrap"><table>
+<thead><tr><th>Action</th><th>Desktop</th><th>Phone</th></tr></thead>
+<tbody>
+<tr><td>Find a place</td><td><span class="kbd">/</span> or <span class="kbd">Ctrl</span>+<span class="kbd">K</span></td><td>Find a place button</td></tr>
+<tr><td>Pick a place</td><td>Click its label or map pin, or aim and press <span class="kbd">E</span></td><td>Tap a label or result</td></tr>
+<tr><td>Walk there / fly there / clear</td><td><span class="kbd">G</span> / <span class="kbd">F</span> / <span class="kbd">X</span></td><td>Buttons on the place card</td></tr>
+<tr><td>Move and look</td><td><span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> and the mouse</td><td>Joystick and drag</td></tr>
+</tbody></table></div>
+<p>Picking a place opens a card with its category, description, walking distance and time, and nearby places. On arrival the camera turns to face the place and shows only the destination label. On phones the bottom card covers part of the screen, so the arrival view lifts the camera aim to keep the place visible above the card. Phones with weak GPUs get a lower level of detail automatically after a short frame-rate check.</p>
+<figure><img src="../img/r2/places_overview.jpg" width="1400" height="788" alt="The 4K scene with place labels" loading="lazy"><figcaption><b>Figure 7.</b> The 4K scene with place labels, the live map at the top left and the Find a place button.</figcaption></figure>
+
+<h2 id="testing"><span class="num">12</span>Testing</h2>
+<p>35 automated checks run with the Node.js test runner on the real scene grids and place files (<code>node --test "tests/*.test.js"</code>). They check, among other things, that every place has a reachable stand spot within 2.5 m, that a walkable route joins every pair of places, that a hand-written stand spot is used when it is walkable, and that every place is found by its own name. All 35 pass. On 25 November every arrival was also checked by hand on desktop and at phone size, and the site was tried on real phones, including a low-end one.</p>
+
+<p class="part">Part III &middot; Results and experiments</p>
+
+<h2 id="results"><span class="num">13</span>Results</h2>
+<p>Scores are measured on frames held out from training. Higher PSNR and SSIM and lower LPIPS are better.</p>
+<div class="wrap"><table>
+<thead><tr><th>Scene</th><th class="n">Frames</th><th class="n">Gaussians</th><th class="n">PSNR</th><th class="n">SSIM</th><th class="n">LPIPS</th><th class="n">Training</th><th class="n">Places</th></tr></thead>
+<tbody>
+<tr class="best"><td>Hallway and bedroom, 4K</td><td class="n">937</td><td class="n">394,846</td><td class="n">29.12 dB</td><td class="n">0.912</td><td class="n">0.144</td><td class="n">1,534 s, T4</td><td class="n">15</td></tr>
+<tr><td>Room</td><td class="n">613</td><td class="n">541,337</td><td class="n">27.14 dB</td><td class="n">0.913</td><td class="n">0.191</td><td class="n">819 s</td><td class="n">6</td></tr>
+<tr><td>Hallway and bedroom</td><td class="n">868</td><td class="n">650,654</td><td class="n">26.46 dB</td><td class="n">0.874</td><td class="n">0.244</td><td class="n">995 s</td><td class="n">6</td></tr>
+<tr><td>Early bedroom</td><td class="n">&ndash;</td><td class="n">700,000 shown</td><td class="n">&ndash;</td><td class="n">&ndash;</td><td class="n">&ndash;</td><td class="n">&ndash;</td><td class="n">&ndash;</td></tr>
+</tbody></table></div>
+<p class="tabcap">The 4K scene used 937 video frames plus 79 photos. The Early bedroom predates scoring. Settings and timings for every scene are in its <code>notes/TRAINING_REPORT.md</code> in the repository.</p>
+
+<h2 id="lingbot"><span class="num">14</span>Experiment: LingBot as a faster replacement for COLMAP</h2>
+<p>COLMAP takes about 50 minutes on a laptop for the 4K scene. LingBot-Map [9] is a neural network that predicts camera positions and a point cloud directly from the frames in a few minutes on a GPU. We built a bridge that packs the sharpest frames, runs LingBot-Map v1 on a free T4, converts its output into COLMAP files with the floor, scale and collision grid, and trains with the normal STEP 2 notebook.</p>
+<div class="wrap"><table>
+<thead><tr><th>Camera solving</th><th class="n">Solve time</th><th class="n">Frames</th><th class="n">Training</th><th class="n">PSNR</th><th class="n">SSIM</th><th class="n">LPIPS</th></tr></thead>
+<tbody>
+<tr class="best"><td>COLMAP (published)</td><td class="n">50 min 7 s, CPU</td><td class="n">954</td><td class="n">25 min 34 s</td><td class="n">29.12 dB</td><td class="n">0.912</td><td class="n">0.144</td></tr>
+<tr><td>LingBot v1, default training</td><td class="n">4 min 42 s, T4</td><td class="n">240</td><td class="n">18 min 5 s</td><td class="n">20.98 dB</td><td class="n">0.687</td><td class="n">0.281</td></tr>
+<tr><td>LingBot v1, pose refinement</td><td class="n">same poses</td><td class="n">240</td><td class="n">61 min 8 s</td><td class="n">18.63 dB</td><td class="n">0.670</td><td class="n">0.338</td></tr>
+</tbody></table></div>
+<p>Camera solving was about ten times faster, but the scenes scored about 8 dB lower and look softer, with more stray Gaussians. The comparison is not equal: the LingBot runs used 240 frames and no photos, against 954 images for COLMAP. Pose refinement also moves only the training cameras, so its held-out score may understate it. Because quality is judged first, the published scenes stay on COLMAP, and the LingBot code lives apart in <a href="https://github.com/chepuridathathreya/Namma-Space/tree/main/experimental/lingbot"><code>experimental/lingbot</code></a> with its own report.</p>
+<figure class="wide">
+  <div class="fig3">
+    <div><div class="colhead">COLMAP (published)</div><img src="../img/r2/cmp_colmap_hallway.jpg" width="1280" height="720" alt="Hallway from the COLMAP scene" loading="lazy"></div>
+    <div><div class="colhead">LingBot, default</div><img src="../img/r2/cmp_lingbot_hallway.jpg" width="1280" height="720" alt="Hallway from the LingBot scene" loading="lazy"></div>
+    <div><div class="colhead">LingBot, pose refinement</div><img src="../img/r2/cmp_poseopt_hallway.jpg" width="1280" height="720" alt="Hallway from the LingBot scene with pose refinement" loading="lazy"></div>
+    <img src="../img/r2/cmp_colmap_bedroom.jpg" width="1280" height="720" alt="Bedroom from the COLMAP scene" loading="lazy">
+    <img src="../img/r2/cmp_lingbot_bedroom.jpg" width="1280" height="720" alt="Bedroom from the LingBot scene" loading="lazy">
+    <img src="../img/r2/cmp_poseopt_bedroom.jpg" width="1280" height="720" alt="Bedroom from the LingBot scene with pose refinement" loading="lazy">
+  </div>
+  <figcaption><b>Figure 8.</b> The same two viewpoints in the three scenes. Pose refinement looks cleaner than the default LingBot run in the hallway, but the bedroom stays softer than COLMAP in both.</figcaption>
+</figure>
+<figure style="max-width:420px"><img src="../img/r2/lingbot_topdown.jpg" width="520" height="520" alt="LingBot-Map camera path and point cloud from above" loading="lazy"><figcaption><b>Figure 9.</b> LingBot-Map's camera path and point cloud from above: 238 frames solved in 235.7 s on a T4.</figcaption></figure>
+
+<h2 id="research"><span class="num">15</span>What we researched</h2>
+<p>Before each choice we looked at the alternatives. The full list, with what we found and why each was or was not used, is on the <a href="../research/index.html">Research</a> page. The decisions that shaped the system:</p>
+<div class="wrap"><table>
+<thead><tr><th>Option</th><th>Outcome</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>GLOMAP global mapper</td><td>Tested, not adopted</td><td>2.7 times faster mapping, but 0.5 dB lower quality.</td></tr>
+<tr><td>LingBot-Map</td><td>Tested, kept experimental</td><td>Ten times faster poses, 8 dB lower quality (Section 14).</td></tr>
+<tr><td>VGGT, MASt3R, Depth Anything 3</td><td>Not used</td><td>Same job as LingBot; licences unclear or accuracy unproven on our captures.</td></tr>
+<tr><td>3DGS-Enhancer, Difix3D</td><td>Not used</td><td>Built for sparse captures; 3DGS-Enhancer needs about 60 GB of GPU memory, Difix3D has a research-only licence.</td></tr>
+<tr><td>DN-Splatter, 2DGS</td><td>Not used</td><td>Version clashes with our stack.</td></tr>
+<tr><td>SuperSplat viewer</td><td>Not used</td><td>The only viewer with walking and collision built in, but our places and routes would have to be ported.</td></tr>
+<tr><td>Spark renderer</td><td>Used</td><td>Full-colour splats on three.js, so our own movement, collision, places and routes stay unchanged.</td></tr>
+</tbody></table></div>
+
+<h2 id="problems"><span class="num">16</span>Problems we met and how we handled them</h2>
+<h3>Capture</h3>
+<ul>
+<li><strong>Ceiling never filmed.</strong> The first bedroom was walked at eye level, so the ceiling rendered black. Extra still photos of corners and the ceiling are now part of every capture, though the ceiling is still the weakest area.</li>
+<li><strong>Doubled walls.</strong> A second lap with the phone raised made COLMAP place one wall twice. The rule is now one continuous lap at one height.</li>
+<li><strong>Kitchen ceiling floaters.</strong> Filters for needle-shaped and ceiling Gaussians gave no visible gain because the cause is thin camera coverage, not training. They were not shipped.</li>
+</ul>
+<h3>Software</h3>
+<ul>
+<li><strong>Grey frames.</strong> A blur filter once saved greyscale frames. Both early steps now check for colour and stop.</li>
+<li><strong>A fake splat.</strong> An early test turned raw COLMAP points into a splat file. It was removed: a published splat always comes from real training.</li>
+<li><strong>Places hidden on phones.</strong> On arrival the bottom card covered the place. The arrival view now aims above the card, and every place checked at phone size stays visible on arrival.</li>
+<li><strong>Wrong run packaged on the cloud.</strong> Training runs in the background, so a stopped notebook cell could leave an old run going and package it under a new name. The notebooks now stop any old run first and package the newest one under the profile that actually trained.</li>
+</ul>
+<h3>Compute</h3>
+<ul>
+<li><strong>Laptop limits.</strong> A 6 GB laptop GPU cannot train a splat. Training first moved to a shared lab GPU and then to free Colab and Kaggle T4s, which also makes the pipeline reproducible without special hardware.</li>
+<li><strong>Browser frame rate.</strong> On laptops with two GPUs the browser may use the weak one. A web page cannot choose the GPU, so the viewer measures its frame rate and lowers the detail with a message when it is slow.</li>
+</ul>
+
+<h2 id="repro"><span class="num">17</span>Reproducibility</h2>
+<p>Everything is in the <a href="https://github.com/chepuridathathreya/Namma-Space">public repository</a>. To view a scene locally:</p>
+<pre><code>git clone https://github.com/chepuridathathreya/Namma-Space
+cd Namma-Space/scenes/hallway-bedroom-4k/site
+python -m http.server 8766        # then open http://localhost:8766/</code></pre>
+<p>To build a new scene: run STEP 1 on a computer, train with a notebook from <code>src/training/</code> on Colab or Kaggle, finish with STEP 3 and tag places with STEP 4. Windows launchers are in <code>scripts/windows/</code>, and the full steps are in <code>docs/run-guide.md</code>. On one Linux machine with a 16 GB NVIDIA GPU, <code>python run_all.py --video my_walk.mp4</code> runs the whole pipeline.</p>
+
+<h2 id="limits"><span class="num">18</span>Limitations</h2>
+<ul>
+<li><strong>Unseen areas</strong>, mostly ceilings, are rough because the camera barely saw them.</li>
+<li><strong>Scale is assumed</strong> from a 1.4 m phone height, not measured, so distances and walking times are approximate.</li>
+<li><strong>Navigation is on one floor.</strong> The grid is two-dimensional and does not model stairs.</li>
+<li><strong>Collision is derived, not surveyed.</strong> It comes from the scan and has not been checked against measured walls and doorways.</li>
+</ul>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li>B. Kerbl, G. Kopanas, T. Leimk&uuml;hler, G. Drettakis. 3D Gaussian Splatting for Real-Time Radiance Field Rendering. ACM Transactions on Graphics (SIGGRAPH), 2023.</li>
+<li>J. L. Sch&ouml;nberger, J.-M. Frahm. Structure-from-Motion Revisited. CVPR, 2016.</li>
+<li>M. Tancik et al. Nerfstudio: A Modular Framework for Neural Radiance Field Development. ACM SIGGRAPH, 2023.</li>
+<li>V. Ye et al. gsplat: An Open-Source Library for Gaussian Splatting. arXiv:2409.06765, 2024.</li>
+<li>L. Pan, D. Bar&aacute;th, M. Pollefeys, J. L. Sch&ouml;nberger. Global Structure-from-Motion Revisited. ECCV, 2024.</li>
+<li>Spark, a Gaussian splat renderer for three.js. <a href="https://github.com/sparkjsdev/spark">github.com/sparkjsdev/spark</a>.</li>
+<li>three.js, a JavaScript 3D library. <a href="https://threejs.org/">threejs.org</a>.</li>
+<li>P. E. Hart, N. J. Nilsson, B. Raphael. A Formal Basis for the Heuristic Determination of Minimum Cost Paths. IEEE Transactions on Systems Science and Cybernetics, 1968.</li>
+<li>LingBot-Map. <a href="https://github.com/Robbyant/lingbot-map">github.com/Robbyant/lingbot-map</a>.</li>
+</ol>
+</main>
+
 <div class="foot">NammaSpace &middot; IIT Techfest 2026 &middot; <a href="https://namma-space.pages.dev/">live demo</a> &middot; <a href="https://github.com/chepuridathathreya/Namma-Space">code</a></div>
 <script src="../scroll.js"></script>
 </body>

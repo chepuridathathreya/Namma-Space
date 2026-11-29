@@ -26,13 +26,13 @@ This folder contains the standalone **LingBot-Map (`v1` / `v2`)** test notebooks
 ### Stage A — Pack Video & Extra Photos Locally (~8.4 MB instead of 4.17 GB)
 
 ```bash
-python src/pipeline/pack_lingbot_test.py
+python experimental/lingbot/pack_lingbot_test.py
 ```
 
 Or specify custom paths:
 
 ```bash
-python src/pipeline/pack_lingbot_test.py --video path/to/video.mp4 --photos path/to/photos
+python experimental/lingbot/pack_lingbot_test.py --video path/to/video.mp4 --photos path/to/photos
 ```
 
 Output: `workspace/to_gpu/<video>_lingbot_test.zip` (`188` sharpest video frames + up to `50` extra photos at `768 px` wide).
@@ -41,16 +41,16 @@ Output: `workspace/to_gpu/<video>_lingbot_test.zip` (`188` sharpest video frames
 
 ### Stage B — Run LingBot-Map on Kaggle or Google Colab (~4 Minutes)
 
-#### On Kaggle (`src/training/LINGBOT_TEST_kaggle.ipynb`)
+#### On Kaggle (`experimental/lingbot/LINGBOT_TEST_kaggle.ipynb`)
 1. `kaggle.com > Datasets > New Dataset` (Private) -> upload `*_lingbot_test.zip` from `workspace/to_gpu/`.
-2. `Code > New Notebook > File > Import Notebook` -> pick `src/training/LINGBOT_TEST_kaggle.ipynb`.
+2. `Code > New Notebook > File > Import Notebook` -> pick `experimental/lingbot/LINGBOT_TEST_kaggle.ipynb`.
 3. Right sidebar: **Input > Add Input** (your dataset), **Accelerator > GPU T4 x2**, **Internet > On**.
 4. Run all cells.
 5. Download `/kaggle/working/lingbot_<scene>_v1_result.zip` (via Output panel `⋮ -> Download` or a `%cd /kaggle/working` `FileLink(...)` cell).
 
-#### On Google Colab (`src/training/LINGBOT_TEST_colab.ipynb`)
+#### On Google Colab (`experimental/lingbot/LINGBOT_TEST_colab.ipynb`)
 1. Upload `*_lingbot_test.zip` to Google Drive `My Drive > namma > lingbot_test`.
-2. Open `colab.research.google.com > File > Upload notebook` -> pick `src/training/LINGBOT_TEST_colab.ipynb`.
+2. Open `colab.research.google.com > File > Upload notebook` -> pick `experimental/lingbot/LINGBOT_TEST_colab.ipynb`.
 3. **Runtime > Change runtime type > L4 / A100** (for `v2`) or **T4 GPU** (for `v1`).
 4. Run all cells -> download `lingbot_<scene>_<v1|v2>_result.zip` from Drive.
 
@@ -60,7 +60,7 @@ Output: `workspace/to_gpu/<video>_lingbot_test.zip` (`188` sharpest video frames
 
 **If you used the fast `*_lingbot_test.zip`:**
 ```bash
-python src/pipeline/lingbot_to_step2.py \
+python experimental/lingbot/lingbot_to_step2.py \
   --lingbot-zip "C:\Users\...\Downloads\lingbot_hallway_test_v1_result.zip" \
   --frames-zip "workspace/to_gpu/vid_20261114_142211_lingbot_test.zip" \
   --scene hallway_lingbot
@@ -68,7 +68,7 @@ python src/pipeline/lingbot_to_step2.py \
 
 **If you ran Colab/Kaggle on uncompressed raw video + raw photos (no `--frames-zip`):**
 ```bash
-python src/pipeline/lingbot_to_step2.py \
+python experimental/lingbot/lingbot_to_step2.py \
   --lingbot-zip "C:\Users\...\Downloads\lingbot_hallway_test_v1_result(1).zip" \
   --scene hallway_colab
 ```

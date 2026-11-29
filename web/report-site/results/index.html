@@ -10,7 +10,7 @@
 <body>
 <div class="top"><div class="in">
 <a class="site" href="../index.html">NammaSpace</a>
-<div class="tabs"><a href="../index.html">Project</a><a href="../report/index.html">Report</a><a href="../sop/index.html">SOP</a><a href="../results/index.html" class="on">Results</a><a href="../roadmap/index.html">Roadmap</a></div>
+<div class="tabs"><a href="../index.html">Project</a><a href="../report/index.html">Report</a><a href="../research/index.html">Research</a><a href="../sop/index.html">SOP</a><a href="../results/index.html" class="on">Results</a><a href="../roadmap/index.html">Roadmap</a></div>
 </div></div>
 <div class="page">
 <h1>Results</h1>
@@ -18,26 +18,38 @@
 <h2>Evaluation</h2>
 <div class="wrap"><table>
 <tr><th>Scene</th><th>Frames</th><th>Gaussians</th><th>PSNR</th><th>SSIM</th><th>LPIPS</th><th>Training</th><th>Walkable floor</th></tr>
-<tr><td>Room</td><td class="n">613</td><td class="n">541,337</td><td class="n"><b>27.14 dB</b></td><td class="n"><b>0.913</b></td><td class="n"><b>0.191</b></td><td class="n">819 s</td><td class="n">4.3 m&sup2;</td></tr>
+<tr><td>Hallway and Bedroom, 4K</td><td class="n">937</td><td class="n">394,846</td><td class="n"><b>29.12 dB</b></td><td class="n">0.912</td><td class="n"><b>0.144</b></td><td class="n">1,534 s (T4)</td><td class="n">11.3 m&sup2;</td></tr>
+<tr><td>Room</td><td class="n">613</td><td class="n">541,337</td><td class="n">27.14 dB</td><td class="n"><b>0.913</b></td><td class="n">0.191</td><td class="n">819 s</td><td class="n">4.3 m&sup2;</td></tr>
 <tr><td>Hallway and Bedroom (v2)</td><td class="n">868</td><td class="n">650,654</td><td class="n">26.46 dB</td><td class="n">0.874</td><td class="n">0.244</td><td class="n">995 s</td><td class="n">15.8 m&sup2;</td></tr>
 <tr><td>Early Bedroom</td><td class="n">not recorded</td><td class="n">700,000 shown</td><td class="n">&ndash;</td><td class="n">&ndash;</td><td class="n">&ndash;</td><td class="n">&ndash;</td><td class="n">8.1 m&sup2;</td></tr>
 </table></div>
 <p class="small">PSNR and SSIM: higher is better. LPIPS: lower is better. Scores are measured on frames held out from training. The walkable floor is the area your body centre can reach after the 25 cm margin, so it is smaller than the room. The Early Bedroom predates our evaluation step, so no held-out figures exist for it.</p>
-<p>Training used one NVIDIA RTX PRO 6000 Blackwell GPU. Peak memory was about 16 GB for the Room, measured over the whole card. Within the hallway family, a first run scored 23.56 dB with 709 frames and the improved run 26.46 dB with 868 frames. The Room is a different scene, so that comparison shows pipeline progress rather than a like-for-like gain.</p>
+<p>The Room and Hallway v2 were trained on one NVIDIA RTX PRO 6000 Blackwell GPU; peak memory was about 16 GB for the Room, measured over the whole card. The 4K scene was trained on a free NVIDIA T4 on Google Colab (1,534 s) with half-size images; the same run on Kaggle took 1,448 s and scored the same 29.12 dB. The 4K scene also used 79 extra photos and a different walk, so its gain over v2 cannot be credited to one change. Within the hallway family, a first run scored 23.56 dB with 709 frames and the improved run 26.46 dB with 868 frames. The Room is a different scene, so that comparison shows pipeline progress rather than a like-for-like gain.</p>
 
 <h2>Frame rate in the browser</h2>
 <p>On a laptop with both an integrated and a discrete GPU the browser may run on the integrated one. With all splats drawn we saw 24 to 38 fps on the integrated GPU and 170 to 180 fps on the RTX 3060 laptop GPU. These are informal single-machine observations with all splats drawn, not a standardized benchmark: browser version, resolution, test length and camera path were not controlled, so they do not guarantee the same speed on other hardware. A web page cannot choose the GPU, so the viewer measures its frame rate about 2.5 seconds after loading and, below 35 fps, steps down to fewer splats and a lower render resolution and says so.</p>
 
 <h2>The viewer</h2>
-<figure><img src="../img/viewer_ui.jpg" width="1280" height="720" alt="The viewer with the live map and the controls bar" loading="lazy"><figcaption>The viewer in the Room scene: first-person walking with grid collision, a live map drawn from the collision grid at the bottom left, and the controls bar.</figcaption></figure>
-<p>Try it: <a href="https://namma-space.pages.dev/room/">Room</a>, <a href="https://namma-space.pages.dev/hallway/">Hallway and Bedroom</a>, <a href="https://namma-space.pages.dev/bedroom/">Early Bedroom</a>.</p>
+<figure><img src="../img/r2/places_overview.jpg" width="1400" height="788" alt="The viewer in the 4K scene with place labels and the live map" loading="lazy"><figcaption>The viewer in the 4K Hallway and Bedroom scene: first-person walking with grid collision, place labels, the live map at the top left and the Find a place button.</figcaption></figure>
+<p>Try it: <a href="https://namma-space.pages.dev/hallway-4k/">Hallway and Bedroom 4K</a>, <a href="https://namma-space.pages.dev/room/">Room</a>, <a href="https://namma-space.pages.dev/hallway/">Hallway and Bedroom</a>, <a href="https://namma-space.pages.dev/bedroom/">Early Bedroom</a>.</p>
+
+<h2 id="places">Places and navigation (Round 2)</h2>
+<p>Each scene can carry named places. A visitor searches for one by name, by another name or with a typo, opens its card and follows an A* route on the walkable floor. Details are in Part II of the <a href="../report/index.html#places">technical report</a>.</p>
+<div class="wrap"><table>
+<tr><th>Scene</th><th>Places</th><th>Categories</th><th>Stand spots</th></tr>
+<tr><td>Hallway and Bedroom, 4K</td><td class="n">15</td><td>furniture, appliance, fixture, electrical, door, room</td><td class="n">15 of 15</td></tr>
+<tr><td>Room</td><td class="n">6</td><td>furniture, electrical, appliance, room</td><td class="n">6 of 6</td></tr>
+<tr><td>Hallway and Bedroom (v2)</td><td class="n">6</td><td>furniture, appliance, electrical</td><td class="n">automatic</td></tr>
+</table></div>
+<p>35 automated checks run on the real scene grids and place files, and all pass. They check that every place has a reachable stand spot within 2.5 m, that a walkable route joins every pair of places, and that every place is found by its own name.</p>
+<figure><img src="../img/r2/route_astar.jpg" width="1400" height="788" alt="A* route drawn on the walkable floor to the Bedroom Window" loading="lazy"><figcaption>A route to the Bedroom Window (6.8 m, about 5 s) drawn on the walkable floor, with obstacles in red and the safety margin hatched.</figcaption></figure>
 
 <h2>Collision grids</h2>
 <div class="grid">
-<figure><img class="map" src="../img/room_map.png" width="852" height="782" alt="Room collision grid" loading="lazy"><figcaption>Room, 430 walkable cells (published before the splat-obstacle rule, which removes 17 cells)</figcaption></figure>
-<figure><img class="map" src="../img/hallway_map.png" width="1286" height="1076" alt="Hallway and bedroom collision grid" loading="lazy"><figcaption>Hallway and Bedroom (v2), 1,576 walkable cells. The blue dot is the start.</figcaption></figure>
+<figure><img class="map" src="../img/hallway4k_map.png" width="534" height="420" alt="Hallway and bedroom 4K collision grid" loading="lazy"><figcaption>Hallway and Bedroom, 4K, 1,131 walkable cells: walkable (green), furniture (orange), walls (red), margin (dark), walked path (yellow)</figcaption></figure>
+<figure><img class="map" src="../img/room_map.png" width="852" height="782" alt="Room collision grid" loading="lazy"><figcaption>Room, 430 walkable cells (published before the splat-obstacle rule, which removes 17 cells): walkable (green), obstacle (orange), blocked margin (grey)</figcaption></figure>
 </div>
-<p class="small">Cells are 10 cm. Green is walkable, orange an obstacle and grey the blocked margin around obstacles.</p>
+<p class="small">Cells are 10 cm.</p>
 
 <h2 id="experiments">Experiments so far</h2>
 <p>The scenes on the site are a progression of captures, and each one changed the pipeline. This is the full list, including the ones that went wrong.</p>
@@ -49,6 +61,11 @@
 <tr><td>Hallway and Bedroom, v2</td><td>868 colour frames, 30,000 steps, 995 s</td><td>26.46 dB, SSIM 0.874, LPIPS 0.244. Hallway strong, bedroom end rougher. Live at <a href="https://namma-space.pages.dev/hallway/">/hallway/</a></td><td>Showed that the fixed pipeline works on a longer capture</td></tr>
 <tr><td>Room, v1</td><td>613 frames chosen by the sharpest-frame picker, 30,000 steps, 819 s</td><td>27.14 dB, SSIM 0.913, LPIPS 0.191, our best scene. Live at <a href="https://namma-space.pages.dev/room/">/room/</a></td><td>The sharpest-frame picker became the default</td></tr>
 <tr><td>Hallway and Bedroom, v3</td><td>4K capture on 25 October, 706 frames placed, COLMAP about 26 minutes, trained on the remote GPU PC</td><td>No held-out score recorded yet and not published on the site</td><td>A separate ceiling pass was filmed but is kept as its own experiment and is not merged yet</td></tr>
+
+<tr><td>Hallway and Bedroom, 4K</td><td>4K video, 7 min 43 s, plus 79 photos on 14 November; 937 frames picked, COLMAP placed 954 of 1,016 images in 50 min; trained on a free T4</td><td>29.12 dB, SSIM 0.912, LPIPS 0.144, our best scene. Live at <a href="https://namma-space.pages.dev/hallway-4k/">/hallway-4k/</a></td><td>Training moved to free Colab and Kaggle GPUs; the 4K scene became the main demo and carries 15 places</td></tr>
+<tr><td>GLOMAP global mapper</td><td>Same 4K capture with COLMAP's faster global mapper, 16 November</td><td>Mapper 15 min against 40, 994 images placed against 954, but 28.60 dB against 29.12 and thinner areas</td><td>Not adopted; kept as an off-by-default option</td></tr>
+<tr><td>Kitchen ceiling filters</td><td>Filters for needle-shaped and ceiling Gaussians in the 4K kitchen, 25 November</td><td>No visible gain</td><td>Not shipped: the cause is thin camera coverage of the kitchen ceiling, not training</td></tr>
+<tr><td>LingBot-Map instead of COLMAP</td><td>A neural network solved the camera poses of 240 frames in under 5 minutes on a T4, 29 November</td><td>About ten times faster, but 18.6 to 21.0 dB against 29.12</td><td>Kept apart in <code>experimental/lingbot</code>; published scenes stay on COLMAP. See the <a href="../report/index.html#lingbot">report</a></td></tr>
 </table></div>
 <p class="small">Held-out scores are in the table above. v3 is listed so the record is complete; we do not claim it is better or worse than v2.</p>
 

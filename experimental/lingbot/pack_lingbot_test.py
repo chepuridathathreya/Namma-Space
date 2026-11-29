@@ -16,6 +16,8 @@ from PIL import Image, ImageOps
 
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(SCRIPTS_DIR, "..", ".."))
+PIPELINE_DIR = os.path.join(REPO_ROOT, "src", "pipeline")
+sys.path.insert(0, PIPELINE_DIR)
 sys.path.insert(0, SCRIPTS_DIR)
 
 from select_sharp_frames import select_frames  # noqa: E402

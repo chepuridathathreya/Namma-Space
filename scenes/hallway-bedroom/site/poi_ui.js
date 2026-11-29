@@ -88,11 +88,10 @@
     function updateLabels() {
       const pose = viewer.pose(), width = window.innerWidth, height = window.innerHeight;
       const inRange = new Set(index.within(pose.x, pose.z, LABEL_RANGE));
-      const here = selected && route && route.metres < ARRIVE_DISTANCE;
       let best = null, bestGap = AIM_RADIUS;
       placed.forEach(function (entry) {
         const poi = entry.poi, label = entry.label;
-        let shown = entry === selected || (inRange.has(poi) && !here);
+        let shown = entry === selected || inRange.has(poi);
         if (shown) {
           projected.set(poi.x, poi.y, poi.z).applyMatrix4(camera.matrixWorldInverse);
           shown = projected.z < -0.1;

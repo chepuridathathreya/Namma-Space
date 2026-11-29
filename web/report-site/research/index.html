@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research | NammaSpace</title>
+<meta name="description" content="The projects, papers and tools we looked at while building NammaSpace, what we found, and why we did or did not use each one.">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../report/report.css">
+</head>
+<body class="report">
+<div class="top"><div class="in">
+<a class="site" href="../index.html">NammaSpace</a>
+<div class="tabs"><a href="../index.html">Project</a><a href="../report/index.html">Report</a><a href="../research/index.html" class="on">Research</a><a href="../sop/index.html">SOP</a><a href="../results/index.html">Results</a><a href="../roadmap/index.html">Roadmap</a></div>
+</div></div>
+
+<main class="doc">
+<p class="eyebrow">Research log</p>
+<h1>What we researched, and why</h1>
+<p class="byline">Team Matrix<span class="sep">|</span>Updated 29 November 2026</p>
+<p>These are the outside projects, papers and tools we looked at while building NammaSpace, what we found, and why each was or was not used. Nothing here was run on our data unless the outcome says <em>Tested</em> or <em>Used</em>. It is meant as a starting point for anyone working on the same problem: turning a phone video of a real room into a scene you can walk through in a browser.</p>
+<p class="tabcap"><span class="pill used">Used</span> part of the published system &nbsp; <span class="pill tested">Tested</span> run on our captures &nbsp; <span class="pill no">Not used</span> ruled out from what is published</p>
+
+<h2 id="core"><span class="num">1</span>The stack we use</h2>
+<div class="wrap"><table class="research">
+<thead><tr><th>Project</th><th>What it is</th><th>Outcome</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td><a href="https://colmap.github.io/">COLMAP</a></td><td>Structure from motion: camera poses and sparse points from images.</td><td><span class="pill used">Used</span></td><td>The most accurate pose source we tested. STEP 1.</td></tr>
+<tr><td><a href="https://github.com/nerfstudio-project/nerfstudio">nerfstudio</a> (splatfacto) and <a href="https://github.com/nerfstudio-project/gsplat">gsplat</a></td><td>Gaussian splat training and its CUDA rasteriser.</td><td><span class="pill used">Used</span></td><td>Open source, runs on a free 16 GB T4, scores held-out frames. STEP 2.</td></tr>
+<tr><td><a href="https://github.com/graphdeco-inria/gaussian-splatting">3D Gaussian Splatting</a></td><td>The original method and reference code.</td><td><span class="pill used">Used</span></td><td>The algorithm behind our training; read to understand the data layout.</td></tr>
+<tr><td><a href="https://github.com/sparkjsdev/spark">Spark</a> on <a href="https://threejs.org/">three.js</a></td><td>A Gaussian splat renderer for three.js.</td><td><span class="pill used">Used</span></td><td>Full-colour splats while our own movement, collision, places and routes stay unchanged.</td></tr>
+</tbody></table></div>
+
+<h2 id="poses"><span class="num">2</span>Faster reconstruction and camera poses</h2>
+<p>COLMAP is the slowest step (about 50 minutes for the 4K scene on a laptop), so we looked hardest here.</p>
+<div class="wrap"><table class="research">
+<thead><tr><th>Project</th><th>What we found</th><th>Outcome</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/Robbyant/lingbot-map">LingBot-Map</a> (<a href="https://github.com/Robbyant/lingbot-map-v2">v2</a>)</td><td>A neural network that predicts camera poses and a point cloud from frames. Apache-2.0. On our 4K capture v1 solved 240 frames in under 5 minutes on a T4, about ten times faster than COLMAP, but the trained scene scored 18.6 to 21.0 dB against 29.1 dB. v2 needs a newer GPU than a T4.</td><td><span class="pill tested">Tested</span></td><td>Too large a quality loss for now. Kept in <a href="https://github.com/chepuridathathreya/Namma-Space/tree/main/experimental/lingbot"><code>experimental/lingbot</code></a>; see report Section 14.</td></tr>
+<tr><td><a href="https://github.com/colmap/glomap">GLOMAP</a></td><td>COLMAP's global mapper. On the 4K scene the mapper took 15 minutes against 40 and placed 994 images against 954.</td><td><span class="pill tested">Tested</span></td><td>The scene scored 0.5 dB lower (28.60 against 29.12) and was thinner in places. Kept as an off-by-default option.</td></tr>
+<tr><td><a href="https://github.com/facebookresearch/vggt">VGGT</a></td><td>Feed-forward model for poses, depth and points. Original weights believed non-commercial.</td><td><span class="pill no">Not used</span></td><td>Licence unclear, and not tested on our captures.</td></tr>
+<tr><td><a href="https://github.com/ubc-vision/solv3r">Solv3R</a></td><td>Feed-forward poses, intrinsics, depth and COLMAP export. Research-only weights; resizes images to about 504 px.</td><td><span class="pill no">Not used</span></td><td>Licence, and accuracy at our image size is unproven.</td></tr>
+<tr><td><a href="https://github.com/facebookresearch/map-anything">MapAnything</a></td><td>Pose model with Apache weights, COLMAP export and metric scale.</td><td><span class="pill no">Not used</span></td><td>Not tested on our captures; COLMAP placed 94% of the 4K images.</td></tr>
+<tr><td><a href="https://github.com/KosmoResearch/Kosmo-GFM">Kosmo-GFM</a></td><td>Pose, depth and point model of 1.65 to 1.77 billion parameters. The pipeline behind its speed claims is not released.</td><td><span class="pill no">Not used</span></td><td>Speed claims cannot be reproduced from what is released.</td></tr>
+<tr><td><a href="https://github.com/ByteDance-Seed/Depth-Anything-3">Depth Anything 3</a>, <a href="https://github.com/naver/mast3r">MASt3R</a>, <a href="https://github.com/naver/dust3r">DUSt3R</a>, <a href="https://github.com/yyfz/Pi3">Pi3</a>, <a href="https://github.com/facebookresearch/fast3r">Fast3R</a></td><td>Other feed-forward pose models.</td><td><span class="pill no">Not used</span></td><td>None was shown to beat COLMAP's accuracy for our use.</td></tr>
+<tr><td><a href="https://cphjsn.github.io/deep-ba/">Deep-BA</a></td><td>A learned replacement for bundle adjustment. Code not released; shown on 10 to 25 views.</td><td><span class="pill no">Not used</span></td><td>Nothing to run yet, and our captures have about 1,000 images.</td></tr>
+<tr><td><a href="https://zju3dv.github.io/SplatAnything/">SplatAnything</a>, <a href="https://zju3dv.github.io/InfiniSplat2/">InfiniSplat2</a></td><td>Gaussians straight from images with no per-scene training.</td><td><span class="pill no">Not used</span></td><td>Likely softer than a trained splat.</td></tr>
+<tr><td><a href="https://dynamic.robots.ox.ac.uk/projects/foundation-vio/">FoundationVIO</a></td><td>Visual-inertial odometry. Needs IMU data a phone video does not have; GPL, over 12 GB of GPU memory.</td><td><span class="pill no">Not used</span></td><td>Needs sensor data we do not record.</td></tr>
+<tr><td><a href="https://nv-tlabs.github.io/Project-Lyra/">NVIDIA Lyra 2.0</a></td><td>Generates an explorable splat scene from one image. Needs an 80 GB GPU; research-only model licence.</td><td><span class="pill no">Not used</span></td><td>It invents a scene rather than capturing a real room.</td></tr>
+</tbody></table></div>
+
+<h2 id="quality"><span class="num">3</span>Better splat quality</h2>
+<p>The weak spots are shiny floors, mirrors, ceilings and needle-shaped Gaussians.</p>
+<div class="wrap"><table class="research">
+<thead><tr><th>Project</th><th>What we found</th><th>Outcome</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/ubc-vision/3dgs-mcmc">3DGS-MCMC</a></td><td>Places Gaussians by sampling instead of splitting, with a cap on their number, which keeps memory bounded.</td><td><span class="pill no">Not used</span></td><td>Not tested on our captures.</td></tr>
+<tr><td><a href="https://github.com/xiliu8006/3DGS-Enhancer">3DGS-Enhancer</a></td><td>Repairs renders with a video diffusion model, then retrains. Built for captures with only a few views; inference needs about 60 GB of GPU memory.</td><td><span class="pill no">Not used</span></td><td>Our captures are dense, and it does not fit a 16 GB GPU.</td></tr>
+<tr><td><a href="https://github.com/nv-tlabs/Difix3D">Difix3D</a></td><td>NVIDIA repair step for badly seen areas. Research-only licence.</td><td><span class="pill no">Not used</span></td><td>Licence and integration time, for a gain we could not yet measure.</td></tr>
+<tr><td><a href="https://github.com/maturk/dn-splatter">DN-Splatter</a></td><td>Depth and normal priors for indoor scenes. Pins older nerfstudio and gsplat versions.</td><td><span class="pill no">Not used</span></td><td>Version clash with our stack.</td></tr>
+<tr><td>2DGS, PGSR</td><td>Gaussians that lie on surfaces, for better depth and a cleaner collision map. Not in nerfstudio 1.1.5.</td><td><span class="pill no">Not used</span></td><td>Needs custom code outside our nerfstudio version.</td></tr>
+<tr><td>3DGS-DR, Ref-Gaussian, GaussianShader, Spec-Gaussian, EnvGS, MirrorGaussian</td><td>Methods for reflections. None exports a plain splat file.</td><td><span class="pill no">Not used</span></td><td>They need their own renderer.</td></tr>
+</tbody></table></div>
+
+<h2 id="viewers"><span class="num">4</span>Web viewers</h2>
+<div class="wrap"><table class="research">
+<thead><tr><th>Project</th><th>What we found</th><th>Outcome</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/playcanvas/supersplat-viewer">SuperSplat viewer</a></td><td>MIT, PlayCanvas engine. The only candidate with walking and collision built in.</td><td><span class="pill no">Not used</span></td><td>Its collision would be regenerated and our places, search and routes ported to it.</td></tr>
+<tr><td><a href="https://github.com/mkkellogg/GaussianSplats3D">GaussianSplats3D</a></td><td>MIT, three.js, sorting on the CPU.</td><td><span class="pill no">Not used</span></td><td>No walking or collision.</td></tr>
+<tr><td><a href="https://github.com/websplatter/WebSplatter">WebSplatter</a></td><td>MIT research renderer, WebGPU only, fly camera only.</td><td><span class="pill no">Not used</span></td><td>WebGPU only, no walking or collision.</td></tr>
+<tr><td><a href="https://github.com/avala-ai/4dgs">.4dgs format</a></td><td>A streamable file format for moving splat scenes.</td><td><span class="pill no">Not used</span></td><td>Our rooms are static.</td></tr>
+</tbody></table></div>
+
+<h2 id="navigation"><span class="num">5</span>Navigation, places and AR</h2>
+<div class="wrap"><table class="research">
+<thead><tr><th>Project</th><th>What we found</th><th>Outcome</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/foobar404/webxr-sdk">webxr-sdk</a></td><td>MIT, three.js, includes a navigation path demo.</td><td><span class="pill no">Not used</span></td><td>Augmented reality is outside Round 2.</td></tr>
+<tr><td><a href="https://github.com/FireDragonGameStudio/ARIndoorNavigation-Threejs">ARIndoorNavigation-Threejs</a></td><td>WebXR indoor navigation in three.js. No licence stated.</td><td><span class="pill no">Not used</span></td><td>Without a licence we can study it but not reuse it.</td></tr>
+<tr><td><a href="https://github.com/xibihe/walk-into-memory">walk-into-memory</a></td><td>One photo to a walk-in splat on Apple Vision Pro, with floor levelling and contribution-based pruning.</td><td><span class="pill no">Not used</span></td><td>Needs an Apple Vision Pro headset.</td></tr>
+<tr><td><a href="https://github.com/Kotohibi/ai-wide-area-modeling">ai-wide-area-modeling</a></td><td>Builds a measured Blender model from COLMAP poses and a dense cloud.</td><td><span class="pill no">Not used</span></td><td>Too heavy for our pipeline: it needs Blender, a dense point cloud and manual modelling.</td></tr>
+<tr><td><a href="https://github.com/rakeshsuthar6322/3d_gaussian_splatting_for_model_city">3D Gaussian splatting for a model city</a></td><td>Frames, blur filter, COLMAP, splatfacto and a Poisson collision mesh.</td><td><span class="pill used">Used in part</span></td><td>We adopted the blur filter and the idea of collision from the splat, in our own code.</td></tr>
+</tbody></table></div>
+
+<h2 id="other"><span class="num">6</span>Other approaches we ruled out</h2>
+<div class="wrap"><table class="research">
+<thead><tr><th>Project</th><th>What we found</th><th>Outcome</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/RawMechatronicsOrg/EasyScanner">EasyScanner</a></td><td>Phone plus line laser scanner for small objects, in millimetres.</td><td><span class="pill no">Not used</span></td><td>Needs extra hardware and targets objects, not rooms.</td></tr>
+<tr><td><a href="https://github.com/SpaceFlow3D/spaceflow">SpaceFlow</a>, <a href="https://huggingface.co/blog/3d-lora-finetuning">TRELLIS.2 fine-tuning</a>, <a href="https://budgetany.github.io/budget3d/">Budget3D</a></td><td>Generate single 3D objects from text or an image.</td><td><span class="pill no">Not used</span></td><td>They generate objects; they do not capture rooms.</td></tr>
+<tr><td><a href="https://arxiv.org/html/2611.17318v1">Spatial Foundry</a>, <a href="https://daoyig.github.io/VoxLution/">VoxLution</a></td><td>Synthetic or generated indoor scenes.</td><td><span class="pill no">Not used</span></td><td>Not real captures, and nothing to download.</td></tr>
+</tbody></table></div>
+<p class="tabcap">Dates and details are as found when each project was checked, between October and November 2026.</p>
+</main>
+
+<div class="foot">NammaSpace &middot; IIT Techfest 2026 &middot; <a href="https://namma-space.pages.dev/">live demo</a> &middot; <a href="https://github.com/chepuridathathreya/Namma-Space">code</a></div>
+</body>
+</html>

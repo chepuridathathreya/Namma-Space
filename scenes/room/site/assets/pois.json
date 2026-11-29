@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "pois": [
+    {
+      "id": "place_1",
+      "name": "Bed",
+      "aliases": [
+        "bed"
+      ],
+      "category": "furniture",
+      "x": 0.9,
+      "y": 0.45,
+      "z": -0.91,
+      "description": "a pink single bed",
+      "stand": {
+        "x": 0.54,
+        "z": -0.33
+      }
+    },
+    {
+      "id": "place_2",
+      "name": "Laptop",
+      "aliases": [
+        "computer",
+        "pc",
+        "lap"
+      ],
+      "category": "electrical",
+      "x": 1.81,
+      "y": 0.51,
+      "z": -0.7,
+      "description": "Lenovo black laptopa",
+      "stand": {
+        "x": 2.02,
+        "z": 0.03
+      }
+    },
+    {
+      "id": "place_3",
+      "name": "Washroom",
+      "aliases": [
+        "bathroom",
+        "restroom",
+        "toilet"
+      ],
+      "category": "room",
+      "x": -0.96,
+      "y": 1.33,
+      "z": 0.23,
+      "description": "A blue bathroom door",
+      "stand": {
+        "x": -0.18,
+        "z": 0.05
+      }
+    },
+    {
+      "id": "place_4",
+      "name": "Wardrobe",
+      "aliases": [
+        "almhira",
+        "shelf"
+      ],
+      "category": "furniture",
+      "x": 0.65,
+      "y": 1.28,
+      "z": 0.71,
+      "description": "A black wardrobe",
+      "stand": {
+        "x": 0.24,
+        "z": 0.11
+      }
+    },
+    {
+      "id": "place_5",
+      "name": "Table Fan",
+      "aliases": [
+        "Fan",
+        "cooler"
+      ],
+      "category": "appliance",
+      "x": 0.07,
+      "y": 0.94,
+      "z": -1.21,
+      "description": "A table fan covered with a cloth",
+      "stand": {
+        "x": 0.22,
+        "z": -0.69
+      }
+    },
+    {
+      "id": "place_6",
+      "name": "Switch Board",
+      "aliases": [
+        "Board",
+        "Switch"
+      ],
+      "category": "electrical",
+      "x": 0.28,
+      "y": 1.3,
+      "z": -1.53,
+      "description": "A white switch board",
+      "stand": {
+        "x": 0.4,
+        "z": -1.08
+      }
+    }
+  ]
+}

@@ -95,6 +95,7 @@ scenes/<name>/
 web/
   landing/            landing page at namma-space.pages.dev
   report-site/        Round 1 project page, technical report, SOP and results
+experimental/         tried but not used: LingBot, a faster replacement for COLMAP (see its README)
 tests/                navigation and place tests, bundled sample scene
 docs/                 capture SOP, run guide, cloud training, places and routes, hardware, how it works
 scripts/              deploy.sh and the Windows launchers
