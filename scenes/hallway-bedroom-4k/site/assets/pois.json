@@ -8,7 +8,8 @@
         "door",
         "entrance",
         "front door",
-        "exit"
+        "exit",
+        "entry"
       ],
       "category": "door",
       "x": -3.46,
@@ -26,13 +27,19 @@
       "aliases": [
         "television",
         "telly",
-        "screen"
+        "screen",
+        "tv cabinet",
+        "television set"
       ],
       "category": "appliance",
       "x": -0.39,
       "y": 1.07,
       "z": 1.15,
-      "description": "Television on the wooden cabinet with the dark top, beside the hallway window"
+      "description": "Television on the wooden cabinet with the dark top, beside the hallway window",
+      "stand": {
+        "x": -0.85,
+        "z": 0.62
+      }
     },
     {
       "id": "fridge",
@@ -40,13 +47,19 @@
       "aliases": [
         "refrigerator",
         "freezer",
-        "cooler"
+        "cooler",
+        "water cans",
+        "kitchen"
       ],
       "category": "appliance",
       "x": 0.5,
       "y": 1.15,
       "z": -1.35,
-      "description": "Grey refrigerator in the kitchen corner, next to the water cans"
+      "description": "Grey refrigerator in the kitchen corner, next to the water cans",
+      "stand": {
+        "x": -0.08,
+        "z": -1.1
+      }
     },
     {
       "id": "hall-bed",
@@ -54,7 +67,8 @@
       "aliases": [
         "cot",
         "hall bed",
-        "daybed"
+        "daybed",
+        "single bed"
       ],
       "category": "furniture",
       "x": -1.64,
@@ -70,8 +84,10 @@
       "id": "hall-window",
       "name": "Hallway Window",
       "aliases": [
-        "window",
-        "grill window"
+        "hall window",
+        "grill window",
+        "window grill",
+        "iron grill"
       ],
       "category": "fixture",
       "x": -1.48,
@@ -90,7 +106,9 @@
         "overhead cabinet",
         "upper cabinet",
         "wooden cabinet",
-        "cupboard"
+        "cupboard",
+        "kitchen shelf",
+        "wall shelf"
       ],
       "category": "furniture",
       "x": 0.68,
@@ -108,7 +126,9 @@
       "aliases": [
         "bedroom bed",
         "cot",
-        "mattress"
+        "mattress",
+        "double bed",
+        "floral bed"
       ],
       "category": "furniture",
       "x": 1.7,
@@ -125,13 +145,14 @@
       "name": "Laptop",
       "aliases": [
         "computer",
-        "notebook"
+        "notebook",
+        "laptop computer"
       ],
       "category": "appliance",
       "x": 1.35,
       "y": 0.51,
       "z": -0.36,
-      "description": "Laptop open on the bed",
+      "description": "Laptop open on the bed in the bedroom",
       "stand": {
         "x": 2.08,
         "z": -0.34
@@ -141,9 +162,10 @@
       "id": "bedroom-window",
       "name": "Bedroom Window",
       "aliases": [
-        "window",
         "curtain",
-        "blue curtain"
+        "blue curtain",
+        "bedroom curtain",
+        "window curtain"
       ],
       "category": "fixture",
       "x": 2.5,
@@ -161,7 +183,9 @@
       "aliases": [
         "almirah",
         "closet",
-        "cupboard"
+        "cupboard",
+        "sliding wardrobe",
+        "clothes cupboard"
       ],
       "category": "furniture",
       "x": 2.75,
@@ -174,45 +198,53 @@
       }
     },
     {
-      "id": "place_14",
+      "id": "sink",
       "name": "Sink",
       "aliases": [
         "washbasin",
-        "tap"
+        "tap",
+        "basin",
+        "wash basin",
+        "water tap"
       ],
-      "category": "furniture",
+      "category": "fixture",
       "x": 1.26,
       "y": 0.45,
       "z": -2.65,
-      "description": "A white sink with tap",
+      "description": "White sink with tap, near the bedroom corner",
       "stand": {
         "x": -0.08,
         "z": -1.84
       }
     },
     {
-      "id": "place_15",
+      "id": "chair",
       "name": "Chair",
       "aliases": [
         "chairs",
-        "seat"
+        "seat",
+        "brown chair",
+        "sitting chair"
       ],
       "category": "furniture",
       "x": -1.17,
       "y": 0.54,
       "z": 1.13,
-      "description": "A brown color chair",
+      "description": "A brown wooden chair in the hallway area",
       "stand": {
         "x": -1.4,
         "z": 0.28
       }
     },
     {
-      "id": "place_15_2",
+      "id": "switchboard",
       "name": "Switchboard",
       "aliases": [
         "switch",
-        "board"
+        "light switch",
+        "switch board",
+        "electrical board",
+        "fan switch"
       ],
       "category": "electrical",
       "x": 0.6,
@@ -225,21 +257,46 @@
       }
     },
     {
-      "id": "place_15_3",
+      "id": "washroom",
       "name": "Washroom",
       "aliases": [
         "toilet",
         "restroom",
-        "bathroom"
+        "bathroom",
+        "WC",
+        "wash room",
+        "lavatory"
       ],
       "category": "room",
       "x": 1.52,
       "y": 1.45,
       "z": 1.6,
-      "description": "A blue washroom door",
+      "description": "Blue washroom door leading to the bathroom",
       "stand": {
         "x": 1.62,
         "z": 1.16
+      }
+    },
+    {
+      "id": "wifi-router",
+      "name": "WiFi Router",
+      "aliases": [
+        "wifi",
+        "internet",
+        "jio fiber",
+        "router",
+        "network",
+        "jio router",
+        "ethernet"
+      ],
+      "category": "electrical",
+      "x": -0.25,
+      "y": 0.9,
+      "z": 0.81,
+      "description": "Jio WiFi router providing internet to the flat",
+      "stand": {
+        "x": -0.95,
+        "z": 0.63
       }
     }
   ]
