@@ -4,7 +4,7 @@ A phone video of an indoor space becomes a photoreal 3D digital twin that runs i
 
 Team Matrix (Chepuri Dathatreya) · IIT Techfest 2026, NammaSpace challenge
 
-**Live app:** https://namma-space.pages.dev/ · **Technical report (Round 1):** https://namma-space-documentation.pages.dev/report/
+**Live app:** https://namma-space.pages.dev/ · **Project page, report and research:** https://namma-space-documentation.pages.dev/
 
 ## Objective
 
