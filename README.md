@@ -35,7 +35,7 @@ Constraints set by the organizers: open-source tools only, no commercial reconst
 | Round | Scope | State |
 |---|---|---|
 | 1 | Reconstruction and free roaming | Submitted, qualified for Round 2 on 10 Nov 2026 |
-| 2 | POI tagging, search and navigation | Built and live in all scenes with places: 14 places in the 4K scene, 6 in the hallway scene |
+| 2 | POI tagging, search and navigation | Built and live in all scenes with places: 15 places in the 4K scene, 6 in the hallway scene |
 | 3 | On-site capture of a multi-floor venue | Not started |
 
 ## Results
