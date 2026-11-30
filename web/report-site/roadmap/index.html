@@ -14,7 +14,7 @@
 </div></div>
 <div class="page">
 <h1>Roadmap</h1>
-<p>Where NammaSpace stands after Round 2, and what comes next. Known limitations are listed in section 18 of the <a href="../report/index.html#limits">technical report</a>.</p>
+<p>Where NammaSpace stands after Round 2, and what comes next. Known limitations are listed in section 19 of the <a href="../report/index.html#limits">technical report</a>.</p>
 
 <h2>Done in Round 2</h2>
 <div class="wrap"><table>
@@ -36,6 +36,8 @@
 
 <h2>Faster reconstruction with an AI model</h2>
 <p>COLMAP takes about 50 minutes on a laptop for the 4K scene. We tested LingBot-Map, a neural network that predicts camera poses: it was about ten times faster but scored about 8 dB lower, on 240 frames against COLMAP's 954. It is kept in <code>experimental/lingbot</code>. See section 14 of the <a href="../report/index.html#lingbot">report</a>.</p>
+
+<p>We also tested WildAnySplat, which builds a splat from 6 photos in 31 seconds with no training and removes people. Single rooms looked good, but the 4K house built from 15 rooms was patchy and partly empty, so it was not adopted (section 15 of the <a href="../report/index.html#wildanysplat">report</a>). Its people masks are the part worth keeping: one untested idea is to use them to clean frames before COLMAP and training, for venues that are never empty.</p>
 
 <h2>Filling unseen areas</h2>
 <p>Ceilings, corners and the tops of furniture are the weakest parts of every scene, because the camera barely saw them. Generated content is not measured data, so it would have to be clearly separated from the captured scene and judged against real photos before we show it.</p>

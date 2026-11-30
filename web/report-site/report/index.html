@@ -39,10 +39,11 @@
   <div class="group">Part III &middot; Results</div>
   <a href="#results">13. Results</a>
   <a href="#lingbot">14. Experiment: LingBot</a>
-  <a href="#research">15. What we researched</a>
-  <a href="#problems">16. Problems and fixes</a>
-  <a href="#repro">17. Reproducibility</a>
-  <a href="#limits">18. Limitations</a>
+  <a href="#wildanysplat">15. Experiment: WildAnySplat</a>
+  <a href="#research">16. What we researched</a>
+  <a href="#problems">17. Problems and fixes</a>
+  <a href="#repro">18. Reproducibility</a>
+  <a href="#limits">19. Limitations</a>
   <a href="#refs">References</a>
 </nav>
 
@@ -202,13 +203,30 @@ One ordinary phone video of a slow walk through a home becomes a photoreal 3D Ga
 </figure>
 <figure style="max-width:420px"><img src="../img/r2/lingbot_topdown.jpg" width="520" height="520" alt="LingBot-Map camera path and point cloud from above" loading="lazy"><figcaption><b>Figure 9.</b> LingBot-Map's camera path and point cloud from above: 238 frames solved in 235.7 s on a T4.</figcaption></figure>
 
-<h2 id="research"><span class="num">15</span>What we researched</h2>
+<h2 id="wildanysplat"><span class="num">15</span>Experiment: WildAnySplat, instant splats that remove people</h2>
+<p>Two weak points remain: COLMAP plus training takes about 76 minutes, and anyone who walks through the capture is baked into the splat. WildAnySplat [10] (SIGGRAPH Asia 2026) promises both fixes: a splat from a few photos in one forward pass, with no training and no camera solving, and a learned mask that drops people and moving objects. On 30 November we ran it on a free Kaggle T4. Float16 gave NaN and bfloat16 failed on that card; float32 with 6 photos worked, in 31 s per run.</p>
+<p><strong>People test.</strong> On 6 photos of the public NeRF On-the-Go <i>corner</i> scene, a person walking through the frame is removed and the wall behind them is filled in (Figure 10). The robot dog is mostly removed; a smudge remains where no other photo saw the floor behind it.</p>
+<figure style="max-width:640px"><img src="../img/r2/wild_people_removed.jpg" width="896" height="896" alt="Input photos with a person and a robot dog, next to WildAnySplat renders without them" loading="lazy"><figcaption><b>Figure 10.</b> Left: input photo. Right: WildAnySplat render from the same camera. The person (top) is gone; the robot dog (bottom) leaves a smudge.</figcaption></figure>
+<p><strong>House test.</strong> From the 79 photos of the 4K capture we picked 60 sharp, overlapping photos covering 95.9% of the COLMAP points and split them into 15 room groups of 6. All 15 rooms reconstructed in 7 min 45 s in total (Figure 12). A converter placed each room on the real COLMAP cameras: 13 of 15 landed within 1 to 5 cm, two were dropped (65 cm and 27 cm off, both where the walk moved to a new room). STEP 3 and STEP 4 then ran unchanged: alignment passed at 0.10 m, the walkable grid and all 15 places worked. <strong>The merged house failed.</strong> At the same places it is patchy, smeared and partly empty (Figure 11): the TV cannot be read and the kitchen wall cabinet is missing. Turning the people filter off changed nothing visible (9.84 against 9.81 million Gaussians).</p>
+<div class="wrap"><table>
+<thead><tr><th>Route, same 4K capture</th><th class="n">Camera solving</th><th class="n">Reconstruction</th><th class="n">Total</th><th>Quality</th><th>People in the capture</th></tr></thead>
+<tbody>
+<tr class="best"><td>COLMAP + training (published)</td><td class="n">50 min 7 s, CPU</td><td class="n">25 min 34 s</td><td class="n">~76 min</td><td>29.12 dB held-out, sharp</td><td>Baked in</td></tr>
+<tr><td>LingBot v1 + training (Section 14)</td><td class="n">4 min 42 s, T4</td><td class="n">18 min 5 s</td><td class="n">~23 min</td><td>20.98 dB held-out, soft</td><td>Baked in</td></tr>
+<tr><td>WildAnySplat, 15 room groups</td><td class="n">none</td><td class="n">7 min 45 s, no training</td><td class="n">~8 min</td><td>Rooms good alone; merged house failed (Figure 11). Held-out PSNR not measured</td><td>Removed</td></tr>
+</tbody></table></div>
+<figure class="wide"><img src="../img/r2/wild_vs_colmap_places.jpg" width="1280" height="2160" alt="Six places in the COLMAP scene next to the same places in the WildAnySplat house" loading="lazy"><figcaption><b>Figure 11.</b> The same six places reached with the site's Fly there button: published COLMAP scene (left) and merged WildAnySplat house (right).</figcaption></figure>
+<figure style="max-width:640px"><img src="../img/r2/wild_rooms_inbetween.jpg" width="896" height="896" alt="WildAnySplat renders between the photos of four room groups" loading="lazy"><figcaption><b>Figure 12.</b> Single room groups, rendered from camera positions between their photos. Near the photos each room looks clean.</figcaption></figure>
+<p><strong>Why it failed.</strong> Each room is one guess from 6 photos at 448 by 448 pixels, never checked against the photos the way our training checks 954 frames over 30,000 steps. Its splats are snapped into a grid of small cubes, so surfaces seen only at an angle stay empty, and the place cameras sit far from where the photos were taken. Thirteen pieces overlap with small colour and position differences, and STEP 3 keeps 700,000 of the 9.8 million splats. <strong>Why we did not adopt it:</strong> quality is judged first, and at house scale it is below both COLMAP and LingBot. People removal does work, so the useful idea for the future is to use its masks to clean frames before the normal pipeline, not to replace it. Code, notebook and figures are in <a href="https://github.com/chepuridathathreya/Namma-Space/tree/main/experimental/wildanysplat"><code>experimental/wildanysplat</code></a>.</p>
+
+<h2 id="research"><span class="num">16</span>What we researched</h2>
 <p>Before each choice we looked at the alternatives. The full list, with what we found and why each was or was not used, is on the <a href="../research/index.html">Research</a> page. The decisions that shaped the system:</p>
 <div class="wrap"><table>
 <thead><tr><th>Option</th><th>Outcome</th><th>Why</th></tr></thead>
 <tbody>
 <tr><td>GLOMAP global mapper</td><td>Tested, not adopted</td><td>2.7 times faster mapping, but 0.5 dB lower quality.</td></tr>
 <tr><td>LingBot-Map</td><td>Tested, kept experimental</td><td>Ten times faster poses, 8 dB lower quality (Section 14).</td></tr>
+<tr><td>WildAnySplat</td><td>Tested, failed at house scale</td><td>Removes people and needs no training, but the merged house is patchy and partly empty (Section 15).</td></tr>
 <tr><td>VGGT, MASt3R, Depth Anything 3</td><td>Not used</td><td>Same job as LingBot; licences unclear or accuracy unproven on our captures.</td></tr>
 <tr><td>3DGS-Enhancer, Difix3D</td><td>Not used</td><td>Built for sparse captures; 3DGS-Enhancer needs about 60 GB of GPU memory, Difix3D has a research-only licence.</td></tr>
 <tr><td>DN-Splatter, 2DGS</td><td>Not used</td><td>Version clashes with our stack.</td></tr>
@@ -216,7 +234,7 @@ One ordinary phone video of a slow walk through a home becomes a photoreal 3D Ga
 <tr><td>Spark renderer</td><td>Used</td><td>Full-colour splats on three.js, so our own movement, collision, places and routes stay unchanged.</td></tr>
 </tbody></table></div>
 
-<h2 id="problems"><span class="num">16</span>Problems we met and how we handled them</h2>
+<h2 id="problems"><span class="num">17</span>Problems we met and how we handled them</h2>
 <h3>Capture</h3>
 <ul>
 <li><strong>Ceiling never filmed.</strong> The first bedroom was walked at eye level, so the ceiling rendered black. Extra still photos of corners and the ceiling are now part of every capture, though the ceiling is still the weakest area.</li>
@@ -236,14 +254,14 @@ One ordinary phone video of a slow walk through a home becomes a photoreal 3D Ga
 <li><strong>Browser frame rate.</strong> On laptops with two GPUs the browser may use the weak one. A web page cannot choose the GPU, so the viewer measures its frame rate and lowers the detail with a message when it is slow.</li>
 </ul>
 
-<h2 id="repro"><span class="num">17</span>Reproducibility</h2>
+<h2 id="repro"><span class="num">18</span>Reproducibility</h2>
 <p>Everything is in the <a href="https://github.com/chepuridathathreya/Namma-Space">public repository</a>. To view a scene locally:</p>
 <pre><code>git clone https://github.com/chepuridathathreya/Namma-Space
 cd Namma-Space/scenes/hallway-bedroom-4k/site
 python -m http.server 8766        # then open http://localhost:8766/</code></pre>
 <p>To build a new scene: run STEP 1 on a computer, train with a notebook from <code>src/training/</code> on Colab or Kaggle, finish with STEP 3 and tag places with STEP 4. Windows launchers are in <code>scripts/windows/</code>, and the full steps are in <code>docs/run-guide.md</code>. On one Linux machine with a 16 GB NVIDIA GPU, <code>python run_all.py --video my_walk.mp4</code> runs the whole pipeline.</p>
 
-<h2 id="limits"><span class="num">18</span>Limitations</h2>
+<h2 id="limits"><span class="num">19</span>Limitations</h2>
 <ul>
 <li><strong>Unseen areas</strong>, mostly ceilings, are rough because the camera barely saw them.</li>
 <li><strong>Scale is assumed</strong> from a 1.4 m phone height, not measured, so distances and walking times are approximate.</li>
@@ -262,6 +280,7 @@ python -m http.server 8766        # then open http://localhost:8766/</code></pre
 <li>three.js, a JavaScript 3D library. <a href="https://threejs.org/">threejs.org</a>.</li>
 <li>P. E. Hart, N. J. Nilsson, B. Raphael. A Formal Basis for the Heuristic Determination of Minimum Cost Paths. IEEE Transactions on Systems Science and Cybernetics, 1968.</li>
 <li>LingBot-Map. <a href="https://github.com/Robbyant/lingbot-map">github.com/Robbyant/lingbot-map</a>.</li>
+<li>R. Shaw, A. Moreau, A. Papaioannou, T. Tanay, Z. Zhang, E. P&eacute;rez-Pellitero. WildAnySplat: Feed-Forward 3D Gaussian Splatting in the Wild. SIGGRAPH Asia, 2026. <a href="https://wildanysplat.github.io/">wildanysplat.github.io</a>.</li>
 </ol>
 </main>
 
