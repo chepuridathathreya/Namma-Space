@@ -5,7 +5,7 @@ window.THREE = THREE;
 window.Spark = Spark;
 
 const version = new URL(import.meta.url).search.slice(1);
-const scripts = ["nav.js", "poi.js", "poi_ui.js", "poi_editor.js", "main.js"];
+const scripts = ["nav.js", "poi.js", "poi_ui.js", "poi_editor.js", "main.js", "ar.js"];
 
 function load(src) {
   return new Promise((resolve, reject) => {

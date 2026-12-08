@@ -85,3 +85,5 @@ body.poi-editing .poi-card { display: none; }
   .poi-card h2 { font-size: var(--text-l); }
   .poi-description { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 }
+.poi-labels { transition: opacity 0.5s ease; }
+body.revealing .poi-labels { opacity: 0; }

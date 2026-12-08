@@ -19,6 +19,8 @@
   renderer.setClearColor(0x181A19, 1);
   var scene = new THREE.Scene();
   var spark = new Spark.SparkRenderer({ renderer: renderer, preBlurAmount: 0.3, blurAmount: 0 });
+  if (Number(q.get("budget")) > 0) spark.lodSplatCount = Number(q.get("budget"));
+  if (q.get("front") === "full") { spark.coneFoveate = 1; spark.behindFoveate = 0.1; }
   scene.add(spark);
   var camera = new THREE.PerspectiveCamera(70, 1, 0.05, 200);
   camera.rotation.order = "YXZ";
@@ -35,8 +37,65 @@
   }
   function progress(f, msg) {
     document.getElementById("barfill").style.width = Math.round(f * 100) + "%";
-    document.getElementById("loadpct").textContent = Math.round(f * 100) + "%";
     if (msg) document.getElementById("loadmsg").textContent = msg;
+  }
+  function megabytes(bytes) { return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB"; }
+  function step(name, state, detail) {
+    var row = document.querySelector('#ldsteps [data-step="' + name + '"]');
+    if (!row) return;
+    row.className = state;
+    if (detail !== undefined) row.querySelector("small").textContent = detail;
+  }
+  var download = { start: 0 };
+  function sceneProgress(loaded, total) {
+    if (!download.start) download.start = performance.now();
+    var seconds = (performance.now() - download.start) / 1000, rate = seconds > 0.3 ? loaded / seconds : 0;
+    step("scene", "active", megabytes(loaded) + " of " + megabytes(total));
+    progress(total ? loaded / total : 0, rate ? megabytes(rate) + "/s, about " + Math.max(1, Math.round((total - loaded) / rate)) + " s left" : "Downloading the 3D scene");
+  }
+  function tracked(name, url, onProgress) {
+    step(name, "active");
+    return fetchBuf(url, onProgress).then(function (buf) { step(name, "done", megabytes(buf.byteLength)); return buf; });
+  }
+
+  var reveal = null, revealRadius = null;
+  function prepareReveal(meshes) {
+    var dyno = Spark.dyno, radius = dyno.dynoFloat(0.3), origin = dyno.dynoVec3(camera.position.clone());
+    var modifier = dyno.dynoBlock({ gsplat: dyno.Gsplat }, { gsplat: dyno.Gsplat }, function (inputs) {
+      var fade = new dyno.Dyno({
+        inTypes: { gsplat: dyno.Gsplat, radius: "float", origin: "vec3" },
+        outTypes: { gsplat: dyno.Gsplat },
+        statements: function (io) {
+          return dyno.unindentLines([
+            io.outputs.gsplat + " = " + io.inputs.gsplat + ";",
+            "float revealGap = distance(" + io.inputs.gsplat + ".center, " + io.inputs.origin + ");",
+            "float revealIn = 1.0 - smoothstep(" + io.inputs.radius + " - 1.2, " + io.inputs.radius + ", revealGap);",
+            io.outputs.gsplat + ".rgba.a *= revealIn;",
+            io.outputs.gsplat + ".scales *= mix(0.6, 1.0, revealIn);"
+          ].join("\n"));
+        }
+      });
+      return { gsplat: fade.apply({ gsplat: inputs.gsplat, radius: radius, origin: origin }).gsplat };
+    });
+    meshes.forEach(function (mesh) { mesh.worldModifier = modifier; mesh.updateGenerator(); });
+    revealRadius = radius;
+  }
+  function startReveal() {
+    var meshes = splatMeshes.filter(function (mesh) { return mesh && "worldModifier" in mesh; });
+    function lodOn() { meshes.forEach(function (mesh) { mesh.enableLod = true; }); spark.enableLodFetching = true; spark.enableDriveLod = true; if (spark.pager) spark.pager.numFetchers = 3; }
+    if (!meshes.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { lodOn(); return; }
+    if (!revealRadius) prepareReveal(meshes);
+    var radius = revealRadius;
+    document.body.classList.add("revealing");
+    var reach = Math.hypot(grid.cols, grid.rows) * grid.cell + 2;
+    reveal = function (dt) {
+      radius.value += dt * Math.max(3, reach / 2.2);
+      meshes.forEach(function (mesh) { mesh.updateVersion(); });
+      if (radius.value < reach) return;
+      lodOn();
+      document.body.classList.remove("revealing");
+      reveal = null;
+    };
   }
 
 
@@ -48,7 +107,7 @@
   function fetchBuf(url, onProgress) {
     return new Promise(function (resolve, reject) {
       var x = new XMLHttpRequest(); x.open("GET", url); x.responseType = "arraybuffer";
-      x.onprogress = function (e) { if (onProgress && e.lengthComputable) onProgress(e.loaded / e.total); };
+      x.onprogress = function (e) { if (onProgress && e.lengthComputable) onProgress(e.loaded, e.total); };
       x.onload = function () {
         if (x.status < 200 || x.status >= 300) { reject(new Error(url + " returned " + x.status)); return; }
         resolve(x.response);
@@ -105,12 +164,17 @@
   function buildSparkFiles(spec) {
     var group = new THREE.Group(), m = new THREE.Matrix4().fromArray(spec.matrix);
     m.decompose(group.position, group.quaternion, group.scale);
-    var loaded = spec.files.map(function () { return 0; });
-    splatMeshes = spec.files.map(function (file, i) {
-      var mesh = new Spark.SplatMesh({ url: ASSETS + file, onProgress: function (e) {
+    var paged = q.get("rad") === "1" && !!spec.rad, files = paged ? [spec.rad] : spec.files;
+    var loaded = files.map(function () { return 0; }), sizes = files.map(function () { return 0; });
+    function sum(list) { return list.reduce(function (a, b) { return a + b; }, 0); }
+    step("scene", "active");
+    if (paged) spark.numLodFetchers = 1;
+    splatMeshes = files.map(function (file, i) {
+      var mesh = paged ? new Spark.SplatMesh({ url: ASSETS + file, paged: true }) : new Spark.SplatMesh({ url: ASSETS + file, lod: true, nonLod: true, enableLod: false, lodAbove: q.get("lod") === "1" ? 0 : 1000000, onProgress: function (e) {
         if (!e.lengthComputable) return;
-        loaded[i] = e.loaded / e.total;
-        progress(0.85 * loaded.reduce(function (a, b) { return a + b; }, 0) / loaded.length, "Loading full-colour splats " + Math.round(100 * loaded.reduce(function (a, b) { return a + b; }, 0) / loaded.length) + "%");
+        loaded[i] = e.loaded; sizes[i] = e.total;
+        sceneProgress(sum(loaded), sum(sizes));
+        if (sum(loaded) >= sum(sizes) && sizes.every(Boolean)) { step("scene", "done", megabytes(sum(sizes))); step("view", "active"); progress(1, "Preparing the view"); }
       } });
       group.add(mesh);
       return mesh;
@@ -119,8 +183,14 @@
     scene.add(group);
     colourMode = "full";
     return Promise.all(splatMeshes.map(function (mesh) { return mesh.initialized; })).then(function () {
+      if (!paged) return;
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) prepareReveal(splatMeshes);
+      progress(1, "Loading the first view");
+      return new Promise(function (r) { (function wait() { renderer.render(scene, camera); var pager = spark.pager; if (pager && pager.fetchers.length) { spark.enableLodFetching = false; pager.autoDrive = false; } if (pager && !spark.enableLodFetching && !pager.fetchers.length && !pager.hasQueued() && !spark.lodDirty && splatMeshes[0].paged.numSplats > 0) { spark.enableDriveLod = false; r(); } else requestAnimationFrame(wait); })(); });
+    }).then(function () {
       var n = 0;
       splatMeshes.forEach(function (mesh) { mesh.forEachSplat(function () { n++; }); });
+      if (paged) step("scene", "done", "streaming");
       total = n; poiArrays(n);
       var k = 0, v = new THREE.Vector3();
       splatMeshes.forEach(function (mesh) {
@@ -133,7 +203,7 @@
           k++;
         });
       });
-      document.getElementById("count").textContent = n.toLocaleString();
+      document.getElementById("count").textContent = (paged ? spec.count : n).toLocaleString();
     });
   }
 
@@ -488,7 +558,9 @@
   }
 
   var last = performance.now(), frames = 0, fpsT = last;
+  var xrPaused = false;
   function tick(now) {
+    if (renderer.xr.isPresenting) { xrPaused = true; return; }
     var jsStart = performance.now();
     var dt = Math.min((now - last) / 1000, 0.1); last = now;
     var input = {
@@ -501,6 +573,7 @@
     camera.rotation.set(pitch, yaw, 0);
     camera.updateMatrixWorld(); camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
     if (addon.frame) addon.frame(dt, now);
+    if (reveal) reveal(dt);
     renderer.render(scene, camera);
     drawMinimap();
     frames++;
@@ -521,6 +594,9 @@
 
   window.__v = {
     camera: camera,
+    renderer: renderer,
+    pois: function () { return poiData; },
+    resume: function () { if (!xrPaused) return; xrPaused = false; last = performance.now(); requestAnimationFrame(tick); },
     stepWalk: stepWalk,
     isBlocked: isBlocked,
     setScale: setScale,
@@ -590,19 +666,27 @@
   fetchBuf(ASSETS + "manifest.json").then(function (mb) {
     manifest = JSON.parse(new TextDecoder().decode(mb));
     var full = manifest.spark && q.get("colour") !== "base";
-    return Promise.all([fetchBuf(ASSETS + manifest.grid), full ? null : fetchBuf(ASSETS + manifest.splat, function (p) { progress(0.85 * p, "Loading splat " + Math.round(100 * p) + "%"); }), manifest.pois ? fetchBuf(ASSETS + manifest.pois) : null]);
+    var sceneName = document.querySelector("#head .scene");
+    if (sceneName) document.getElementById("ldscene").textContent = sceneName.textContent;
+    if (!manifest.pois) document.querySelector('#ldsteps [data-step="places"]').hidden = true;
+    return Promise.all([tracked("map", ASSETS + manifest.grid), full ? null : tracked("scene", ASSETS + manifest.splat, sceneProgress), manifest.pois ? tracked("places", ASSETS + manifest.pois) : null]);
   }).then(function (res) {
     parseGrid(JSON.parse(new TextDecoder().decode(res[0])));
     if (res[2]) poiData = JSON.parse(new TextDecoder().decode(res[2]));
+    var facts = [], count = manifest.spark && manifest.spark.count, places = poiData && poiData.pois ? poiData.pois.length : 0;
+    if (count) facts.push(count.toLocaleString() + " Gaussians");
+    if (places) facts.push(places + " places to find");
+    facts.push(Math.round(grid.cols * grid.cell) + " m by " + Math.round(grid.rows * grid.cell) + " m");
+    var factLine = document.getElementById("ldfacts"); factLine.textContent = facts.join(" · "); factLine.hidden = false;
     startState = { x: grid.start.x, z: grid.start.z, yaw: Math.atan2(-grid.start.forwardX, -grid.start.forwardZ), pitch: window.innerHeight > window.innerWidth ? -0.25 : -0.12 };
     resetToDoor();
     if (!res[1]) return buildSparkFiles(manifest.spark);
-    progress(0.9, "Preparing splats");
+    step("view", "active"); progress(1, "Preparing the view");
     return unpackSplat(res[1], manifest.splat).then(function (raw) {
       return new Promise(function (r) { setTimeout(function () { buildSplats(raw); r(); }, 30); });
     });
   }).then(function () {
-    progress(0.95, "Loading mesh"); return manifest.mesh ? fetchBuf(ASSETS + manifest.mesh) : null;
+    return manifest.mesh ? fetchBuf(ASSETS + manifest.mesh) : null;
   }).then(function (mb) {
     if (mb) buildMesh(mb); else { document.querySelector('[data-mode="mesh"]').hidden = true; document.getElementById("viewField").hidden = true; }
     buildGridOverlay();
@@ -610,8 +694,11 @@
     var detail = parseFloat(q.get("detail") || "0");
     if (detail > 0 && detail <= 1) setScale(detail);
     startPois();
-    applyMode(); progress(1, "Ready");
-    document.getElementById("loading").hidden = true; window.__ready = true;
+    applyMode(); step("view", "done"); progress(1, "Ready");
+    var loading = document.getElementById("loading");
+    loading.classList.add("leaving"); setTimeout(function () { loading.hidden = true; }, 400);
+    window.__ready = true;
+    startReveal();
     if (!guideSeen() && q.get("guide") !== "0") openGuide();
     scheduleAutoTune();
     requestAnimationFrame(tick);
