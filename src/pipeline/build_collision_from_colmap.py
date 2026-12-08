@@ -35,6 +35,16 @@ def read_images(path):
     return [names[i] for i in order], np.array(Rs)[order], np.array(ts)[order]
 
 
+def walked_path_points(names, centers, cell, max_step=1.5):
+    points = [centers]
+    for i in range(len(names) - 1):
+        p, q = centers[i], centers[i + 1]
+        gap = np.linalg.norm(q - p)
+        if names[i].startswith("frame_") and names[i + 1].startswith("frame_") and gap <= max_step:
+            points.append(p + np.linspace(0, 1, max(2, int(gap / (cell * 0.5))))[:, None] * (q - p))
+    return np.concatenate(points)
+
+
 def read_points(path):
     with open(path, "rb") as f:
         data = f.read()
@@ -87,6 +97,7 @@ def main():
     ap.add_argument("--obstacle-max", type=float, default=1.7, help="obstacle band top above floor (m)")
     ap.add_argument("--min-hits", type=int, default=3, help="points per cell to count as obstacle")
     ap.add_argument("--body-clear", type=float, default=0.2, help="you physically walked here: no obstacles within this of the path (m)")
+    ap.add_argument("--max-step", type=float, default=1.5, help="longer jumps between video frames are not treated as walked (m)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
 
@@ -209,11 +220,7 @@ def main():
     floor_seen[to_cells(W[floor_pts])] = True
 
     path = np.zeros((rows, cols), bool)
-    seg = []
-    for p, q in zip(Wc[:-1], Wc[1:]):
-        k = max(2, int(np.linalg.norm(q - p) / (a.cell * 0.5)))
-        seg.append(p + np.linspace(0, 1, k)[:, None] * (q - p))
-    path[to_cells(np.concatenate(seg))] = True
+    path[to_cells(walked_path_points(names, Wc, a.cell, a.max_step))] = True
 
     dist_to_path = ndimage.distance_transform_edt(~path) * a.cell
     occupied &= dist_to_path > a.body_clear

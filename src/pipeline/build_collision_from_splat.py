@@ -9,7 +9,7 @@ from scipy import ndimage
 from scipy.signal import find_peaks
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build_collision_from_colmap import read_images
+from build_collision_from_colmap import read_images, walked_path_points
 from finish_scene import read_ply_vertices
 
 
@@ -100,9 +100,7 @@ def main():
     rw, tw, sw = np.array(world["rotation"]), np.array(world["translation"]), world["scale"]
     camera = sw * (rw @ centers.T).T + tw
     path = np.zeros((rows, cols), bool)
-    for p, q in zip(camera[:-1], camera[1:]):
-        steps = max(2, int(np.linalg.norm(q - p) / (cell * 0.5)))
-        path[to_cells(p + np.linspace(0, 1, steps)[:, None] * (q - p))] = True
+    path[to_cells(walked_path_points(names, camera, cell))] = True
 
     splat_occupied = obstacle_hits >= args.obstacle_hits
     splat_occupied &= ndimage.distance_transform_edt(~path) * cell > 0.2
