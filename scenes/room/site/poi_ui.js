@@ -59,9 +59,11 @@
 
     function cellPoint(x, z) { return { x: (x - grid.ox) / grid.cell, z: (z - grid.oz) / grid.cell }; }
 
+    const SIGHT_BLOCK_HEIGHT = 1.2;
+    const sightLayer = grid.heights ? grid.occupied.map(function (taken, i) { return taken && !(grid.heights[i] > 0 && grid.heights[i] < SIGHT_BLOCK_HEIGHT) ? 1 : 0; }) : grid.occupied;
     function sightClear(pose, x, z) {
       const a = cellPoint(pose.x, pose.z), b = cellPoint(x, z);
-      return nav.lineClear(a.x, a.z, b.x, b.z, grid.occupied);
+      return nav.lineClear(a.x, a.z, b.x, b.z, sightLayer);
     }
 
     function setPois(next) {
@@ -85,27 +87,46 @@
     function entryOf(poi) { return placed.find(function (entry) { return entry.poi === poi; }); }
 
     const projected = new THREE.Vector3();
+    const keepClear = ["stick", "action", "minimap", "head"].map(function (id) { return document.getElementById(id); });
+    function overlaps(a, b) { return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom; }
+    function labelBox(entry, sx, sy, named) {
+      if (!named) return { left: sx - 10, right: sx + 10, top: sy - 10, bottom: sy + 10 };
+      const name = entry.label.firstChild;
+      if (!entry.size || !entry.size.w) entry.size = { w: name.offsetWidth || 90, h: name.offsetHeight || 28 };
+      return { left: sx - entry.size.w / 2 - 4, right: sx + entry.size.w / 2 + 4, top: sy - 24 - entry.size.h, bottom: sy + 8 };
+    }
     function updateLabels() {
       const pose = viewer.pose(), width = window.innerWidth, height = window.innerHeight;
       const inRange = new Set(index.within(pose.x, pose.z, LABEL_RANGE));
-      let best = null, bestGap = AIM_RADIUS;
+      const avoid = keepClear.filter(Boolean).map(function (node) { return node.getBoundingClientRect(); }).filter(function (box) { return box.width && box.height; });
+      const candidates = [];
       placed.forEach(function (entry) {
-        const poi = entry.poi, label = entry.label;
+        const poi = entry.poi;
         let shown = entry === selected || inRange.has(poi);
         if (shown) {
           projected.set(poi.x, poi.y, poi.z).applyMatrix4(camera.matrixWorldInverse);
           shown = projected.z < -0.1;
           if (shown) { projected.applyMatrix4(camera.projectionMatrix); shown = Math.abs(projected.x) < 1.05 && Math.abs(projected.y) < 1.05; }
         }
-        label.hidden = !shown;
-        if (!shown) return;
-        const sx = (projected.x * 0.5 + 0.5) * width, sy = (-projected.y * 0.5 + 0.5) * height;
+        if (!shown) { entry.label.hidden = true; return; }
         const distance = Math.hypot(poi.x - pose.x, poi.z - pose.z);
-        const visible = distance < 1.5 || sightClear(pose, entry.stand ? entry.stand.x : poi.x, entry.stand ? entry.stand.z : poi.z);
-        label.style.transform = "translate(" + sx.toFixed(1) + "px," + sy.toFixed(1) + "px)";
-        label.classList.toggle("dim", !visible && entry !== selected);
-        label.classList.toggle("far", distance > NAME_RANGE && entry !== selected);
-        const gap = Math.hypot(sx - width / 2, sy - height / 2);
+        const visible = entry === selected || distance < 1.5 || sightClear(pose, entry.stand ? entry.stand.x : poi.x, entry.stand ? entry.stand.z : poi.z);
+        candidates.push({ entry: entry, distance: distance, visible: visible, sx: (projected.x * 0.5 + 0.5) * width, sy: (-projected.y * 0.5 + 0.5) * height });
+      });
+      candidates.sort(function (a, b) { return (b.entry === selected) - (a.entry === selected) || b.visible - a.visible || a.distance - b.distance; });
+      const taken = [];
+      let best = null, bestGap = AIM_RADIUS;
+      candidates.forEach(function (item) {
+        const entry = item.entry, label = entry.label, named = item.distance <= NAME_RANGE || entry === selected;
+        const box = labelBox(entry, item.sx, item.sy, named);
+        const clash = avoid.some(function (other) { return overlaps(box, other); }) || (entry !== selected && taken.some(function (other) { return overlaps(box, other); }));
+        label.hidden = clash;
+        if (clash) return;
+        taken.push(box);
+        label.style.transform = "translate(" + item.sx.toFixed(1) + "px," + item.sy.toFixed(1) + "px)";
+        label.classList.toggle("far", !named);
+        label.classList.toggle("dim", !item.visible);
+        const gap = Math.hypot(item.sx - width / 2, item.sy - height / 2);
         if (gap < bestGap) { best = entry; bestGap = gap; }
       });
       if (best !== aimed) {
@@ -125,7 +146,8 @@
 
     function facing(fromX, fromZ, poi) {
       const dx = poi.x - fromX, dz = poi.z - fromZ, toward = Math.atan2(poi.y - eyeY, Math.hypot(dx, dz));
-      const lift = poi.id ? coveredLift() : 0;
+      if (!poi.id) return { yaw: Math.atan2(-dx, -dz), pitch: WALK_PITCH };
+      const lift = coveredLift();
       return { yaw: Math.atan2(-dx, -dz), pitch: lift > 0 ? clamp(toward - lift, -1.25, 0.5) : clamp(toward, -0.6, 0.5) };
     }
 
@@ -241,7 +263,10 @@
       refreshRoute();
       if (!entry.stand) say("No walkable spot near " + entry.poi.name, 4);
       else if (!route) say("No walkable route to " + entry.poi.name, 4);
-      else if (source !== "label") turnToward(route.points.length > 1 && route.metres > 1.5 ? { x: route.points[1].x, y: eyeY - 0.25, z: route.points[1].z } : entry.poi);
+      else if (source !== "label") {
+        const pose = viewer.pose(), inSight = sightClear(pose, entry.stand.x, entry.stand.z);
+        turnToward(!inSight && route.points.length > 1 && route.metres > 1.5 ? { x: route.points[1].x, y: eyeY - 0.25, z: route.points[1].z } : entry.poi);
+      }
     }
 
     function turnToward(target) {

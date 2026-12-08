@@ -111,6 +111,8 @@ body:not(.mouse-locked) #controls .when-locked, body.mouse-locked #controls .whe
 #guide .actions { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
 #guide .actions small { color: var(--muted); font-size: var(--text-m); }
 @media (max-width: 520px) { #guide .steps { grid-template-columns: 1fr; } }
+@media (pointer: coarse) { .mouse-only { display: none !important; } }
+@media (pointer: fine) { .touch-only { display: none !important; } }
 
 #loading { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); z-index: 8; }
 #loading .ld { width: min(380px, calc(100vw - 32px)); display: grid; gap: var(--space-3); text-align: center; }
@@ -148,7 +150,7 @@ html.embed #dock { width: min(440px, calc(100% - 128px)); padding-bottom: var(--
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
-<link rel="stylesheet" href="poi.css?v=20261124b">
+<link rel="stylesheet" href="poi.css?v=20261208a">
 </head>
 <body>
 <canvas id="stage" tabindex="0"></canvas>
@@ -225,10 +227,10 @@ html.embed #dock { width: min(440px, calc(100% - 128px)); padding-bottom: var(--
       <p>This is a 3D scan of a real room, built from one phone video. Walls and furniture stop you.</p>
     </div>
     <div class="steps">
-      <div class="step"><b>Walk</b><span>Keyboard: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys. Touch: use the joystick.</span></div>
-      <div class="step"><b>Look</b><span>Mouse: click the scene, then move the mouse. <kbd>Esc</kbd> releases it. Touch: drag the scene.</span></div>
-      <div class="step" data-places><b>Find a place</b><span>Press <kbd>/</kbd> or choose Find a place. Pick a result, then Walk there or Fly there.</span></div>
-      <div class="step"><b>Other keys</b><span><kbd>Shift</kbd> runs, <kbd>Space</kbd> jumps, <kbd>R</kbd> returns to the door, <kbd>M</kbd> shows the walkable map, <kbd>N</kbd> the live map.</span></div>
+      <div class="step"><b>Walk</b><span class="touch-only">Use the joystick at the bottom left.</span><span class="mouse-only">Keyboard: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys. Touch: use the joystick.</span></div>
+      <div class="step"><b>Look</b><span class="touch-only">Drag the scene with one finger.</span><span class="mouse-only">Mouse: click the scene, then move the mouse. <kbd>Esc</kbd> releases it. Touch: drag the scene.</span></div>
+      <div class="step" data-places><b>Find a place</b><span class="touch-only">Tap Find a place, pick a result, then Walk there or Fly there.</span><span class="mouse-only">Press <kbd>/</kbd> or choose Find a place. Pick a result, then Walk there or Fly there.</span></div>
+      <div class="step mouse-only"><b>Other keys</b><span><kbd>Shift</kbd> runs, <kbd>Space</kbd> jumps, <kbd>R</kbd> returns to the door, <kbd>M</kbd> shows the walkable map, <kbd>N</kbd> the live map.</span></div>
     </div>
     <div class="actions"><small>Open this again from Settings.</small><button type="button" class="btn primary" id="guideGo">Got it</button></div>
   </div>
@@ -243,6 +245,6 @@ html.embed #dock { width: min(440px, calc(100% - 128px)); padding-bottom: var(--
   "@sparkjsdev/spark": "./vendor/spark.module.js"
 } }
 </script>
-<script type="module" src="boot.js?v=20261129a"></script>
+<script type="module" src="boot.js?v=20261208a"></script>
 </body>
 </html>

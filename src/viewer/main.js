@@ -3,6 +3,7 @@
   var WALK_SPEED = 1.4;
   var RUN_SPEED = 2.8;
   var PITCH_LIMIT = 80 * Math.PI / 180;
+  var PITCH_UP_LIMIT = 30 * Math.PI / 180;
   var MAX_STEP = 0.05;
   var JUMP_SPEED = 2.7;
   var GRAVITY = 6.5;
@@ -428,7 +429,7 @@
     var dx = e.movementX || 0, dy = e.movementY || 0;
     if (!(dragging || locked)) return;
     moved += Math.abs(dx) + Math.abs(dy);
-    yaw -= dx * 0.0032; pitch -= dy * 0.0032; pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, pitch));
+    yaw -= dx * 0.0032; pitch -= dy * 0.0032; pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_UP_LIMIT, pitch));
   });
   document.addEventListener("pointerlockchange", function () {
     locked = document.pointerLockElement === canvas; canvas.classList.toggle("locked", locked); document.body.classList.toggle("mouse-locked", locked);
@@ -527,7 +528,7 @@
     grid: function () { return grid; },
     pose: function () { return { x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: yaw, pitch: pitch }; },
     setPose: function (x, z, newYaw) { camera.position.x = x; camera.position.z = z; yaw = newYaw; },
-    look: function (dx, dy) { yaw -= dx * 0.0032; pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, pitch - dy * 0.0032)); },
+    look: function (dx, dy) { yaw -= dx * 0.0032; pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_UP_LIMIT, pitch - dy * 0.0032)); },
     reset: resetToDoor
   };
 
@@ -545,7 +546,7 @@
       isLocked: function () { return locked; },
       setView: function (x, z, newYaw, newPitch) {
         camera.position.x = x; camera.position.z = z; yaw = newYaw;
-        pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, newPitch));
+        pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_UP_LIMIT, newPitch));
       }
     });
   }
@@ -593,7 +594,7 @@
   }).then(function (res) {
     parseGrid(JSON.parse(new TextDecoder().decode(res[0])));
     if (res[2]) poiData = JSON.parse(new TextDecoder().decode(res[2]));
-    startState = { x: grid.start.x, z: grid.start.z, yaw: Math.atan2(-grid.start.forwardX, -grid.start.forwardZ), pitch: -0.08 };
+    startState = { x: grid.start.x, z: grid.start.z, yaw: Math.atan2(-grid.start.forwardX, -grid.start.forwardZ), pitch: window.innerHeight > window.innerWidth ? -0.25 : -0.12 };
     resetToDoor();
     if (!res[1]) return buildSparkFiles(manifest.spark);
     progress(0.9, "Preparing splats");

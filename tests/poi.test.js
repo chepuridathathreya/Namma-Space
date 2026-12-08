@@ -26,6 +26,13 @@ test("search ranks name, prefix, other names, typos and category", () => {
   assert.strictEqual(poi.search("", SAMPLE).length, 0);
 });
 
+test("description-only matches show only when nothing matches by name", () => {
+  const places = [...SAMPLE, { id: "lamp", name: "Lamp", description: "lamp beside the bed" }];
+  assert.deepStrictEqual(poi.search("bed", places).map((r) => r.poi.id), ["bed"]);
+  assert.deepStrictEqual(poi.search("red", places).map((r) => r.poi.id), ["bed"]);
+  assert.deepStrictEqual(poi.search("beside", places).map((r) => r.poi.id), ["lamp"]);
+});
+
 test("equal scores are ordered by walking distance", () => {
   const twins = [{ id: "far", name: "Door" }, { id: "near", name: "Door" }];
   const metres = { far: 9, near: 2 };

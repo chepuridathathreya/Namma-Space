@@ -49,6 +49,7 @@
       var score = scorePoi(query, pois[i]);
       if (score > 0) results.push({ poi: pois[i], score: score, metres: walkingMetres ? walkingMetres(pois[i]) : null });
     }
+    if (results.some(function (r) { return r.score > 25; })) results = results.filter(function (r) { return r.score > 25; });
     results.sort(function (a, b) {
       if (b.score !== a.score) return b.score - a.score;
       return (a.metres === null ? 0 : a.metres) - (b.metres === null ? 0 : b.metres);
