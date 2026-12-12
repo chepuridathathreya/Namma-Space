@@ -60,7 +60,7 @@ def main():
     parser.add_argument("--ply", required=True)
     parser.add_argument("--out-ply", required=True)
     parser.add_argument("--out-qsplat", nargs="+", required=True)
-    parser.add_argument("--floor-margin", type=float, default=0.12)
+    parser.add_argument("--floor-margin", type=float, default=None)
     parser.add_argument("--ceiling", type=float, default=3.3)
     parser.add_argument("--smooth-floor", type=float, default=0.0)
     parser.add_argument("--smooth-cell", type=float, default=0.25)
@@ -73,10 +73,14 @@ def main():
     floor_y = find_floor_y(data["y"], opacity)
     print(f"   splat floor at y = {floor_y:+.3f} m, {count:,} gaussians in")
 
-    below = data["y"] < floor_y - args.floor_margin
+    if args.floor_margin is None:
+        below = np.zeros(count, bool)
+        print("   floor cut is off: the splats under a shiny floor stay, so the floor does not turn see-through")
+    else:
+        below = data["y"] < floor_y - args.floor_margin
+        print(f"   removed {int(below.sum()):,} below the floor (mirror ghosts, more than {args.floor_margin * 100:.0f} cm under it)")
     above = data["y"] > args.ceiling
     keep = ~(below | above)
-    print(f"   removed {int(below.sum()):,} below the floor (mirror ghosts, more than {args.floor_margin * 100:.0f} cm under it)")
     print(f"   removed {int(above.sum()):,} above {args.ceiling:.1f} m")
     data = data[keep]
 

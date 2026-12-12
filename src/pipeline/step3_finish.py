@@ -13,6 +13,7 @@ import zipfile
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(SCRIPTS_DIR, "..", ".."))
 WORKSPACE = os.path.join(REPO_ROOT, "workspace")
+SPLAT_REPAIR = r"C:\Tools\splat-repair"
 sys.path.insert(0, SCRIPTS_DIR)
 from pipeline_common import Stages, StopPipeline, Tee, run_live
 
@@ -62,9 +63,25 @@ def stage_locate(context):
 
 def stage_finish(context):
     run_dir, scene = context["run_dir"], context["scene"]
+    build_dir = os.path.join(run_dir, "site_build")
+    result = context["result"]
+    cleaned = os.path.join(build_dir, "_cleaned")
+    splat_repair_python = os.path.join(SPLAT_REPAIR, "core", ".venv", "Scripts", "python.exe")
+    if os.path.isfile(splat_repair_python):
+        shutil.rmtree(cleaned, ignore_errors=True)
+        with zipfile.ZipFile(result) as archive:
+            archive.extractall(cleaned)
+        run_live([
+            splat_repair_python, os.path.join(SCRIPTS_DIR, "clean_floaters.py"),
+            "--ply", os.path.join(cleaned, "splat.ply"),
+            "--splat-repair", SPLAT_REPAIR,
+        ], "floater clean-up")
+        result = cleaned
+    else:
+        print(f"   floater clean-up skipped: Splat Repair is not installed at {SPLAT_REPAIR}")
     command = [
         sys.executable, os.path.join(SCRIPTS_DIR, "finish_scene.py"),
-        "--result", context["result"],
+        "--result", result,
         "--world", os.path.join(run_dir, "world", "world.json"),
         "--sparse", os.path.join(run_dir, "colmap", "best"),
         "--grid", os.path.join(run_dir, "world", f"{scene}_collision.json"),
@@ -76,7 +93,7 @@ def stage_finish(context):
     if not site:
         raise StopPipeline("the finish step did not report a website folder")
     context["site"] = site
-    build_dir = os.path.join(run_dir, "site_build")
+    shutil.rmtree(cleaned, ignore_errors=True)
     grid_name = f"{scene}_collision.json"
     world_ply = os.path.join(build_dir, f"{scene}_world.ply")
     shutil.copyfile(world_ply, os.path.join(build_dir, f"{scene}_world_unpolished.ply"))
