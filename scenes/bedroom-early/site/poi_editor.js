@@ -36,7 +36,9 @@
 
   function start(viewer, ui) {
     const THREE = window.THREE, grid = viewer.grid, density = buildDensity(viewer);
-    const draftKey = "namma_poi_draft_" + location.pathname;
+    const oldKey = "namma_poi_draft_" + location.pathname;
+    const draftKey = oldKey + "_" + [grid.ox, grid.oz, grid.cols, grid.rows].join("_");
+    const rejectedKey = draftKey + "_rejected";
     let current = null, aim = null;
 
     function aimPoint() {
@@ -62,7 +64,9 @@
     const readout = el("div", "poi-editor-aim"), rows = el("div", "poi-editor-list"), form = el("div", "poi-editor-form"), foot = el("div", "poi-editor-foot");
     const hint = el("p", "poi-editor-hint");
     hint.append("Aim the centre dot at an object and press ", el("kbd", "", "T"), " to tag it. ", el("kbd", "", "V"), " moves the chosen place to the dot.");
-    panel.append(title, hint, readout, rows, form, foot);
+    const review = el("details", "poi-review");
+    review.hidden = true;
+    panel.append(title, hint, readout, review, rows, form, foot);
     document.body.appendChild(panel);
     document.body.classList.add("poi-editing");
 
@@ -70,9 +74,70 @@
       try { localStorage.setItem(draftKey, JSON.stringify(ui.pois())); } catch (error) { ui.say("Draft could not be saved in this browser", 4); }
     }
 
+    let suggestions = [];
+    const dismissed = new Set();
+    try {
+      for (const id of JSON.parse(localStorage.getItem(rejectedKey) || "[]")) dismissed.add(id);
+    } catch { /* Private browsing can disable local storage. */ }
+    function renderReview() {
+      const pending = suggestions.filter(item => !dismissed.has(item.id) &&
+        !ui.pois().some(poi => poi.id === item.id));
+      review.hidden = !pending.length;
+      review.replaceChildren(el("summary", "", "Review suggestions (" + pending.length + ")"));
+      const item = pending[0];
+      if (!item) return;
+      const photo = el("img");
+      photo.src = "assets/" + item.photo;
+      photo.alt = item.name;
+      photo.style.cssText = "display:block;width:100%;height:124px;object-fit:contain;margin:6px 0";
+      const name = el("input");
+      name.value = item.name;
+      name.setAttribute("aria-label", "Suggested place name");
+      const details = el("p", "poi-editor-hint", item.views + " viewpoints · detector score " + item.confidence);
+      const distance = poi => Math.hypot(poi.x-item.x, poi.y-item.y, poi.z-item.z);
+      const nearby = ui.pois().slice().sort((a, b) => distance(a) - distance(b))[0];
+      if (nearby && distance(nearby) < 1) {
+        details.append(" · Check for duplicate: " + nearby.name + " (" + distance(nearby).toFixed(2) + " m away)");
+      }
+      const actions = el("div", "poi-editor-actions");
+      const accept = el("button", "", "Accept"), reject = el("button", "", "Reject");
+      accept.onclick = function () {
+        current = { ...item, name: name.value.trim() || item.name };
+        commit(ui.pois().concat(current));
+        ui.select(current);
+        review.open = false;
+      };
+      reject.onclick = function () {
+        dismissed.add(item.id);
+        try { localStorage.setItem(rejectedKey, JSON.stringify([...dismissed])); }
+        catch { ui.say("Rejection lasts until reload in this browser", 4); }
+        renderReview();
+      };
+      actions.append(accept, reject);
+      review.append(photo, details, name, actions);
+    }
+
+    fetch("assets/pois_suggested.json", { cache: "no-store" }).then(async response => {
+      if (response.status === 404) return;
+      const data = await response.json();
+      if (!response.ok || window.NammaPOI.validate(data).length) throw new Error();
+      suggestions = data.pois;
+      const restore = el("button", "", "Restore rejected");
+      restore.hidden = !suggestions.length;
+      restore.onclick = function () {
+        dismissed.clear();
+        try { localStorage.removeItem(rejectedKey); } catch { /* Session only. */ }
+        renderReview();
+        review.open = true;
+      };
+      foot.append(restore);
+      renderReview();
+    }).catch(() => ui.say("Could not load place suggestions. Manual tagging is available.", 5));
+
     function commit(next) {
       ui.setPois(next);
       save();
+      renderReview();
       renderList();
       renderForm();
     }
@@ -210,6 +275,16 @@
 
     let draft = null;
     try { draft = JSON.parse(localStorage.getItem(draftKey) || "null"); } catch (error) { draft = null; }
+    if (!draft) {
+      try {
+        const old = JSON.parse(localStorage.getItem(oldKey) || "null");
+        if (Array.isArray(old) && window.confirm("An older draft may belong to a different scene. Load it here?")) {
+          draft = old;
+          localStorage.setItem(draftKey, JSON.stringify(old));
+          localStorage.removeItem(oldKey);
+        }
+      } catch { /* The saved scene remains available. */ }
+    }
     if (Array.isArray(draft)) { ui.setPois(draft); ui.say("Loaded your unsaved draft. Discard draft returns to the file.", 6); }
     renderList();
     window.__poiEditor = { aimPoint: aimPoint, tag: tag, json: exportJson };

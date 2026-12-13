@@ -11,7 +11,7 @@ const SCENES = {
 };
 
 function loadGrid(relativePath) {
-  const json = JSON.parse(fs.readFileSync(path.join(ROOT, relativePath), "utf8"));
+  const json = JSON.parse(fs.readFileSync(path.resolve(ROOT, relativePath), "utf8"));
   const layer = (rows) => {
     const cells = new Uint8Array(json.cols * json.rows);
     for (let r = 0; r < json.rows; r++) for (let c = 0; c < json.cols; c++) cells[r * json.cols + c] = rows[r].charCodeAt(c) === 49 ? 1 : 0;
@@ -21,7 +21,7 @@ function loadGrid(relativePath) {
 }
 
 function loadPois(relativePath) {
-  return JSON.parse(fs.readFileSync(path.join(ROOT, relativePath), "utf8"));
+  return JSON.parse(fs.readFileSync(path.resolve(ROOT, relativePath), "utf8"));
 }
 
 function walkableCells(grid) {

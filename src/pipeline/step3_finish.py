@@ -123,6 +123,22 @@ def stage_finish(context):
         "--ply", trained_ply,
         "--assets", os.path.join(site, "assets"),
     ], "full-colour splat for the viewer")
+    frames = os.path.join(run_dir, "frames")
+    if context["args"].no_floor_patch:
+        print("   floor patch skipped (--no-floor-patch)")
+    elif not os.path.isdir(frames):
+        print(f"   floor patch skipped: no frames folder at {frames}")
+    else:
+        run_live([
+            sys.executable, os.path.join(SCRIPTS_DIR, "patch_floor.py"),
+            "--ply", world_ply,
+            "--grid", os.path.join(build_dir, grid_name),
+            "--sparse", os.path.join(run_dir, "colmap", "best"),
+            "--world", os.path.join(run_dir, "world", "world.json"),
+            "--frames", frames,
+            "--assets", os.path.join(site, "assets"),
+            "--out-qsplat", os.path.join(build_dir, f"{scene}.qsplat"), os.path.join(site, "assets", f"{scene}.qsplat"),
+        ], "patch thin floor")
 
 
 def find_free_port(start):
@@ -148,6 +164,7 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-serve", action="store_true", help="build the website and stop without starting the local server")
     parser.add_argument("--smooth-floor", type=float, default=0.0, help="0 to 1: calm the colour of shiny floor gaussians (off by default)")
+    parser.add_argument("--no-floor-patch", action="store_true", help="do not fill thin, see-through floor with flat splats coloured from the frames")
     arguments = parser.parse_args()
 
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")

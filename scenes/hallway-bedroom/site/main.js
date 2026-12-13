@@ -389,6 +389,16 @@
       }
     }
     mini = { base: base, minC: minC, minR: minR, scale: scale, offX: offX, offY: offY, size: size };
+    if (manifest.map) {
+      miniPanel.querySelector(".key").style.display = "none";
+      var img = new Image();
+      img.onload = function () {
+        var a = miniPoint(manifest.map.x0, manifest.map.z0), z = miniPoint(manifest.map.x1, manifest.map.z1);
+        b.clearRect(0, 0, size, size); b.fillStyle = "rgba(15, 17, 21, 0.9)"; b.fillRect(0, 0, size, size);
+        b.drawImage(img, a.x, a.y, z.x - a.x, z.y - a.y);
+      };
+      img.src = ASSETS + manifest.map.file;
+    }
     setMiniHidden(window.matchMedia("(pointer: coarse)").matches && !embedMode);
   }
 
@@ -596,12 +606,14 @@
     camera: camera,
     renderer: renderer,
     pois: function () { return poiData; },
+    minimap: function () { return mini && { base: mini.base, size: mini.size, point: miniPoint }; },
     resume: function () { if (!xrPaused) return; xrPaused = false; last = performance.now(); requestAnimationFrame(tick); },
     stepWalk: stepWalk,
     isBlocked: isBlocked,
     setScale: setScale,
     colour: function () { return colourMode; },
     grid: function () { return grid; },
+    scene: scene,
     pose: function () { return { x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: yaw, pitch: pitch }; },
     setPose: function (x, z, newYaw) { camera.position.x = x; camera.position.z = z; yaw = newYaw; },
     look: function (dx, dy) { yaw -= dx * 0.0032; pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_UP_LIMIT, pitch - dy * 0.0032)); },
@@ -665,6 +677,7 @@
   var manifest = null;
   fetchBuf(ASSETS + "manifest.json").then(function (mb) {
     manifest = JSON.parse(new TextDecoder().decode(mb));
+    if (manifest.ar) { var arLink = document.getElementById("arBtn"); arLink.href = manifest.ar; arLink.hidden = false; }
     var full = manifest.spark && q.get("colour") !== "base";
     var sceneName = document.querySelector("#head .scene");
     if (sceneName) document.getElementById("ldscene").textContent = sceneName.textContent;

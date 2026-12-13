@@ -85,17 +85,6 @@ kbd { font: 500 var(--text-s) var(--font); color: var(--fg); border: 1px solid v
 body:not(.mouse-locked) #controls .when-locked, body.mouse-locked #controls .when-free { display: none; }
 @media (max-width: 720px) { #head .brand { display: none; } }
 
-#ar { position: fixed; inset: 0; z-index: 8; display: flex; flex-direction: column; justify-content: space-between; padding: max(var(--space-3), env(safe-area-inset-top)) var(--space-3) max(var(--space-3), env(safe-area-inset-bottom)); pointer-events: none; }
-#ar[hidden], .ar-invite[hidden] { display: none; }
-#ar .ar-msg { margin: 0; padding: var(--space-3); font-size: var(--text-m); line-height: 1.4; color: var(--fg); background: var(--surface); border: 1px solid var(--edge); border-radius: var(--radius); }
-#ar .ar-msg:empty { display: none; }
-#ar .ar-panel { display: grid; gap: var(--space-2); pointer-events: auto; }
-#ar .ar-row { display: grid; grid-template-columns: 1fr auto; gap: var(--space-2); }
-#ar select { min-height: var(--target); padding: 0 var(--space-3); font: 500 var(--text-m) var(--font); color: var(--fg); background: var(--surface); border: 1px solid var(--edge); border-radius: var(--radius); }
-.ar-invite { position: fixed; inset: 0; z-index: 7; display: grid; place-items: end center; background: var(--scrim); }
-.ar-invite .sheet { box-sizing: border-box; width: min(480px, 100%); display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom)); background: var(--surface); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; }
-.ar-invite h2 { margin: 0; font-size: var(--text-xl); }
-.ar-invite p { margin: 0; color: var(--muted); }
 #settings, #guide { position: fixed; inset: 0; z-index: 6; display: grid; align-items: end; justify-items: center; background: var(--scrim); }
 #settings .sheet { box-sizing: border-box; width: min(480px, 100%); max-height: 85dvh; overflow: auto; display: grid; gap: var(--space-4); padding: var(--space-4) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; }
 #settings .sheet-head { display: flex; justify-content: space-between; align-items: center; }
@@ -183,7 +172,7 @@ html.embed #dock { width: min(440px, calc(100% - 128px)); padding-bottom: var(--
   <h1><span class="brand">NammaSpace &middot; </span><span class="scene">Hallway and bedroom</span></h1>
   <div class="head-right">
     <span id="fpsTop" class="panel"><b id="fpsTopVal">--</b> fps</span>
-    <button type="button" class="btn" id="arBtn" hidden>AR</button>
+    <a class="btn" id="arBtn" hidden>AR</a>
     <button type="button" class="btn" id="settingsBtn" aria-haspopup="dialog" aria-controls="settings">Settings</button>
   </div>
 </header>
@@ -213,18 +202,6 @@ html.embed #dock { width: min(440px, calc(100% - 128px)); padding-bottom: var(--
 <div id="dock">
   <div id="stick" aria-label="Walk joystick"><i></i></div>
   <div id="action"><button type="button" class="btn primary" id="findBtn" hidden>Find a place <kbd>/</kbd></button></div>
-</div>
-
-<div id="arInvite" class="ar-invite" hidden><div class="sheet"><h2>Walk with AR</h2><p>Point your camera at the floor and follow the arrows to any place.</p><button type="button" class="btn primary" id="arInviteBtn">Start AR</button></div></div>
-
-<div id="ar" hidden>
-  <p id="arMsg" class="ar-msg" role="status" aria-live="polite"></p>
-  <div class="ar-panel">
-    <button type="button" class="btn primary" id="arAtStart">I am at the start</button>
-    <div class="ar-row"><select id="arLockAt" aria-label="Place you are standing at"></select><button type="button" class="btn" id="arLock">Lock here</button></div>
-    <select id="arGo" aria-label="Where to go"></select>
-    <button type="button" class="btn" id="arExit">Exit AR</button>
-  </div>
 </div>
 
 <div id="settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
@@ -297,6 +274,6 @@ html.embed #dock { width: min(440px, calc(100% - 128px)); padding-bottom: var(--
   "@sparkjsdev/spark": "./vendor/spark.module.js"
 } }
 </script>
-<script type="module" src="boot.js?v=20261209c"></script>
+<script type="module" src="boot.js?v=20261209f"></script>
 </body>
 </html>

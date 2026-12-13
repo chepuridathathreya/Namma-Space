@@ -1,0 +1,584 @@
+{
+  "version": 1,
+  "frames": 300,
+  "pois": [
+    {
+      "id": "auto_be45d1860e374b1b8b35",
+      "name": "Fire extinguisher 1",
+      "category": "fire extinguisher",
+      "aliases": [
+        "fire extinguisher"
+      ],
+      "photo": "poi_photos/be45d1860e374b1b8b35.jpg",
+      "description": "Fire extinguisher identified from multiple camera views",
+      "views": 22,
+      "confidence": 0.846,
+      "stand": {
+        "x": 1.0968,
+        "z": -3.4953
+      },
+      "x": 2.533,
+      "y": 1.023,
+      "z": -3.714
+    },
+    {
+      "id": "auto_5a440e0701cf724d38c1",
+      "name": "Banner 1",
+      "category": "banner",
+      "aliases": [
+        "freestanding roll up banner",
+        "advertising standee"
+      ],
+      "photo": "poi_photos/5a440e0701cf724d38c1.jpg",
+      "description": "Banner identified from multiple camera views",
+      "views": 29,
+      "confidence": 0.54,
+      "stand": {
+        "x": 4.1968,
+        "z": -2.7953
+      },
+      "x": 3.005,
+      "y": 0.909,
+      "z": -3.605
+    },
+    {
+      "id": "auto_80fa0276b1c9f8a70b42",
+      "name": "Banner 2",
+      "category": "banner",
+      "aliases": [
+        "freestanding roll up banner",
+        "advertising standee"
+      ],
+      "photo": "poi_photos/80fa0276b1c9f8a70b42.jpg",
+      "description": "Banner identified from multiple camera views",
+      "views": 24,
+      "confidence": 0.462,
+      "stand": {
+        "x": -0.1032,
+        "z": -4.3953
+      },
+      "x": -1.131,
+      "y": 0.95,
+      "z": -5.414
+    },
+    {
+      "id": "auto_d3135de732772aff7256",
+      "name": "Banner 3",
+      "category": "banner",
+      "aliases": [
+        "freestanding roll up banner",
+        "advertising standee"
+      ],
+      "photo": "poi_photos/d3135de732772aff7256.jpg",
+      "description": "Banner identified from multiple camera views",
+      "views": 45,
+      "confidence": 0.472,
+      "stand": {
+        "x": 3.1968,
+        "z": -2.4953
+      },
+      "x": 4.404,
+      "y": 0.917,
+      "z": -3.302
+    },
+    {
+      "id": "auto_5e6d4ac240ad85178d03",
+      "name": "Banner 4",
+      "category": "banner",
+      "aliases": [
+        "freestanding roll up banner",
+        "advertising standee"
+      ],
+      "photo": "poi_photos/5e6d4ac240ad85178d03.jpg",
+      "description": "Banner identified from multiple camera views",
+      "views": 10,
+      "confidence": 0.433,
+      "stand": {
+        "x": 7.3968,
+        "z": -1.8953
+      },
+      "x": 6.786,
+      "y": 0.928,
+      "z": -3.204
+    },
+    {
+      "id": "auto_2d077f74e45f0fae3aca",
+      "name": "Banner 5",
+      "category": "banner",
+      "aliases": [
+        "freestanding roll up banner",
+        "advertising standee"
+      ],
+      "photo": "poi_photos/2d077f74e45f0fae3aca.jpg",
+      "description": "Banner identified from multiple camera views",
+      "views": 62,
+      "confidence": 0.422,
+      "stand": {
+        "x": 7.2968,
+        "z": 2.6047
+      },
+      "x": 8.5,
+      "y": 0.858,
+      "z": 3.418
+    },
+    {
+      "id": "auto_b07976fb7a8083cbb683",
+      "name": "Banner 6",
+      "category": "banner",
+      "aliases": [
+        "freestanding roll up banner",
+        "advertising standee"
+      ],
+      "photo": "poi_photos/b07976fb7a8083cbb683.jpg",
+      "description": "Banner identified from multiple camera views",
+      "views": 28,
+      "confidence": 0.491,
+      "stand": {
+        "x": -0.8032,
+        "z": 0.6047
+      },
+      "x": -0.37,
+      "y": 0.93,
+      "z": 1.987
+    },
+    {
+      "id": "auto_081b5d3bc656d72f2965",
+      "name": "Banner 7",
+      "category": "banner",
+      "aliases": [
+        "freestanding roll up banner",
+        "advertising standee"
+      ],
+      "photo": "poi_photos/081b5d3bc656d72f2965.jpg",
+      "description": "Banner identified from multiple camera views",
+      "views": 34,
+      "confidence": 0.433,
+      "stand": {
+        "x": 4.6968,
+        "z": 1.8047
+      },
+      "x": 5.42,
+      "y": 0.9,
+      "z": 3.051
+    },
+    {
+      "id": "auto_1e1a8b911cfaf92a50a3",
+      "name": "Exit sign 1",
+      "category": "exit sign",
+      "aliases": [
+        "emergency exit sign"
+      ],
+      "photo": "poi_photos/1e1a8b911cfaf92a50a3.jpg",
+      "description": "Exit sign identified from multiple camera views",
+      "views": 26,
+      "confidence": 0.458,
+      "stand": {
+        "x": -1.9032,
+        "z": -1.7953
+      },
+      "x": -3.372,
+      "y": 1.693,
+      "z": -1.849
+    },
+    {
+      "id": "auto_05651533b52876716062",
+      "name": "Banner 8",
+      "category": "banner",
+      "aliases": [
+        "freestanding roll up banner",
+        "advertising standee"
+      ],
+      "photo": "poi_photos/05651533b52876716062.jpg",
+      "description": "Banner identified from multiple camera views",
+      "views": 44,
+      "confidence": 0.462,
+      "stand": {
+        "x": 3.2968,
+        "z": 1.4047
+      },
+      "x": 4.102,
+      "y": 0.867,
+      "z": 2.587
+    },
+    {
+      "id": "auto_a2753569ad6f485336b9",
+      "name": "Poster 1",
+      "category": "poster",
+      "aliases": [
+        "wall poster",
+        "framed poster"
+      ],
+      "photo": "poi_photos/a2753569ad6f485336b9.jpg",
+      "description": "Poster identified from multiple camera views",
+      "views": 14,
+      "confidence": 0.515,
+      "stand": {
+        "x": -4.9032,
+        "z": -0.4953
+      },
+      "x": -3.964,
+      "y": 0.799,
+      "z": -1.613
+    },
+    {
+      "id": "auto_bf94b91db0659523a3f9",
+      "name": "Poster 2",
+      "category": "poster",
+      "aliases": [
+        "wall poster",
+        "framed poster"
+      ],
+      "photo": "poi_photos/bf94b91db0659523a3f9.jpg",
+      "description": "Poster identified from multiple camera views",
+      "views": 7,
+      "confidence": 0.501,
+      "stand": {
+        "x": -5.0032,
+        "z": -0.3953
+      },
+      "x": -4.49,
+      "y": 2.05,
+      "z": -1.737
+    },
+    {
+      "id": "auto_7d61593e4b8d7d256bd8",
+      "name": "Banner 9",
+      "category": "banner",
+      "aliases": [
+        "freestanding roll up banner",
+        "advertising standee"
+      ],
+      "photo": "poi_photos/7d61593e4b8d7d256bd8.jpg",
+      "description": "Banner identified from multiple camera views",
+      "views": 43,
+      "confidence": 0.442,
+      "stand": {
+        "x": 0.5968,
+        "z": 0.0047
+      },
+      "x": 1.182,
+      "y": 0.912,
+      "z": 1.324
+    },
+    {
+      "id": "auto_2895737df1759ceda949",
+      "name": "Poster 3",
+      "category": "poster",
+      "aliases": [
+        "wall poster",
+        "framed poster"
+      ],
+      "photo": "poi_photos/2895737df1759ceda949.jpg",
+      "description": "Poster identified from multiple camera views",
+      "views": 13,
+      "confidence": 0.506,
+      "stand": {
+        "x": -4.8032,
+        "z": -0.3953
+      },
+      "x": -3.933,
+      "y": 1.445,
+      "z": -1.562
+    },
+    {
+      "id": "auto_d290030e75ac70001ad9",
+      "name": "Banner 10",
+      "category": "banner",
+      "aliases": [
+        "freestanding roll up banner",
+        "advertising standee"
+      ],
+      "photo": "poi_photos/d290030e75ac70001ad9.jpg",
+      "description": "Banner identified from multiple camera views",
+      "views": 18,
+      "confidence": 0.471,
+      "stand": {
+        "x": 2.7968,
+        "z": -2.4953
+      },
+      "x": 3.711,
+      "y": 0.851,
+      "z": -3.602
+    },
+    {
+      "id": "auto_509f906d5287f5c17343",
+      "name": "Poster 4",
+      "category": "poster",
+      "aliases": [
+        "wall poster",
+        "framed poster"
+      ],
+      "photo": "poi_photos/509f906d5287f5c17343.jpg",
+      "description": "Poster identified from multiple camera views",
+      "views": 9,
+      "confidence": 0.485,
+      "stand": {
+        "x": -5.5032,
+        "z": -0.4953
+      },
+      "x": -5.06,
+      "y": 2.015,
+      "z": -1.872
+    },
+    {
+      "id": "auto_397c509f50372d45975d",
+      "name": "Banner 11",
+      "category": "banner",
+      "aliases": [
+        "freestanding roll up banner",
+        "advertising standee"
+      ],
+      "photo": "poi_photos/397c509f50372d45975d.jpg",
+      "description": "Banner identified from multiple camera views",
+      "views": 11,
+      "confidence": 0.487,
+      "stand": {
+        "x": 2.9968,
+        "z": 0.8047
+      },
+      "x": 3.24,
+      "y": 0.965,
+      "z": 2.234
+    },
+    {
+      "id": "auto_87b32959f1932ddcdd73",
+      "name": "Banner 12",
+      "category": "banner",
+      "aliases": [
+        "freestanding roll up banner",
+        "advertising standee"
+      ],
+      "photo": "poi_photos/87b32959f1932ddcdd73.jpg",
+      "description": "Banner identified from multiple camera views",
+      "views": 8,
+      "confidence": 0.383,
+      "stand": {
+        "x": -1.0032,
+        "z": 0.4047
+      },
+      "x": -0.004,
+      "y": 0.976,
+      "z": 1.462
+    },
+    {
+      "id": "auto_c728b51c2b0c8c10bf7c",
+      "name": "Poster 5",
+      "category": "poster",
+      "aliases": [
+        "wall poster",
+        "framed poster"
+      ],
+      "photo": "poi_photos/c728b51c2b0c8c10bf7c.jpg",
+      "description": "Poster identified from multiple camera views",
+      "views": 6,
+      "confidence": 0.507,
+      "stand": {
+        "x": -4.7032,
+        "z": -0.2953
+      },
+      "x": -3.922,
+      "y": 2.058,
+      "z": -1.506
+    },
+    {
+      "id": "auto_bf0c4d13c5e501537ecd",
+      "name": "Banner 13",
+      "category": "banner",
+      "aliases": [
+        "freestanding roll up banner",
+        "advertising standee"
+      ],
+      "photo": "poi_photos/bf0c4d13c5e501537ecd.jpg",
+      "description": "Banner identified from multiple camera views",
+      "views": 14,
+      "confidence": 0.419,
+      "stand": {
+        "x": 0.0968,
+        "z": -3.4953
+      },
+      "x": 1.101,
+      "y": 0.987,
+      "z": -4.563
+    },
+    {
+      "id": "auto_0b776a6e7554890fe30e",
+      "name": "Banner 14",
+      "category": "banner",
+      "aliases": [
+        "freestanding roll up banner",
+        "advertising standee"
+      ],
+      "photo": "poi_photos/0b776a6e7554890fe30e.jpg",
+      "description": "Banner identified from multiple camera views",
+      "views": 35,
+      "confidence": 0.431,
+      "stand": {
+        "x": -4.3032,
+        "z": 1.0047
+      },
+      "x": -4.889,
+      "y": 0.552,
+      "z": 2.318
+    },
+    {
+      "id": "auto_c945354b98086d3f4a3f",
+      "name": "Poster 6",
+      "category": "poster",
+      "aliases": [
+        "wall poster",
+        "framed poster"
+      ],
+      "photo": "poi_photos/c945354b98086d3f4a3f.jpg",
+      "description": "Poster identified from multiple camera views",
+      "views": 26,
+      "confidence": 0.366,
+      "stand": {
+        "x": 2.1968,
+        "z": -2.5953
+      },
+      "x": 2.612,
+      "y": 1.939,
+      "z": -3.767
+    },
+    {
+      "id": "auto_565d1a06430d75f080ae",
+      "name": "Banner 15",
+      "category": "banner",
+      "aliases": [
+        "freestanding roll up banner",
+        "advertising standee"
+      ],
+      "photo": "poi_photos/565d1a06430d75f080ae.jpg",
+      "description": "Banner identified from multiple camera views",
+      "views": 34,
+      "confidence": 0.383,
+      "stand": {
+        "x": 1.4968,
+        "z": 0.7047
+      },
+      "x": 2.381,
+      "y": 0.884,
+      "z": 1.863
+    },
+    {
+      "id": "auto_dfc97e6461967dce523a",
+      "name": "Door 1",
+      "category": "door",
+      "aliases": [
+        "door",
+        "glass entrance door"
+      ],
+      "photo": "poi_photos/dfc97e6461967dce523a.jpg",
+      "description": "Door identified from multiple camera views",
+      "views": 57,
+      "confidence": 0.354,
+      "stand": {
+        "x": 7.8968,
+        "z": 0.2047
+      },
+      "x": 9.298,
+      "y": 1.072,
+      "z": 0.56
+    },
+    {
+      "id": "auto_3d191378a3c38357d0b6",
+      "name": "Poster 7",
+      "category": "poster",
+      "aliases": [
+        "wall poster",
+        "framed poster"
+      ],
+      "photo": "poi_photos/3d191378a3c38357d0b6.jpg",
+      "description": "Poster identified from multiple camera views",
+      "views": 51,
+      "confidence": 0.361,
+      "stand": {
+        "x": 6.8968,
+        "z": 2.8047
+      },
+      "x": 7.651,
+      "y": 1.409,
+      "z": 4.038
+    },
+    {
+      "id": "auto_a96c16254521e72d0480",
+      "name": "Poster 8",
+      "category": "poster",
+      "aliases": [
+        "wall poster",
+        "framed poster"
+      ],
+      "photo": "poi_photos/a96c16254521e72d0480.jpg",
+      "description": "Poster identified from multiple camera views",
+      "views": 10,
+      "confidence": 0.404,
+      "stand": {
+        "x": -5.1032,
+        "z": -0.4953
+      },
+      "x": -4.447,
+      "y": 1.125,
+      "z": -1.801
+    },
+    {
+      "id": "auto_6c1b999de2eb2301c0e5",
+      "name": "Poster 9",
+      "category": "poster",
+      "aliases": [
+        "wall poster",
+        "framed poster"
+      ],
+      "photo": "poi_photos/6c1b999de2eb2301c0e5.jpg",
+      "description": "Poster identified from multiple camera views",
+      "views": 40,
+      "confidence": 0.362,
+      "stand": {
+        "x": 8.4968,
+        "z": -1.4953
+      },
+      "x": 9.942,
+      "y": 1.115,
+      "z": -1.556
+    },
+    {
+      "id": "auto_8c6fa0cf67fa53f366c6",
+      "name": "Banner 16",
+      "category": "banner",
+      "aliases": [
+        "freestanding roll up banner",
+        "advertising standee"
+      ],
+      "photo": "poi_photos/8c6fa0cf67fa53f366c6.jpg",
+      "description": "Banner identified from multiple camera views",
+      "views": 14,
+      "confidence": 0.421,
+      "stand": {
+        "x": 0.5968,
+        "z": -3.6953
+      },
+      "x": 0.095,
+      "y": 0.91,
+      "z": -5.059
+    },
+    {
+      "id": "auto_77eb280857331ca17aa9",
+      "name": "Banner 17",
+      "category": "banner",
+      "aliases": [
+        "freestanding roll up banner",
+        "advertising standee"
+      ],
+      "photo": "poi_photos/77eb280857331ca17aa9.jpg",
+      "description": "Banner identified from multiple camera views",
+      "views": 7,
+      "confidence": 0.402,
+      "stand": {
+        "x": 4.8968,
+        "z": -1.7953
+      },
+      "x": 5.034,
+      "y": 0.887,
+      "z": -3.285
+    }
+  ]
+}

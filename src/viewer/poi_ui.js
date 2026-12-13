@@ -28,6 +28,23 @@
     let selected = null, aimed = null, route = null, walking = false, motion = null, rerouteClock = 0, clock = 0;
     let paletteOpen = false, results = [], cursor = 0, category = "", statusTimer = 0;
     const frameHooks = [], keyHooks = [];
+    let previews = [], inspectPreview = null;
+
+    function setPreviews(items, active, inspect) {
+      previews.forEach(entry => entry.label.remove());
+      inspectPreview = inspect;
+      previews = items.map(({ poi, number }) => {
+        const label = el("button", "poi-preview", String(number));
+        label.type = "button";
+        label.title = poi.name;
+        label.setAttribute("aria-label", "Inspect " + poi.name);
+        label.setAttribute("aria-pressed", String(poi === active));
+        label.append(el("span", "", poi.name));
+        label.onclick = () => inspect(poi);
+        labels.appendChild(label);
+        return { poi, label, active: poi === active };
+      });
+    }
 
     const labels = el("div", "poi-labels"), cross = el("div", "poi-cross");
     const status = el("div", "poi-status panel"), card = el("div", "poi-card panel");
@@ -134,6 +151,13 @@
         aimed = best;
       }
       if (aimed) aimed.label.classList.toggle("aim", viewer.isLocked());
+      for (const { poi, label } of previews) {
+        projected.set(poi.x, poi.y, poi.z).project(camera);
+        label.hidden = Math.abs(projected.z) > 1 || Math.abs(projected.x) > 1 || Math.abs(projected.y) > 1;
+        if (label.hidden) continue;
+        const x = (1 + projected.x) * width / 2, y = (1 - projected.y) * height / 2;
+        label.style.transform = "translate(" + x + "px," + y + "px)";
+      }
       cross.hidden = !viewer.isLocked() && !viewer.editing;
     }
 
@@ -374,6 +398,16 @@
         context.lineWidth = size * (chosen ? 0.012 : 0.006); context.strokeStyle = chosen ? "#ffffff" : "rgba(15,17,16,0.9)"; context.stroke();
         entry.map = p;
       });
+      for (const entry of previews) {
+        const p = entry.map = toMap(entry.poi.x, entry.poi.z);
+        context.beginPath();
+        context.arc(p.x, p.y, size * (entry.active ? 0.025 : 0.013), 0, Math.PI * 2);
+        context.fillStyle = "#ffbd40";
+        context.fill();
+        context.lineWidth = size * 0.005;
+        context.strokeStyle = entry.active ? "#fff" : "#332008";
+        context.stroke();
+      }
     }
 
     viewer.miniCanvas.addEventListener("click", function (event) {
@@ -385,7 +419,13 @@
         const gap = Math.hypot(entry.map.x - x, entry.map.y - y);
         if (gap < bestGap) { best = entry; bestGap = gap; }
       });
-      if (best) select(best, "map");
+      for (const entry of previews) {
+        if (!entry.map) continue;
+        const gap = Math.hypot(entry.map.x - x, entry.map.y - y);
+        if (gap < bestGap) { best = entry; bestGap = gap; }
+      }
+      if (previews.includes(best)) inspectPreview(best.poi);
+      else if (best) select(best, "map");
     });
 
     viewer.canvas.addEventListener("pointerdown", function () {
@@ -413,6 +453,13 @@
       close.type = "button"; close.addEventListener("click", clearSelection);
       head.append(el("span", "poi-tag", poi.category || "place"), close);
       card.append(head, el("h2", "", poi.name));
+      if (poi.photo) {
+        const photo = el("img");
+        photo.src = "assets/" + poi.photo;
+        photo.alt = poi.name;
+        photo.style.cssText = "width:100%;height:min(16vh,120px);object-fit:contain";
+        card.append(photo);
+      }
       card.setAttribute("aria-label", poi.name);
       if (poi.description) card.append(el("p", "poi-description", poi.description));
       card.append(el("p", "poi-distance"));
@@ -458,7 +505,10 @@
 
     function renderResults() {
       const query = input.value.trim(), pool = category ? pois.filter(function (poi) { return poi.category === category; }) : pois;
-      if (query) results = window.NammaPOI.search(query, pool, walkingMetres);
+      if (query) results = window.NammaPOI.search(query, pool, walkingMetres, function (a, b) {
+        const from = entryOf(a)?.stand, to = entryOf(b)?.stand;
+        return from && to ? nav.route(from, to)?.metres ?? Infinity : Infinity;
+      });
       else results = pool.map(function (poi) { return { poi: poi, metres: walkingMetres(poi) }; }).sort(function (a, b) { return a.metres - b.metres; });
       cursor = clamp(cursor, 0, Math.max(0, results.length - 1));
       list.textContent = "";
@@ -532,6 +582,7 @@
     setPois(viewer.data && Array.isArray(viewer.data.pois) ? viewer.data.pois.filter(function (poi) { return poi && typeof poi.id === "string" && Number.isFinite(poi.x) && Number.isFinite(poi.y) && Number.isFinite(poi.z); }) : []);
 
     const ui = {
+      setPreviews,
       nav: nav, say: say, select: function (poi) { const entry = entryOf(poi); if (entry) select(entry, "label"); }, clear: clearSelection,
       pois: function () { return pois; }, setPois: setPois, selected: function () { return selected ? selected.poi : null; },
       onFrame: function (hook) { frameHooks.push(hook); }, onKey: function (hook) { keyHooks.push(hook); }

@@ -13,3 +13,4 @@ _quarantine/
 workspace/*/*
 !workspace/*/.gitkeep
 .claude/
+web/.wrangler/

@@ -413,6 +413,13 @@
       close.type = "button"; close.addEventListener("click", clearSelection);
       head.append(el("span", "poi-tag", poi.category || "place"), close);
       card.append(head, el("h2", "", poi.name));
+      if (poi.photo) {
+        const photo = el("img");
+        photo.src = "assets/" + poi.photo;
+        photo.alt = poi.name;
+        photo.style.cssText = "width:100%;height:min(16vh,120px);object-fit:contain";
+        card.append(photo);
+      }
       card.setAttribute("aria-label", poi.name);
       if (poi.description) card.append(el("p", "poi-description", poi.description));
       card.append(el("p", "poi-distance"));
@@ -458,7 +465,10 @@
 
     function renderResults() {
       const query = input.value.trim(), pool = category ? pois.filter(function (poi) { return poi.category === category; }) : pois;
-      if (query) results = window.NammaPOI.search(query, pool, walkingMetres);
+      if (query) results = window.NammaPOI.search(query, pool, walkingMetres, function (a, b) {
+        const from = entryOf(a)?.stand, to = entryOf(b)?.stand;
+        return from && to ? nav.route(from, to)?.metres ?? Infinity : Infinity;
+      });
       else results = pool.map(function (poi) { return { poi: poi, metres: walkingMetres(poi) }; }).sort(function (a, b) { return a.metres - b.metres; });
       cursor = clamp(cursor, 0, Math.max(0, results.length - 1));
       list.textContent = "";

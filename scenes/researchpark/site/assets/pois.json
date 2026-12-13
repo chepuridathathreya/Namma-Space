@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "pois": [
+    {
+      "id": "place_7",
+      "name": "startup1",
+      "aliases": [
+        "lab1",
+        "wheelchair"
+      ],
+      "category": "room",
+      "x": -6.35,
+      "y": 1.43,
+      "z": -1.39,
+      "description": "A startup for the physically handycapped people",
+      "stand": {
+        "x": -4.95,
+        "z": -0.88
+      }
+    },
+    {
+      "id": "place_8",
+      "name": "credit wall",
+      "aliases": [
+        "wall",
+        "poster"
+      ],
+      "category": "furniture",
+      "x": -4.18,
+      "y": 1.65,
+      "z": -1.76,
+      "description": "A wall that contains all the posters",
+      "stand": {
+        "x": -4.54,
+        "z": -0.48
+      }
+    },
+    {
+      "id": "place_3",
+      "name": "showarea",
+      "aliases": [
+        "area",
+        "ads"
+      ],
+      "category": "explore",
+      "x": -2.35,
+      "y": 0.84,
+      "z": 1.43,
+      "description": "a place for posters and companies details",
+      "stand": {
+        "x": -2.68,
+        "z": 0.47
+      }
+    },
+    {
+      "id": "place_4",
+      "name": "TV",
+      "aliases": [
+        "telivision",
+        "tv"
+      ],
+      "category": "electrical",
+      "x": 9.63,
+      "y": 1.73,
+      "z": -1.43,
+      "description": "A big 42 inces tv",
+      "stand": {
+        "x": 8.15,
+        "z": -1.61
+      }
+    },
+    {
+      "id": "place_5",
+      "name": "thumb",
+      "aliases": [
+        "securitydevice",
+        "thumbdevice"
+      ],
+      "category": "electrical",
+      "x": 9.45,
+      "y": 1.4,
+      "z": -0.29,
+      "description": "A security device to enter to the startup hall",
+      "stand": {
+        "x": 8.54,
+        "z": -0.57
+      }
+    },
+    {
+      "id": "place_6",
+      "name": "startup hall",
+      "aliases": [
+        "door",
+        "mainhall"
+      ],
+      "category": "room",
+      "x": 9.11,
+      "y": 1.08,
+      "z": 0.74,
+      "description": "An entrance for the startup hall",
+      "stand": {
+        "x": 8.41,
+        "z": 0.49
+      }
+    },
+    {
+      "id": "place_7_2",
+      "name": "Lift 1",
+      "aliases": [],
+      "category": "electrical",
+      "x": -2.91,
+      "y": 1.34,
+      "z": -5.15,
+      "description": "Lift 1",
+      "stand": {
+        "x": -0.53,
+        "z": -4.12
+      }
+    },
+    {
+      "id": "place_8_2",
+      "name": "lift 2",
+      "aliases": [],
+      "category": "electrical",
+      "x": -2.72,
+      "y": 1.43,
+      "z": -2.88,
+      "description": "lift 2 for public use",
+      "stand": {
+        "x": -1.3,
+        "z": -2.43
+      }
+    },
+    {
+      "id": "place_9",
+      "name": "random banner",
+      "aliases": [],
+      "category": "furniture",
+      "x": 2.2,
+      "y": 1.15,
+      "z": 1.86,
+      "description": "",
+      "stand": {
+        "x": 1.87,
+        "z": -0.37
+      }
+    }
+  ]
+}

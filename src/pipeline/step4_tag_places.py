@@ -9,7 +9,10 @@ import math
 import os
 import shutil
 import socket
+import subprocess
 import sys
+import tempfile
+import threading
 import webbrowser
 
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -89,6 +92,18 @@ def load_json(path):
         return json.load(handle)
 
 
+def write_json(path, data):
+    with tempfile.NamedTemporaryFile(mode="w", dir=os.path.dirname(path), encoding="utf-8",
+                                     delete=False, newline="\n") as handle:
+        json.dump(data, handle, indent=2, ensure_ascii=False)
+        handle.write("\n")
+    try:
+        os.replace(handle.name, path)
+    finally:
+        if os.path.exists(handle.name):
+            os.unlink(handle.name)
+
+
 def candidate_sites():
     patterns = [
         os.path.join(REPO_ROOT, "workspace", "runs", "*", "site_build", "site"),
@@ -135,6 +150,8 @@ def stage_locate(context):
 
 
 def make_handler(context):
+    save_lock = threading.Lock()
+
     class Handler(http.server.SimpleHTTPRequestHandler):
         def log_message(self, format, *args):
             return
@@ -172,14 +189,18 @@ def make_handler(context):
                 self.reply(400, {"errors": errors, "warnings": warnings})
                 return
             poi_path = context["poi_path"]
-            if os.path.exists(poi_path):
-                os.makedirs(BACKUP_DIR, exist_ok=True)
-                stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-                shutil.copyfile(poi_path, os.path.join(BACKUP_DIR, f"{stamp}_{context['poi_name']}"))
-            with open(poi_path, "w", encoding="utf-8", newline="\n") as handle:
-                json.dump({"version": data.get("version", 1), "pois": data["pois"]}, handle, indent=2, ensure_ascii=False)
-                handle.write("\n")
-            context["saves"] += 1
+            with save_lock:
+                if os.path.exists(poi_path):
+                    os.makedirs(BACKUP_DIR, exist_ok=True)
+                    stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+                    shutil.copyfile(poi_path, os.path.join(BACKUP_DIR, f"{stamp}_{os.path.basename(poi_path)}"))
+                write_json(poi_path, {"version": data.get("version", 1), "pois": data["pois"]})
+                manifest_path = os.path.join(context["site"], "assets", "manifest.json")
+                manifest = load_json(manifest_path)
+                if not manifest.get("pois"):
+                    manifest["pois"] = context["poi_name"]
+                    write_json(manifest_path, manifest)
+                context["saves"] += 1
             print(f"   [{datetime.datetime.now():%H:%M:%S}] saved {len(data['pois'])} places ({len(warnings)} warning(s))")
             self.reply(200, {"saved": len(data["pois"]), "warnings": warnings})
 
@@ -263,6 +284,8 @@ def main():
     parser = argparse.ArgumentParser(description="NammaSpace STEP 4: tag places (POIs) in the viewer and save a checked pois.json into the site")
     parser.add_argument("--site", help="scene website folder (default: the most recently updated scene site)")
     parser.add_argument("--port", type=int, default=8766)
+    parser.add_argument("--suggest", action="store_true", help="generate a review queue from this site's STEP 1 run")
+    parser.add_argument("--frames", type=int, default=300, help="maximum frames for --suggest")
     parser.add_argument("--no-browser", action="store_true", help="do not open the browser automatically")
     parser.add_argument("--no-view", action="store_true", help="do not open the normal site after the places file is checked")
     arguments = parser.parse_args()
@@ -272,6 +295,15 @@ def main():
     stages = Stages("STEP 4", total=3 if arguments.no_view else 4)
     try:
         stages.run("find the scene website and its walkable map", lambda: stage_locate(context))
+        if arguments.suggest:
+            detector = os.path.join(SCRIPTS_DIR, "suggest_places.py")
+            scene = load_json(os.path.join(context["site"], "assets", "manifest.json"))["grid"].removesuffix("_collision.json")
+            command = [r"C:\namma_poi\env\Scripts\python.exe", detector, "--site", context["site"],
+                       "--run", os.path.join(REPO_ROOT, "workspace", "runs", scene), "--frames", str(arguments.frames)]
+            try:
+                subprocess.run(command, check=True)
+            except (OSError, subprocess.CalledProcessError) as error:
+                raise StopPipeline(f"Suggestion generation failed ({error}). Run without --suggest for manual tagging.") from error
         stages.run("tag places in the browser (Ctrl+C when finished)", lambda: stage_tag(context))
         stages.run("check the saved places file", lambda: stage_check(context))
         if not arguments.no_view:
