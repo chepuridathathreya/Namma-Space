@@ -193,7 +193,51 @@
     return { cell: grid.cell, cols: cols, rows: rows, setHome: setHome, toCell: toCell, toWorld: toWorld, walkable: walkable, reachable: usable, nearestWalkable: nearestWalkable, findPath: findPath, distanceField: distanceField, lineClear: lineClear, smooth: smooth, route: route };
   }
 
-  var api = { createNavigator: createNavigator, octile: octile };
+  var MIN_LEG = 0.25, TURN_MIN = 25 * Math.PI / 180, TURN_SHARP = 60 * Math.PI / 180, TURN_BACK = 150 * Math.PI / 180, LANDMARK_RANGE = 2.5;
+
+  function turnName(angle) {
+    var size = Math.abs(angle), side = angle > 0 ? "right" : "left";
+    if (size >= TURN_BACK) return "turn around";
+    return (size >= TURN_SHARP ? "turn " : "bear ") + side;
+  }
+
+  function nearestLandmark(point, places, skip) {
+    var best = null, bestGap = LANDMARK_RANGE;
+    (places || []).forEach(function (place) {
+      if (!place || place.name === skip || !Number.isFinite(place.x) || !Number.isFinite(place.z)) return;
+      var gap = Math.hypot(place.x - point.x, place.z - point.z);
+      if (gap < bestGap) { best = place; bestGap = gap; }
+    });
+    return best && { name: best.name, metres: bestGap };
+  }
+
+  function directions(points, places, targetName) {
+    if (!points || points.length < 2) return [];
+    var legs = [], metres = 0, heading = null;
+    for (var i = 1; i < points.length; i++) {
+      var dx = points[i].x - points[i - 1].x, dz = points[i].z - points[i - 1].z, length = Math.hypot(dx, dz);
+      if (length < MIN_LEG) { metres += length; continue; }
+      var next = Math.atan2(dx, -dz);
+      if (heading !== null) {
+        var angle = Math.atan2(Math.sin(next - heading), Math.cos(next - heading));
+        if (Math.abs(angle) >= TURN_MIN) {
+          legs.push({ metres: metres, turn: turnName(angle), at: points[i - 1], landmark: nearestLandmark(points[i - 1], places, targetName) });
+          metres = 0;
+        }
+      }
+      heading = next;
+      metres += length;
+    }
+    legs.push({ metres: metres, turn: "arrive", at: points[points.length - 1], landmark: null });
+    return legs.map(function (leg) {
+      var walk = "Walk " + leg.metres.toFixed(1) + " m";
+      var then = leg.turn === "arrive" ? (targetName ? ", then you reach the " + targetName : ", then you arrive")
+        : ", then " + leg.turn + (leg.landmark ? (leg.landmark.metres < 1.2 ? " at the " : " near the ") + leg.landmark.name : "");
+      return { metres: leg.metres, turn: leg.turn, landmark: leg.landmark ? leg.landmark.name : null, text: walk + then };
+    });
+  }
+
+  var api = { createNavigator: createNavigator, octile: octile, directions: directions };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.NammaNav = api;
 })(typeof window !== "undefined" ? window : globalThis);

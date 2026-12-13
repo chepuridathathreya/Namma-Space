@@ -27,8 +27,8 @@ Constraints set by the organizers: open-source tools only, no commercial reconst
 | 1. Prepare | Keeps the sharpest frame of every half second, solves camera poses and sparse points, finds the floor, sets metric scale and builds a first collision grid from the camera path. | ffmpeg, OpenCV, COLMAP 3.9 | `bundle.zip` |
 | 2. Train | Trains a 3D Gaussian splat for 30,000 steps and scores it on held-out frames. Runs on a free Colab or Kaggle T4 ([cloud training](docs/cloud-training.md)) or on a local NVIDIA GPU of 16 GB or more. | nerfstudio 1.1.5 (splatfacto), gsplat 1.4, PyTorch | `splat.ply` |
 | 3. Finish | Moves the splat into the floor-aligned metric frame, removes floaters and mirror ghosts below the floor, compresses it best-first, and merges a splat-based collision grid with the camera-path grid. | NumPy, SciPy | `.qsplat`, `collision.json` |
-| 4. Tag places | A browser editor: aim at an object, press `T`, name it. Each place is checked against the walkable grid before it is saved. See [places and routes](docs/places-and-routes.md). | the viewer, Python | `pois.json` |
-| Viewer | Static website. Draws the splat in full colour with Spark, stops the visitor at walls, searches places and draws an A* route on the same grid. Details: [places and routes](docs/places-and-routes.md). | Spark 2.4, Three.js 0.180, WebGL2, plain JavaScript, Cloudflare Pages | website |
+| 4. Tag places | A browser editor: aim at an object, press `T`, name it. Optional automatic suggestions (OWLv2 on the capture frames, placed in 3D from at least three views) wait for a person to accept, rename or reject them. Each place is checked against the walkable grid before it is saved. See [places and routes](docs/places-and-routes.md). | the viewer, Python, OWLv2 (local GPU) | `pois.json` |
+| Viewer | Static website. Draws the splat in full colour with Spark, stops the visitor at walls, searches places (typos, Hindi and Telugu words, "nearest" by walking distance) and draws an A* route on the same grid: 3D floor chevrons that flow toward the place, a light beacon on the destination, a heading arrow and turn-by-turn steps ("Walk 9.8 m, then bear left near the TV"). Details: [places and routes](docs/places-and-routes.md). | Spark 2.4, Three.js 0.180, WebGL2, plain JavaScript, Cloudflare Pages | website |
 
 ## Status
 
@@ -36,7 +36,7 @@ Constraints set by the organizers: open-source tools only, no commercial reconst
 |---|---|---|
 | 1 | Reconstruction and free roaming | Submitted, qualified for Round 2 on 10 Nov 2026 |
 | 2 | POI tagging, search and navigation | Built and live in all scenes with places: 15 places in the 4K scene, 6 in the hallway scene |
-| 3 | On-site capture of a multi-floor venue | Not started |
+| 3 | On-site capture of a multi-floor venue | Rehearsed end to end on a large test venue (research park, Experiment 5, live). On-site capture at IIT Bombay on 15 Dec 2026 |
 
 ## Results
 
@@ -45,6 +45,7 @@ Scores are measured on frames held out from training.
 | Scene | Folder | Frames | Gaussians | PSNR | SSIM | LPIPS | Places |
 |---|---|---:|---:|---:|---:|---:|---:|
 | Hallway and bedroom, 4K | [`scenes/hallway-bedroom-4k`](scenes/hallway-bedroom-4k) | 937 | 394,846 | 29.12 dB | 0.912 | 0.144 | 15 |
+| Research park (test venue) | [`scenes/researchpark`](scenes/researchpark) | 1,211 | 690,856 | 22.34 dB | 0.863 | 0.181 | 9 |
 | Room | [`scenes/room`](scenes/room) | 613 | 541,337 | 27.14 dB | 0.913 | 0.191 | |
 | Hallway and bedroom | [`scenes/hallway-bedroom`](scenes/hallway-bedroom) | 868 | 650,654 | 26.46 dB | 0.874 | 0.244 | 6 |
 | Early bedroom | [`scenes/bedroom-early`](scenes/bedroom-early) | not recorded | 700,000 shown | not scored | | | |

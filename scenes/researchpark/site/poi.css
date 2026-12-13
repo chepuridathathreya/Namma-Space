@@ -49,6 +49,10 @@
 @media (pointer: fine) { .poi-close { min-height: 32px; padding: 0 var(--space-3); } }
 .poi-description { color: var(--muted); font-size: var(--text-m); line-height: 1.5; }
 .poi-distance { font-size: var(--text-m); font-weight: 500; color: var(--fg); }
+.poi-next { font-size: var(--text-m); color: var(--muted); }
+.poi-next:empty { display: none; }
+.poi-steps summary { min-height: 32px; display: flex; align-items: center; font-size: var(--text-m); color: var(--accent); cursor: pointer; }
+.poi-steps ol { margin: 0; padding-left: 1.4em; font-size: var(--text-m); color: var(--fg); display: grid; gap: var(--space-1, 4px); }
 .poi-actions { display: flex; gap: var(--space-2); }
 .poi-actions .btn { flex: 1; white-space: nowrap; }
 .poi-nearby { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; padding-top: var(--space-3); border-top: 1px solid var(--line); }

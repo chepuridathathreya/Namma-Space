@@ -10,6 +10,25 @@
 .poi-label.selected .pin { width: 16px; height: 16px; margin: -8px 0 0 -8px; }
 .poi-label.dim { opacity: 0.42; }
 .poi-label.far .name, .poi-label.far .stem { display: none; }
+.poi-preview {
+  position: absolute; top: 0; left: 0; margin: -12px; width: 24px; height: 24px;
+  padding: 0; border-radius: 50%; border: 2px solid #422a07;
+  background: #ffbd40; color: #2b1c05; font: 700 12px var(--font);
+  pointer-events: auto; cursor: pointer; box-shadow: 0 1px 4px #0008;
+}
+.poi-preview span {
+  display: none; position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+  padding: 4px 8px; border-radius: 5px; white-space: nowrap; background: #ffbd40;
+}
+.poi-preview:is(:hover,:focus-visible,[aria-pressed=true]) { z-index: 1; outline: 3px solid white; }
+.poi-preview:is(:hover,:focus-visible,[aria-pressed=true]) span { display: block; }
+.poi-review summary { cursor: pointer; color: #ffbd40; }
+.poi-review select, .poi-review input { width: 100%; box-sizing: border-box; margin: 6px 0; }
+.poi-review select { font: inherit; color: var(--fg); background: var(--bg); padding: 6px; }
+.poi-review .poi-editor-actions button { flex: auto; padding: 0 5px; }
+@media (max-width: 680px) {
+  body .poi-editor:has(.poi-review[open]) { top: auto; bottom: 8px; max-height: 38dvh; }
+}
 @media (pointer: coarse) {
   .poi-label::before { content: ""; position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; }
   .poi-label.aim .name::after { display: none; }
@@ -30,6 +49,10 @@
 @media (pointer: fine) { .poi-close { min-height: 32px; padding: 0 var(--space-3); } }
 .poi-description { color: var(--muted); font-size: var(--text-m); line-height: 1.5; }
 .poi-distance { font-size: var(--text-m); font-weight: 500; color: var(--fg); }
+.poi-next { font-size: var(--text-m); color: var(--muted); }
+.poi-next:empty { display: none; }
+.poi-steps summary { min-height: 32px; display: flex; align-items: center; font-size: var(--text-m); color: var(--accent); cursor: pointer; }
+.poi-steps ol { margin: 0; padding-left: 1.4em; font-size: var(--text-m); color: var(--fg); display: grid; gap: var(--space-1, 4px); }
 .poi-actions { display: flex; gap: var(--space-2); }
 .poi-actions .btn { flex: 1; white-space: nowrap; }
 .poi-nearby { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; padding-top: var(--space-3); border-top: 1px solid var(--line); }

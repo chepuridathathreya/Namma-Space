@@ -9,10 +9,11 @@ copy_site() {
 }
 build_ar() {
   mkdir -p "$2/assets" "$2/vendor" "$2/fonts"
-  cp "$root/src/ar/index.html" "$root/src/ar/ar.js" "$root/src/viewer/nav.js" "$2/"
+  cp "$root/src/ar/index.html" "$root/src/ar/ar.js" "$root/src/viewer/guide.js" "$root/src/viewer/nav.js" "$2/"
   cp "$root/src/viewer/vendor/three.module.js" "$root/src/viewer/vendor/three.core.js" "$root/src/viewer/vendor/three.LICENSE" "$2/vendor/"
   cp "$root/src/viewer/fonts/dm-sans-latin.woff2" "$2/fonts/"
-  cp "$1/assets/manifest.json" "$1/assets/pois.json" "$1/assets/map.webp" "$1"/assets/*_collision.json "$2/assets/"
+  cp "$1/assets/manifest.json" "$1/assets/pois.json" "$1"/assets/*_collision.json "$2/assets/"
+  if [ -f "$1/assets/map.webp" ]; then cp "$1/assets/map.webp" "$2/assets/"; fi
 }
 copy_site "$root/web/landing" "$out"
 copy_site "$root/scenes/room/site" "$out/room"
@@ -21,7 +22,6 @@ copy_site "$root/scenes/bedroom-early/site" "$out/bedroom"
 copy_site "$root/scenes/hallway-bedroom-4k/site" "$out/hallway-4k"
 build_ar "$root/scenes/hallway-bedroom-4k/site" "$out/ar/hallway-4k"
 copy_site "$root/scenes/researchpark/site" "$out/researchpark"
-copy_site "$root/workspace/runs/researchpark_001_more/ar_site" "$out/ar/researchpark"
-cp "$root/scenes/researchpark/site/assets/manifest.json" "$out/ar/researchpark/assets/"
+build_ar "$root/scenes/researchpark/site" "$out/ar/researchpark"
 cd "$root/tmp/wrangler_run"
 npx wrangler pages deploy "$(basename "$out")" --project-name namma-space --branch main --commit-dirty=true

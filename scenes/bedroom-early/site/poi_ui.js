@@ -1,7 +1,6 @@
 (function () {
   const CATEGORY_COLORS = { furniture: "#5aa9ff", appliance: "#ff9f43", electrical: "#ffd43b", door: "#51cf66", window: "#66d9e8", room: "#b197fc" };
   const DEFAULT_COLOR = "#ced4da";
-  const ROUTE_COLOR = 0x38BDF8, ROUTE_WIDTH = 0.16, ROUTE_SPACING = 0.2, ROUTE_LIFT = 0.03;
   const LABEL_RANGE = 12, NAME_RANGE = 7, AIM_RADIUS = 110, NEARBY_RANGE = 3;
   const ARRIVE_DISTANCE = 0.3, LOOK_AHEAD = 0.7, WALK_PITCH = -0.3, TURN_RATE = 3.2, FLY_SECONDS = 0.9, TURN_SECONDS = 0.5, REROUTE_SECONDS = 0.1;
 
@@ -28,6 +27,23 @@
     let selected = null, aimed = null, route = null, walking = false, motion = null, rerouteClock = 0, clock = 0;
     let paletteOpen = false, results = [], cursor = 0, category = "", statusTimer = 0;
     const frameHooks = [], keyHooks = [];
+    let previews = [], inspectPreview = null;
+
+    function setPreviews(items, active, inspect) {
+      previews.forEach(entry => entry.label.remove());
+      inspectPreview = inspect;
+      previews = items.map(({ poi, number }) => {
+        const label = el("button", "poi-preview", String(number));
+        label.type = "button";
+        label.title = poi.name;
+        label.setAttribute("aria-label", "Inspect " + poi.name);
+        label.setAttribute("aria-pressed", String(poi === active));
+        label.append(el("span", "", poi.name));
+        label.onclick = () => inspect(poi);
+        labels.appendChild(label);
+        return { poi, label, active: poi === active };
+      });
+    }
 
     const labels = el("div", "poi-labels"), cross = el("div", "poi-cross");
     const status = el("div", "poi-status panel"), card = el("div", "poi-card panel");
@@ -134,6 +150,13 @@
         aimed = best;
       }
       if (aimed) aimed.label.classList.toggle("aim", viewer.isLocked());
+      for (const { poi, label } of previews) {
+        projected.set(poi.x, poi.y, poi.z).project(camera);
+        label.hidden = Math.abs(projected.z) > 1 || Math.abs(projected.x) > 1 || Math.abs(projected.y) > 1;
+        if (label.hidden) continue;
+        const x = (1 + projected.x) * width / 2, y = (1 - projected.y) * height / 2;
+        label.style.transform = "translate(" + x + "px," + y + "px)";
+      }
       cross.hidden = !viewer.isLocked() && !viewer.editing;
     }
 
@@ -167,92 +190,24 @@
       return { points: points, metres: metres };
     }
 
-    const ribbonMaterial = new THREE.ShaderMaterial({
-      transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
-      uniforms: { uColor: { value: new THREE.Color(ROUTE_COLOR) }, uTime: { value: 0 } },
-      vertexShader: "attribute float along; attribute float side; attribute float seen; varying float vAlong; varying float vSide; varying float vSeen; void main() { vAlong = along; vSide = side; vSeen = seen; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-      fragmentShader: [
-        "uniform vec3 uColor; uniform float uTime; varying float vAlong; varying float vSide; varying float vSeen;",
-        "void main() {",
-        "  float across = abs(vSide);",
-        "  float body = 1.0 - smoothstep(0.78, 1.0, across);",
-        "  float phase = fract(vAlong / 0.55 - uTime * 1.6 + across * 0.45);",
-        "  float chevron = smoothstep(0.0, 0.1, phase) * (1.0 - smoothstep(0.34, 0.44, phase));",
-        "  vec3 color = mix(uColor, vec3(1.0), chevron * 0.85);",
-        "  float alpha = (0.62 + 0.33 * chevron) * body * smoothstep(0.0, 0.35, vAlong) * vSeen;",
-        "  gl_FragColor = vec4(color, alpha);",
-        "  #include <colorspace_fragment>",
-        "}"
-      ].join("\n")
-    });
-    const ribbon = new THREE.Mesh(new THREE.BufferGeometry(), ribbonMaterial);
-    ribbon.frustumCulled = false; ribbon.renderOrder = 5; ribbon.visible = false;
-    const goal = new THREE.Mesh(new THREE.RingGeometry(0.17, 0.24, 48), new THREE.MeshBasicMaterial({ color: ROUTE_COLOR, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthTest: false, depthWrite: false }));
-    goal.rotation.x = -Math.PI / 2; goal.frustumCulled = false; goal.renderOrder = 6; goal.visible = false;
-    viewer.scene.add(ribbon); viewer.scene.add(goal);
+    const guide = window.NammaGuide.create({ THREE: THREE, scene: viewer.scene, reduceMotion: window.matchMedia("(prefers-reduced-motion: reduce)") });
+    function floorAt(x, z) { return { x: x, y: grid.floorY, z: z }; }
 
-    function sampleRoute(points) {
-      const samples = [];
-      let travelled = 0;
-      for (let i = 1; i < points.length; i++) {
-        const a = points[i - 1], b = points[i], length = Math.hypot(b.x - a.x, b.z - a.z), pieces = Math.max(1, Math.ceil(length / ROUTE_SPACING));
-        for (let k = i === 1 ? 0 : 1; k <= pieces; k++) {
-          const t = k / pieces;
-          samples.push({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, along: travelled + length * t });
-        }
-        travelled += length;
-      }
-      return samples;
-    }
-
-    function drawRibbon() {
-      ribbon.geometry.dispose();
-      const samples = route ? sampleRoute(route.points) : [];
-      ribbon.visible = goal.visible = samples.length > 1;
-      if (!ribbon.visible) return;
-      const count = samples.length, position = new Float32Array(count * 6), along = new Float32Array(count * 2), side = new Float32Array(count * 2), seen = new Float32Array(count * 2).fill(1), indices = [];
-      const y = grid.floorY + ROUTE_LIFT, half = ROUTE_WIDTH / 2;
-      for (let i = 0; i < count; i++) {
-        const before = samples[Math.max(0, i - 1)], after = samples[Math.min(count - 1, i + 1)];
-        const tx = after.x - before.x, tz = after.z - before.z, length = Math.hypot(tx, tz) || 1, nx = -tz / length * half, nz = tx / length * half;
-        position.set([samples[i].x + nx, y, samples[i].z + nz, samples[i].x - nx, y, samples[i].z - nz], i * 6);
-        along[i * 2] = along[i * 2 + 1] = samples[i].along;
-        side[i * 2] = 1; side[i * 2 + 1] = -1;
-        if (i > 0) indices.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2);
-      }
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute("position", new THREE.BufferAttribute(position, 3));
-      geometry.setAttribute("along", new THREE.BufferAttribute(along, 1));
-      geometry.setAttribute("side", new THREE.BufferAttribute(side, 1));
-      geometry.setAttribute("seen", new THREE.BufferAttribute(seen, 1));
-      geometry.setIndex(indices);
-      geometry.userData.samples = samples;
-      ribbon.geometry = geometry;
-      const end = samples[count - 1];
-      goal.position.set(end.x, y + 0.005, end.z);
-    }
-
-    function shadeRibbon() {
-      const samples = ribbon.geometry.userData.samples;
-      if (!ribbon.visible || !samples) return;
-      const pose = viewer.pose(), seen = ribbon.geometry.getAttribute("seen");
-      for (let i = 0; i < samples.length; i++) {
-        const value = sightClear(pose, samples[i].x, samples[i].z) ? 1 : 0.28;
-        seen.array[i * 2] = seen.array[i * 2 + 1] = value;
-      }
-      seen.needsUpdate = true;
+    function drawGuide() {
+      if (!selected || (route && route.metres < ARRIVE_DISTANCE)) { guide.hide(); return; }
+      const pose = viewer.pose();
+      guide.update(route, { x: pose.x, z: pose.z, yaw: pose.yaw }, window.NammaGuide.stepText(routeSteps(), route ? route.metres : 0), performance.now(), floorAt);
     }
 
     function refreshRoute() {
       route = planRoute();
-      drawRibbon();
       renderCard();
     }
 
     function clearSelection() {
       if (selected) selected.label.classList.remove("selected");
       selected = null; route = null; walking = false; motion = null;
-      drawRibbon();
+      guide.hide();
       card.hidden = true;
     }
 
@@ -350,12 +305,9 @@
       if (selected && !motion && rerouteClock >= REROUTE_SECONDS) {
         rerouteClock = 0;
         route = planRoute();
-        drawRibbon();
         updateCardDistance();
       }
-      ribbonMaterial.uniforms.uTime.value = clock;
-      goal.scale.setScalar(1 + 0.16 * Math.sin(clock * 4));
-      shadeRibbon();
+      drawGuide();
       updateLabels();
       frameHooks.forEach(function (hook) { hook(dt); });
     }
@@ -374,6 +326,16 @@
         context.lineWidth = size * (chosen ? 0.012 : 0.006); context.strokeStyle = chosen ? "#ffffff" : "rgba(15,17,16,0.9)"; context.stroke();
         entry.map = p;
       });
+      for (const entry of previews) {
+        const p = entry.map = toMap(entry.poi.x, entry.poi.z);
+        context.beginPath();
+        context.arc(p.x, p.y, size * (entry.active ? 0.025 : 0.013), 0, Math.PI * 2);
+        context.fillStyle = "#ffbd40";
+        context.fill();
+        context.lineWidth = size * 0.005;
+        context.strokeStyle = entry.active ? "#fff" : "#332008";
+        context.stroke();
+      }
     }
 
     viewer.miniCanvas.addEventListener("click", function (event) {
@@ -385,7 +347,13 @@
         const gap = Math.hypot(entry.map.x - x, entry.map.y - y);
         if (gap < bestGap) { best = entry; bestGap = gap; }
       });
-      if (best) select(best, "map");
+      for (const entry of previews) {
+        if (!entry.map) continue;
+        const gap = Math.hypot(entry.map.x - x, entry.map.y - y);
+        if (gap < bestGap) { best = entry; bestGap = gap; }
+      }
+      if (previews.includes(best)) inspectPreview(best.poi);
+      else if (best) select(best, "map");
     });
 
     viewer.canvas.addEventListener("pointerdown", function () {
@@ -401,8 +369,26 @@
       if (!line || !selected) return;
       const actions = card.querySelector(".poi-actions");
       if (actions) actions.hidden = !!route && route.metres < ARRIVE_DISTANCE;
-      if (!route) { line.textContent = "No walkable route from here"; return; }
-      line.textContent = route.metres < ARRIVE_DISTANCE ? "You are here" : formatMetres(route.metres) + " walk, about " + Math.max(1, Math.round(route.metres / viewer.walkSpeed)) + " s";
+      const arrived = route && route.metres < ARRIVE_DISTANCE;
+      const steps = route && !arrived ? routeSteps() : [];
+      line.textContent = !route ? "No walkable route from here" : arrived ? "You are here" : formatMetres(route.metres) + " walk, about " + Math.max(1, Math.round(route.metres / viewer.walkSpeed)) + " s";
+      const next = card.querySelector(".poi-next");
+      if (next) next.textContent = steps[0]?.text || "";
+      const box = card.querySelector(".poi-steps");
+      if (!box) return;
+      box.hidden = steps.length < 2;
+      if (box.hidden) { box.open = false; return; }
+      box.querySelector("summary").textContent = "Steps (" + steps.length + ")";
+      const list = box.querySelector("ol");
+      while (list.children.length > steps.length) list.lastChild.remove();
+      steps.forEach(function (step, i) {
+        const item = list.children[i] || list.appendChild(el("li"));
+        if (item.textContent !== step.text) item.textContent = step.text;
+      });
+    }
+
+    function routeSteps() {
+      return route ? window.NammaNav.directions(route.points, pois, selected.poi.name) : [];
     }
 
     function renderCard() {
@@ -422,7 +408,11 @@
       }
       card.setAttribute("aria-label", poi.name);
       if (poi.description) card.append(el("p", "poi-description", poi.description));
-      card.append(el("p", "poi-distance"));
+      card.append(el("p", "poi-distance"), el("p", "poi-next"));
+      const box = el("details", "poi-steps");
+      box.hidden = true;
+      box.append(el("summary"), el("ol"));
+      card.append(box);
       const actions = el("div", "poi-actions");
       [["Walk there", "G", walkToSelected, "primary"], ["Fly there", "F", flyToSelected, ""]].forEach(function (spec) {
         const button = el("button", "btn " + spec[3]);
@@ -542,6 +532,7 @@
     setPois(viewer.data && Array.isArray(viewer.data.pois) ? viewer.data.pois.filter(function (poi) { return poi && typeof poi.id === "string" && Number.isFinite(poi.x) && Number.isFinite(poi.y) && Number.isFinite(poi.z); }) : []);
 
     const ui = {
+      setPreviews,
       nav: nav, say: say, select: function (poi) { const entry = entryOf(poi); if (entry) select(entry, "label"); }, clear: clearSelection,
       pois: function () { return pois; }, setPois: setPois, selected: function () { return selected ? selected.poi : null; },
       onFrame: function (hook) { frameHooks.push(hook); }, onKey: function (hook) { keyHooks.push(hook); }
