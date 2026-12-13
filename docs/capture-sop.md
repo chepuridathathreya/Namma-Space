@@ -1,11 +1,11 @@
 # NammaSpace capture SOP
 
-Standard operating procedure for filming an indoor space so that it can be rebuilt as a walkable 3D scene. It is written from what we actually did for the Room scene, the best capture whose phone settings were recorded, from the 4K hallway and bedroom capture, which gave our best score, and from what went wrong in earlier captures. It does not describe a method we did not use.
+Standard operating procedure for filming an indoor space so that it can be rebuilt as a walkable 3D scene. It is written from what we actually did for the Room scene, the best capture whose phone settings were recorded, from the 4K hallway and bedroom capture, which gave our best score, and from what went wrong in earlier captures. Sections 1 to 10 describe only methods we used. Section 11 is the plan for a venue with several rooms or floors (Round 3).
 
 ## 1. Scope
 
 - One indoor space, such as a room, a hallway or a bedroom, captured with one phone.
-- One video is one scene. Scenes are never merged.
+- One video is one scene. Scenes are never merged. A venue with several rooms or floors is filmed as one continuous video (section 11).
 - Output of this procedure: a handheld video plus a small set of still photos, both taken by the same person with the same camera settings.
 
 ## 2. Equipment and settings
@@ -115,3 +115,37 @@ What the Techfest portal asks for: a Google Drive folder link, shared as "Anyone
 | Code repository: a link or folder with setup instructions to rebuild the model, and sample data in a test directory | the Namma-Space repository, its README and run guide, and `tests/data/sample_scene.zip`; the repository must be viewable by the judges |
 
 Evaluation criteria: SOP and pipeline soundness, visual quality and model fidelity, web viewer performance, and documentation and video clarity.
+
+## 11. Several rooms or floors (Round 3 plan)
+
+The Round 3 venue is expected to be about two rooms, possibly on two floors. Our scenes so far were single spaces, so this section is a plan built from our own findings and from multi-room results that other teams published. It has not yet been tested by us end to end.
+
+**Why one continuous video.** STEP 1 takes one video. Rooms filmed as separate videos also join badly: one published multi-room test scored 26.1 dB for one room alone, 21.2 dB for two rooms and 12.5 dB for four rooms filmed as separate clips. Stopping and restarting the recording loses the overlap COLMAP needs to connect the rooms.
+
+**Before filming**
+
+1. Same phone, same Pro settings and same lens as section 2 for the whole venue. Lights on and fixed, no people, mirrors covered (section 3).
+2. Plan the route on paper: start room, doorways, stairs, end room, and back to the start.
+3. **Test one room first.** Film it (3 to 5 minutes), run STEP 1 on the laptop and check that almost every frame is placed. Only then film the whole venue.
+
+**The walk**
+
+1. Start where a doorway, furniture and some floor are visible together.
+2. Main pass at one height, phone at eye level (about 1.45 m), landscape, tilted slightly down, slow (about half a metre per second).
+3. In each room: loop the walls, then **walk every part of open floor, including the ends and corners**. The walkable map is built from where the camera went and what it saw well; at the research park, floor that was only seen from far away came out as "not walkable".
+4. Once per room, a **short slanted pass over the floor** (phone tilted down about 45 degrees, at most a tenth of the time in that room). Plain and shiny floors came out thin at the research park.
+5. Once per room, stand near the middle and turn slowly through a full circle with the **wall-ceiling line** in the upper half of the frame, then tilt back to eye level. This is a short pass, not a second lap at another height (section 4, rule 6).
+6. **Doorways:** stop for 2 to 3 seconds, look slowly from one room into the next, then walk through. If possible, come back through the same doorway once facing the other way.
+7. **Stairs:** walk them slowly, keeping steps, railing and a wall in view, never a plain wall alone. Film them once going up and once coming down.
+8. **Finish where you started**, facing the same way. This closes the loop and corrects drift over the whole walk.
+9. Keep the whole video to about 5 to 6 minutes. STEP 1 on the laptop took about 2 h 50 min for an 11-minute video, so a longer video costs hours on the day.
+
+**After the walk**
+
+1. Corner and ceiling photos in every room, as in section 5.
+2. Measure one clear distance with a tape (a door height) and write it down, to check the scale.
+3. Play the video back at each doorway and corner: edges must not be smeared or doubled. Re-film while still at the venue if they are.
+4. Write one line per video and photo set in `capture_log.csv`: file name, rooms and floors covered, start and end time, lighting, notes.
+5. Copy the original files to the laptop by cable. Messaging apps recompress video.
+
+**If one video is not possible** (storage or battery), start the next video on the spot where the last one ended, facing the same way, and film that view for 5 seconds before moving. Name the files in walking order, for example `R01_GF_Hall.mp4`, `R02_FF_Lab.mp4`. STEP 1 currently processes one video, so joining several needs their frames placed in one folder by hand; avoid it if at all possible.
