@@ -9,7 +9,7 @@ Supports two input modes automatically:
 Writes:
   1. workspace/runs/<scene>/colmap/best/{cameras.bin, images.bin, points3D.bin}
   2. workspace/runs/<scene>/world/{world.json, <scene>_collision.json, ...}
-  3. workspace/to_gpu/<scene>_to_remote.zip (ready for NAMMA_STEP2_kaggle/colab.ipynb)
+  3. workspace/to_gpu/<scene>_to_remote.zip (ready for the STEP 2 kaggle/colab notebooks)
 """
 
 import argparse
