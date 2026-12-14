@@ -22,6 +22,7 @@ copy_site "$root/scenes/bedroom-early/site" "$out/bedroom"
 copy_site "$root/scenes/hallway-bedroom-4k/site" "$out/hallway-4k"
 build_ar "$root/scenes/hallway-bedroom-4k/site" "$out/ar/hallway-4k"
 copy_site "$root/scenes/researchpark/site" "$out/researchpark"
+copy_site "$root/scenes/researchpark-blackwell/site" "$out/researchpark-blackwell"
 build_ar "$root/scenes/researchpark/site" "$out/ar/researchpark"
 cd "$root/tmp/wrangler_run"
 npx wrangler pages deploy "$(basename "$out")" --project-name namma-space --branch main --commit-dirty=true

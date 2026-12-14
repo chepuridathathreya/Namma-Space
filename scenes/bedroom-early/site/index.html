@@ -161,6 +161,12 @@ html.embed #minimap canvas { width: 96px; height: 96px; }
 html.embed #minimap .cap, html.embed #minimap .key { display: none; }
 html.embed #dock { width: min(440px, calc(100% - 128px)); padding-bottom: var(--space-2); left: auto; right: var(--space-2); transform: none; }
 
+:root { --surface: rgba(26, 29, 36, 0.55); --surface-2: rgba(44, 49, 59, 0.7); --glass-line: rgba(255, 255, 255, 0.16); --glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08); --glass-blur: blur(14px) saturate(1.4); }
+.panel, .btn, .seg button, #head h1, #settings .sheet, #guide .card, #stick, .poi-close, .poi-nearby button, .poi-chips button, .poi-search-row button, .poi-label .name { -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow); border-color: var(--glass-line); }
+#settings .sheet, #guide .card { background: rgba(26, 29, 36, 0.72); }
+#minimap { background: rgba(26, 29, 36, 0.2); -webkit-backdrop-filter: blur(6px) saturate(1.2); backdrop-filter: blur(6px) saturate(1.2); border-radius: var(--radius-sheet); }
+#minimap canvas { background: rgba(17, 19, 24, 0.22); border-radius: var(--radius); }
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 <link rel="stylesheet" href="poi.css?v=20261209b">
@@ -190,7 +196,7 @@ html.embed #dock { width: min(440px, calc(100% - 128px)); padding-bottom: var(--
 
 <div id="controls" class="panel">
   <span class="when-free">Click the scene to look around</span>
-  <span class="when-locked">Esc releases the mouse</span>
+  <span class="when-locked">Right-click or Esc releases the mouse</span>
   <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk</span>
   <span><kbd>Shift</kbd> run</span>
   <span><kbd>Space</kbd> jump</span>
@@ -220,6 +226,13 @@ html.embed #dock { width: min(440px, calc(100% - 128px)); padding-bottom: var(--
         <button type="button" data-scale="1" aria-pressed="true">Full</button>
       </div>
     </div>
+    <div class="field"><span id="lookLabel">Look speed</span>
+      <div class="seg" id="look" role="group" aria-labelledby="lookLabel">
+        <button type="button" data-look="0.6" aria-pressed="false">Slow</button>
+        <button type="button" data-look="1" aria-pressed="true">Normal</button>
+        <button type="button" data-look="1.6" aria-pressed="false">Fast</button>
+      </div>
+    </div>
     <div class="field"><span id="mapsLabel">Maps</span>
       <div class="seg" role="group" aria-labelledby="mapsLabel">
         <button type="button" id="mapBtn" aria-pressed="false">Live map</button>
@@ -242,7 +255,7 @@ html.embed #dock { width: min(440px, calc(100% - 128px)); padding-bottom: var(--
     </div>
     <div class="steps">
       <div class="step"><b>Walk</b><span class="touch-only">Use the joystick at the bottom left.</span><span class="mouse-only">Keyboard: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys. Touch: use the joystick.</span></div>
-      <div class="step"><b>Look</b><span class="touch-only">Drag the scene with one finger.</span><span class="mouse-only">Mouse: click the scene, then move the mouse. <kbd>Esc</kbd> releases it. Touch: drag the scene.</span></div>
+      <div class="step"><b>Look</b><span class="touch-only">Drag the scene with one finger.</span><span class="mouse-only">Mouse: click the scene, then move the mouse. Right-click or <kbd>Esc</kbd> releases it. Touch: drag the scene.</span></div>
       <div class="step" data-places><b>Find a place</b><span class="touch-only">Tap Find a place, pick a result, then Walk there or Fly there.</span><span class="mouse-only">Press <kbd>/</kbd> or choose Find a place. Pick a result, then Walk there or Fly there.</span></div>
       <div class="step mouse-only"><b>Other keys</b><span><kbd>Shift</kbd> runs, <kbd>Space</kbd> jumps, <kbd>R</kbd> returns to the door, <kbd>M</kbd> shows the walkable map, <kbd>N</kbd> the live map.</span></div>
     </div>
@@ -274,6 +287,6 @@ html.embed #dock { width: min(440px, calc(100% - 128px)); padding-bottom: var(--
   "@sparkjsdev/spark": "./vendor/spark.module.js"
 } }
 </script>
-<script type="module" src="boot.js?v=20261213a"></script>
+<script type="module" src="boot.js?v=20261214a"></script>
 </body>
 </html>

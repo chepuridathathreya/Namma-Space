@@ -1,12 +1,15 @@
 (function () {
   var ASSETS = "assets/";
-  var WALK_SPEED = 1.4;
-  var RUN_SPEED = 2.8;
+  var WALK_SPEED = 1.7;
+  var RUN_SPEED = 3.6;
   var PITCH_LIMIT = 80 * Math.PI / 180;
   var PITCH_UP_LIMIT = 30 * Math.PI / 180;
   var MAX_STEP = 0.05;
   var JUMP_SPEED = 2.7;
   var GRAVITY = 6.5;
+  var MOVE_SMOOTH = 9;
+  var TURN_SMOOTH = 20;
+  var LOOK_RATE = 0.0032;
   var q = new URLSearchParams(location.search);
   var embedMode = q.has("embed");
 
@@ -26,7 +29,10 @@
   camera.rotation.order = "YXZ";
 
   var grid = null;
-  var yaw = 0, pitch = -0.08;
+  var yaw = 0, pitch = -0.08, viewYaw = yaw, viewPitch = pitch, velX = 0, velZ = 0;
+  var lookScale = 1;
+  try { lookScale = parseFloat(localStorage.getItem("nammaspace.lookScale")) || 1; } catch (e) { }
+  function snapView() { viewYaw = yaw; viewPitch = pitch; }
   var startState = null;
   var poiData = null, addon = { step: null, frame: null, minimap: null, keydown: null };
 
@@ -80,10 +86,10 @@
     meshes.forEach(function (mesh) { mesh.worldModifier = modifier; mesh.updateGenerator(); });
     revealRadius = radius;
   }
-  function startReveal() {
+  function startReveal(done) {
     var meshes = splatMeshes.filter(function (mesh) { return mesh && "worldModifier" in mesh; });
     function lodOn() { meshes.forEach(function (mesh) { mesh.enableLod = true; }); spark.enableLodFetching = true; spark.enableDriveLod = true; if (spark.pager) spark.pager.numFetchers = 3; }
-    if (!meshes.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { lodOn(); return; }
+    if (!meshes.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { lodOn(); if (done) done(); return; }
     if (!revealRadius) prepareReveal(meshes);
     var radius = revealRadius;
     document.body.classList.add("revealing");
@@ -95,6 +101,7 @@
       lodOn();
       document.body.classList.remove("revealing");
       reveal = null;
+      if (done) setTimeout(done, 600);
     };
   }
 
@@ -388,6 +395,18 @@
         b.fillRect(x, y, Math.ceil(scale), Math.ceil(scale));
       }
     }
+    b.beginPath();
+    for (var er = minR; er <= maxR; er++) {
+      for (var ec = minC; ec <= maxC; ec++) {
+        if (grid.blocked[er * grid.cols + ec]) continue;
+        var ex = offX + (ec - minC) * scale, ey = offY + (er - minR) * scale;
+        if (er === 0 || grid.blocked[(er - 1) * grid.cols + ec]) { b.moveTo(ex, ey); b.lineTo(ex + scale, ey); }
+        if (er === grid.rows - 1 || grid.blocked[(er + 1) * grid.cols + ec]) { b.moveTo(ex, ey + scale); b.lineTo(ex + scale, ey + scale); }
+        if (ec === 0 || grid.blocked[er * grid.cols + ec - 1]) { b.moveTo(ex, ey); b.lineTo(ex, ey + scale); }
+        if (ec === grid.cols - 1 || grid.blocked[er * grid.cols + ec + 1]) { b.moveTo(ex + scale, ey); b.lineTo(ex + scale, ey + scale); }
+      }
+    }
+    b.lineWidth = Math.max(1.5, size * 0.006); b.lineCap = "round"; b.strokeStyle = "rgba(241, 245, 249, 0.85)"; b.stroke();
     mini = { base: base, minC: minC, minR: minR, scale: scale, offX: offX, offY: offY, size: size };
     if (manifest.map) {
       miniPanel.querySelector(".key").style.display = "none";
@@ -415,12 +434,12 @@
     miniCtx.drawImage(mini.base, 0, 0);
     if (addon.minimap) addon.minimap(miniCtx, miniPoint, mini.size);
     var cone = miniCtx.createRadialGradient(px, py, 0, px, py, reach);
-    cone.addColorStop(0, "rgba(255, 255, 255, 0.7)"); cone.addColorStop(1, "rgba(255, 255, 255, 0)");
+    cone.addColorStop(0, "rgba(251, 146, 60, 0.75)"); cone.addColorStop(1, "rgba(251, 146, 60, 0)");
     miniCtx.fillStyle = cone;
     miniCtx.beginPath(); miniCtx.moveTo(px, py); miniCtx.arc(px, py, reach, heading - half, heading + half); miniCtx.closePath(); miniCtx.fill();
     miniCtx.beginPath(); miniCtx.arc(px, py, mini.size * 0.022, 0, Math.PI * 2);
-    miniCtx.fillStyle = "#ffffff"; miniCtx.fill();
-    miniCtx.lineWidth = mini.size * 0.012; miniCtx.strokeStyle = "#38BDF8"; miniCtx.stroke();
+    miniCtx.fillStyle = "#F97316"; miniCtx.fill();
+    miniCtx.lineWidth = mini.size * 0.012; miniCtx.strokeStyle = "#FFFFFF"; miniCtx.stroke();
   }
 
   var guide = document.getElementById("guide");
@@ -476,10 +495,17 @@
     Array.prototype.forEach.call(document.querySelectorAll("#detail button"), function (b) { b.setAttribute("aria-pressed", parseFloat(b.dataset.scale) === k ? "true" : "false"); });
   }
   Array.prototype.forEach.call(document.querySelectorAll("#detail button"), function (b) { b.addEventListener("click", function () { setScale(parseFloat(b.dataset.scale)); canvas.focus(); }); });
+  function setLook(k) {
+    lookScale = k;
+    try { localStorage.setItem("nammaspace.lookScale", String(k)); } catch (e) { }
+    Array.prototype.forEach.call(document.querySelectorAll("#look button"), function (b) { b.setAttribute("aria-pressed", parseFloat(b.dataset.look) === k ? "true" : "false"); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("#look button"), function (b) { b.addEventListener("click", function () { setLook(parseFloat(b.dataset.look)); canvas.focus(); }); });
+  setLook(lookScale);
 
   function resetToDoor() {
     camera.position.set(startState.x, grid.floorY + grid.eye, startState.z); jumpHeight = 0; jumpSpeed = 0;
-    yaw = startState.yaw; pitch = startState.pitch;
+    yaw = startState.yaw; pitch = startState.pitch; snapView(); velX = 0; velZ = 0;
   }
 
   var keys = {};
@@ -500,16 +526,19 @@
   window.addEventListener("blur", function () { keys = {}; });
 
   var dragging = false, moved = 0, locked = false;
-  canvas.addEventListener("pointerdown", function (e) { dragging = true; moved = 0; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} canvas.focus(); });
+  canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  canvas.addEventListener("pointerdown", function (e) {
+    if (e.button === 2 && locked) { document.exitPointerLock(); return; }
+    dragging = true; moved = 0; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} canvas.focus(); });
   canvas.addEventListener("pointerup", function (e) {
     dragging = false;
-    if (moved < 4 && !locked && e.pointerType === "mouse") { try { var r = canvas.requestPointerLock(); if (r && r.catch) r.catch(function () {}); } catch (x) {} }
+    if (moved < 4 && !locked && e.pointerType === "mouse" && e.button === 0) { try { var r = canvas.requestPointerLock(); if (r && r.catch) r.catch(function () {}); } catch (x) {} }
   });
   canvas.addEventListener("pointermove", function (e) {
     var dx = e.movementX || 0, dy = e.movementY || 0;
     if (!(dragging || locked)) return;
     moved += Math.abs(dx) + Math.abs(dy);
-    yaw -= dx * 0.0032; pitch -= dy * 0.0032; pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_UP_LIMIT, pitch));
+    yaw -= dx * LOOK_RATE * lookScale; pitch -= dy * LOOK_RATE * lookScale; pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_UP_LIMIT, pitch));
   });
   document.addEventListener("pointerlockchange", function () {
     locked = document.pointerLockElement === canvas; canvas.classList.toggle("locked", locked); document.body.classList.toggle("mouse-locked", locked);
@@ -551,13 +580,21 @@
   function stepWalk(dt, input) {
     var analog = input.stickX || input.stickY;
     var ahead = analog ? input.stickY : (input.forward ? 1 : 0) - (input.back ? 1 : 0), side = analog ? input.stickX : (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    var targetX = 0, targetZ = 0;
     if (ahead || side) {
-      var len = Math.sqrt(ahead * ahead + side * side), dist = (input.run ? RUN_SPEED : WALK_SPEED) * Math.min(1, len) * dt;
+      var len = Math.sqrt(ahead * ahead + side * side), speed = (input.run ? RUN_SPEED : WALK_SPEED) * Math.min(1, len);
       var fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
-      var vx = (fx * ahead + rx * side) / len, vz = (fz * ahead + rz * side) / len;
-      var steps = Math.max(1, Math.ceil(dist / MAX_STEP)), each = dist / steps;
-      for (var i = 0; i < steps; i++) tryMove(vx * each, vz * each);
+      targetX = (fx * ahead + rx * side) / len * speed; targetZ = (fz * ahead + rz * side) / len * speed;
     }
+    var blend = 1 - Math.exp(-MOVE_SMOOTH * dt);
+    velX += (targetX - velX) * blend; velZ += (targetZ - velZ) * blend;
+    var dist = Math.hypot(velX, velZ) * dt;
+    if (dist > 1e-5) {
+      var x0 = camera.position.x, z0 = camera.position.z;
+      var steps = Math.max(1, Math.ceil(dist / MAX_STEP));
+      for (var i = 0; i < steps; i++) tryMove(velX * dt / steps, velZ * dt / steps);
+      if (dt > 0) { velX = (camera.position.x - x0) / dt; velZ = (camera.position.z - z0) / dt; }
+    } else { velX = 0; velZ = 0; }
     if (jumpHeight > 0 || jumpSpeed > 0 || input.jump) {
       if (input.jump && jumpHeight === 0) jumpSpeed = JUMP_SPEED;
       jumpSpeed -= GRAVITY * dt;
@@ -580,7 +617,9 @@
     };
     if (addon.step) input = addon.step(dt, input) || input;
     stepWalk(dt, input);
-    camera.rotation.set(pitch, yaw, 0);
+    var turn = 1 - Math.exp(-TURN_SMOOTH * dt);
+    viewYaw += (yaw - viewYaw) * turn; viewPitch += (pitch - viewPitch) * turn;
+    camera.rotation.set(viewPitch, viewYaw, 0);
     camera.updateMatrixWorld(); camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
     if (addon.frame) addon.frame(dt, now);
     if (reveal) reveal(dt);
@@ -615,8 +654,8 @@
     grid: function () { return grid; },
     scene: scene,
     pose: function () { return { x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: yaw, pitch: pitch }; },
-    setPose: function (x, z, newYaw) { camera.position.x = x; camera.position.z = z; yaw = newYaw; },
-    look: function (dx, dy) { yaw -= dx * 0.0032; pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_UP_LIMIT, pitch - dy * 0.0032)); },
+    setPose: function (x, z, newYaw) { camera.position.x = x; camera.position.z = z; yaw = newYaw; snapView(); },
+    look: function (dx, dy) { yaw -= dx * LOOK_RATE * lookScale; pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_UP_LIMIT, pitch - dy * LOOK_RATE * lookScale)); },
     reset: resetToDoor
   };
 
@@ -634,7 +673,7 @@
       isLocked: function () { return locked; },
       setView: function (x, z, newYaw, newPitch) {
         camera.position.x = x; camera.position.z = z; yaw = newYaw;
-        pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_UP_LIMIT, newPitch));
+        pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_UP_LIMIT, newPitch)); snapView();
       }
     });
   }
@@ -711,8 +750,7 @@
     var loading = document.getElementById("loading");
     loading.classList.add("leaving"); setTimeout(function () { loading.hidden = true; }, 400);
     window.__ready = true;
-    startReveal();
-    if (!guideSeen() && q.get("guide") !== "0") openGuide();
+    startReveal(function () { if (!guideSeen() && q.get("guide") !== "0") openGuide(); });
     scheduleAutoTune();
     requestAnimationFrame(tick);
   }).catch(function (e) { fail(String(e && e.message || e)); });

@@ -75,6 +75,24 @@
     }
 
     let suggestions = [];
+    let focused = null;
+    const previewMode = new URLSearchParams(location.search).get("preview") === "1";
+    const names = new Map();
+    function inspect(item) {
+      focused = item;
+      ui.clear();
+      current = null;
+      renderList();
+      renderForm();
+      review.open = true;
+      renderReview();
+      panel.scrollTop = 0;
+      const stand = item.stand;
+      if (!stand) return;
+      const dx = item.x - stand.x, dz = item.z - stand.z;
+      const pitch = Math.atan2(item.y - grid.floorY - grid.eye, Math.hypot(dx, dz));
+      viewer.setView(stand.x, stand.z, Math.atan2(-dx, -dz), pitch);
+    }
     const dismissed = new Set();
     try {
       for (const id of JSON.parse(localStorage.getItem(rejectedKey) || "[]")) dismissed.add(id);
@@ -84,14 +102,32 @@
         !ui.pois().some(poi => poi.id === item.id));
       review.hidden = !pending.length;
       review.replaceChildren(el("summary", "", "Review suggestions (" + pending.length + ")"));
-      const item = pending[0];
+      const item = pending.includes(focused) ? focused : pending[0];
+      const entries = pending.map(poi => ({ poi, number: suggestions.indexOf(poi) + 1 }));
+      ui.setPreviews(entries, item, inspect);
       if (!item) return;
+      const picker = el("select");
+      picker.setAttribute("aria-label", "Preview location");
+      for (const { poi, number } of entries) {
+        const option = el("option", "", number + " · " + poi.name);
+        option.selected = poi === item;
+        picker.append(option);
+      }
+      picker.onchange = () => inspect(pending[picker.selectedIndex]);
+      const browse = el("div", "poi-editor-actions");
+      const position = pending.indexOf(item);
+      for (const [caption, step] of [["Previous", -1], ["View in 3D", 0], ["Next", 1]]) {
+        const button = el("button", "", caption);
+        button.onclick = () => inspect(pending[(position + step + pending.length) % pending.length]);
+        browse.append(button);
+      }
       const photo = el("img");
       photo.src = "assets/" + item.photo;
       photo.alt = item.name;
       photo.style.cssText = "display:block;width:100%;height:124px;object-fit:contain;margin:6px 0";
       const name = el("input");
-      name.value = item.name;
+      name.value = names.get(item.id) ?? item.name;
+      name.oninput = () => names.set(item.id, name.value);
       name.setAttribute("aria-label", "Suggested place name");
       const details = el("p", "poi-editor-hint", item.views + " viewpoints · detector score " + item.confidence);
       const distance = poi => Math.hypot(poi.x-item.x, poi.y-item.y, poi.z-item.z);
@@ -111,10 +147,11 @@
         dismissed.add(item.id);
         try { localStorage.setItem(rejectedKey, JSON.stringify([...dismissed])); }
         catch { ui.say("Rejection lasts until reload in this browser", 4); }
-        renderReview();
+        if (pending.length > 1) inspect(pending[(position + 1) % pending.length]);
+        else renderReview();
       };
       actions.append(accept, reject);
-      review.append(photo, details, name, actions);
+      review.append(picker, browse, photo, details, name, actions);
     }
 
     fetch("assets/pois_suggested.json", { cache: "no-store" }).then(async response => {
@@ -126,12 +163,16 @@
       restore.hidden = !suggestions.length;
       restore.onclick = function () {
         dismissed.clear();
+        focused = null;
         try { localStorage.removeItem(rejectedKey); } catch { /* Session only. */ }
         renderReview();
         review.open = true;
       };
       foot.append(restore);
       renderReview();
+      if (previewMode && !review.hidden) {
+        inspect(suggestions.find(item => !dismissed.has(item.id) && !ui.pois().some(poi => poi.id === item.id)));
+      }
     }).catch(() => ui.say("Could not load place suggestions. Manual tagging is available.", 5));
 
     function commit(next) {
