@@ -17,7 +17,24 @@
 <p><a href="../round3/index.html#routing">See how routes cross rooms</a></p>
 <p>Where NammaSpace stands after Round 3, and what comes next. Known limitations are listed in section 19 of the <a href="../report/index.html#limits">technical report</a>.</p>
 
-<h2>Round 3 at IIT Bombay</h2><p>The third-floor lobby and auditorium now have separate height grids and a doorway connection. The next steps are to measure the seating tiers more accurately and automate door placement.</p>
+<h2>Done in Round 3</h2>
+<div class="wrap"><table>
+<tr><th>Item</th><th>What was built</th></tr>
+<tr><td>Venue capture</td><td>Four 4K videos (45.5 min) and 338 photos of the IIT Bombay 3rd floor lobby and auditorium, filmed on 15 December 2026.</td></tr>
+<tr><td>Two rooms</td><td>One camera model and one 1.5-million-Gaussian gsplat MCMC training per room, each checked from above before training.</td></tr>
+<tr><td>Floors with levels</td><td>A floor height in every 10 cm cell, so the eye follows the raked seating.</td></tr>
+<tr><td>Doors</td><td>Rooms swap in place through a door with a push-in, the next room prepared in the background, and the back button between rooms.</td></tr>
+<tr><td>Routes across rooms</td><td>Search lists the other room's places; the route goes through the door. Auditorium routes keep to the aisles.</td></tr>
+<tr><td>Places</td><td>45 places from automatic OWLv2 suggestions reviewed by hand, with English, Hindi and Telugu names.</td></tr>
+<tr><td>Every device</td><td>A full splat on graphics cards, a cleaned build on built-in graphics and phones; optional voice guidance in three languages.</td></tr>
+<tr><td>Repeatable</td><td>A multi-room guide with PASS or FAIL checks, and scripts to build and serve a multi-room venue.</td></tr>
+</table></div>
+<h2>Next after Round 3</h2>
+<ul>
+<li>Split a combined model into rooms and place the doors automatically from the link video.</li>
+<li>Measure the seating tiers more accurately, and model steps between rooms so they can be walked.</li>
+<li>Test AR on site: position error and drift in the auditorium.</li>
+</ul>
 <h2>Done in Round 2</h2>
 <div class="wrap"><table>
 <tr><th>Item</th><th>What was built</th></tr>
@@ -31,7 +48,7 @@
 <p class="small">Details in Part II of the <a href="../report/index.html#places">technical report</a> and on the <a href="../results/index.html#places">results</a> page.</p>
 
 <h2>Augmented reality</h2>
-<p>The prototype locates a phone using a reference image map or a QR marker. The Research Park test matched 41 of 48 requests. An on-site test still needs to measure position error and tracking drift in the auditorium.</p>
+<p>The prototype locates a phone using a reference image map or a QR marker. The Research Park test matched 41 of 48 requests. Positioning maps are now built for both venue rooms (lobby 676 images and 39,340 points, auditorium 2,313 images and 204,530 points). An on-site test still needs to measure position error and tracking drift in the auditorium.</p>
 <h2>Faster reconstruction with an AI model</h2>
 <p>COLMAP takes about 50 minutes on a laptop for the 4K scene. We tested LingBot-Map, a neural network that predicts camera poses: it was about ten times faster but scored about 8 dB lower, on 240 frames against COLMAP's 954. It is kept in <code>experimental/lingbot</code>. See section 14 of the <a href="../report/index.html#lingbot">report</a>.</p>
 

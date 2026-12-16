@@ -155,8 +155,14 @@ footer .wrap { display: flex; gap: var(--space-4); justify-content: space-betwee
 .dusk { --tone: color-mix(in oklab, var(--bg) 88%, var(--accent)); background-repeat: no-repeat; background-size: 100% 160px, 100% 160px, 100% calc(100% - 318px); background-position: top, bottom, center; background-image: linear-gradient(to bottom, var(--bg), color-mix(in oklab, var(--tone) 50%, var(--bg)) 50%, var(--tone)), linear-gradient(to top, var(--bg), color-mix(in oklab, var(--tone) 50%, var(--bg)) 50%, var(--tone)), linear-gradient(var(--tone), var(--tone)); }
 section.dusk { padding-block: calc(var(--space-16) + 64px); }
 .subhead { margin: var(--space-12) 0 var(--space-4); font-size: 20px; }
-.experiments { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-6); }
-.exp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--space-6); padding: var(--space-6); background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.experiments { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); align-items: stretch; }
+.exp { display: grid; grid-template-rows: auto 1fr; gap: var(--space-4); padding: var(--space-4); background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.exp .body h3 { font-size: 18px; }
+.exp .story dd { font-size: 14px; line-height: 1.45; }
+.exp .metrics { gap: var(--space-3) var(--space-6); margin-top: auto; }
+.exp .metrics b { font-size: 17px; }
+.exp .metrics span { font-size: 12px; }
+.exp .body { grid-template-rows: auto auto auto 1fr auto; }
 .exp.latest { border-color: var(--accent); }
 .exp .pic { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius); background: var(--surface-2); align-self: start; }
 .exp .pic img { width: 100%; height: 100%; object-fit: cover; }
@@ -171,7 +177,7 @@ section.dusk { padding-block: calc(var(--space-16) + 64px); }
 .metrics b { display: block; font-size: 20px; font-weight: 600; }
 .metrics span { font-size: 14px; color: var(--muted); }
 .exp .btn { justify-self: start; }
-@media (max-width: 880px) { .exp { grid-template-columns: 1fr; } }
+@media (min-width: 1000px) { html { zoom: 0.7; } .venue-hero { min-height: min(calc(86vh / 0.7), 1240px); } .cmp, .cmp-hint { width: min(100%, calc((100vh / 0.7 - 300px) * 16 / 9)); } }
 .nav ul a[aria-current="true"] { color: var(--fg); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 6px; text-decoration-thickness: 2px; }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -462,6 +468,8 @@ section.dusk { padding-block: calc(var(--space-16) + 64px); }
           <tr><th>Scene</th><th>Frames</th><th>Splats served</th><th>PSNR</th><th>SSIM</th><th>LPIPS</th><th>Training</th><th>Walkable floor</th></tr>
         </thead>
         <tbody>
+          <tr class="r3"><td>IIT Bombay auditorium (Round 3)</td><td>2,308</td><td>1,500,000 (397,032 on phones)</td><td>22.18 dB</td><td>0.789</td><td>0.362</td><td>4,200 s</td><td>61.9 m&sup2;</td></tr>
+          <tr class="r3"><td>IIT Bombay 3rd floor lobby (Round 3)</td><td>676</td><td>245,677</td><td>21.32 dB</td><td>0.903</td><td>0.205</td><td>2,820 s</td><td>75.8 m&sup2;</td></tr>
           <tr><td>Early bedroom</td><td class="na">not recorded</td><td>700,000 shown</td><td class="na">&ndash;</td><td class="na">&ndash;</td><td class="na">&ndash;</td><td class="na">&ndash;</td><td>8.1 m&sup2;</td></tr>
           <tr><td>Hallway and bedroom</td><td>868</td><td>602,179</td><td>26.46 dB</td><td>0.874</td><td>0.244</td><td>995 s</td><td>15.8 m&sup2;</td></tr>
           <tr><td>Room</td><td>613</td><td>503,977</td><td>27.14 dB</td><td class="best">0.913</td><td>0.191</td><td>819 s</td><td>4.3 m&sup2;</td></tr>
@@ -471,7 +479,7 @@ section.dusk { padding-block: calc(var(--space-16) + 64px); }
         </tbody>
       </table>
     </div>
-    <p class="note">PSNR and SSIM: higher is better. LPIPS: lower is better. Scores are measured on frames held out from training. Walkable floor is the area your body centre can reach after the 25 cm margin, so it is smaller than the room. Training times are not like for like: the first three ran on a lab GPU and the 4K scene on a free cloud GPU at half-size images. Splat counts are what each site shows after cleaning.</p>
+    <p class="note">PSNR and SSIM: higher is better. LPIPS: lower is better. Scores are measured on frames held out from training. Walkable floor is the area your body centre can reach after the 25 cm margin, so it is smaller than the room. Training times are not like for like: the first three ran on a lab GPU and the 4K scene on a free cloud GPU at half-size images. Splat counts are what each site shows after cleaning. The Round 3 rooms were trained on a remote RTX PRO 6000 Blackwell GPU with gsplat MCMC at full resolution, 1.5 million Gaussians each; the auditorium is drawn in full on graphics cards and as a cleaned 397,032-splat build on phones and built-in graphics.</p>
   </div>
 </section>
 
@@ -479,32 +487,32 @@ section.dusk { padding-block: calc(var(--space-16) + 64px); }
   <div class="wrap">
     <div class="head">
       <h2>From a phone video to a place you can walk in</h2>
-      <p class="lede">Four stages, one command each. A plain description on top, what actually runs underneath.</p>
+      <p class="lede">Four stages, one command each, then places and doors. A plain description on top, what actually runs underneath.</p>
     </div>
     <div class="flow">
       <article class="step">
         <div class="icon"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="3" width="14" height="26" rx="3"/><path d="M14 6h4M14 25h4"/><circle cx="16" cy="15" r="3"/></svg></div>
         <h3>1. Phone video</h3>
         <p class="plain">Walk slowly around the room while filming.</p>
-        <p class="tech">Sharpest-frame picker keeps the crispest frame in each half-second window. Blurry frames are dropped.</p>
+        <p class="tech">Sharpest-frame picker keeps the crispest frame in each short time window. Blurry frames are dropped. For a venue, one video per room plus a short clip through the connecting door.</p>
       </article>
       <article class="step">
         <div class="icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 24l7-10 5 6 4-8 6 12"/><circle cx="12" cy="14" r="1.5"/><circle cx="21" cy="12" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg></div>
         <h3>2. COLMAP</h3>
         <p class="plain">Work out where the camera was for every frame.</p>
-        <p class="tech">Structure-from-Motion solves each camera pose and a sparse point cloud. Poses are final and never re-run.</p>
+        <p class="tech">Structure-from-Motion solves each camera pose and a sparse point cloud. Every video's camera path is checked from above before training, because a model can pass every statistic and still squash a room.</p>
       </article>
       <article class="step">
         <div class="icon"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="11" cy="12" rx="7" ry="4" transform="rotate(-20 11 12)"/><ellipse cx="21" cy="19" rx="7" ry="3.5" transform="rotate(25 21 19)"/><ellipse cx="14" cy="23" rx="5" ry="3" transform="rotate(-10 14 23)"/></svg></div>
         <h3>3. 3D Gaussian Splatting</h3>
         <p class="plain">Grow a cloud of soft 3D blobs that reproduce the real views.</p>
-        <p class="tech">nerfstudio splatfacto, 30,000 steps. The first experiments trained on a lab RTX PRO 6000 Blackwell, the 4K scene on a free cloud T4.</p>
+        <p class="tech">30,000 steps. Round 3 used gsplat MCMC with a depth loss and colour correction, 1.5 million Gaussians per room; earlier scenes used nerfstudio splatfacto, on a lab RTX PRO 6000 Blackwell or a free cloud T4.</p>
       </article>
       <article class="step">
         <div class="icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 4h24v24H4zM4 12h24M4 20h24M12 4v24M20 4v24"/><circle cx="16" cy="16" r="2.5"/></svg></div>
         <h3>4. Walkable digital twin</h3>
         <p class="plain">Add floor, walls and furniture collision, then publish.</p>
-        <p class="tech">Floor-aligned and scaled, 10 cm grid with a 25 cm body margin, W A S D controls in a WebGL2 viewer.</p>
+        <p class="tech">Floor-aligned and scaled. A 10 cm grid stores walkable floor and its height, with a 25 cm body margin, so raked seating works. Places are suggested by AI and confirmed by a person; rooms are joined by doors.</p>
       </article>
     </div>
     <h3 class="subhead">How it differs from an ordinary 3D model</h3>
@@ -533,7 +541,7 @@ section.dusk { padding-block: calc(var(--space-16) + 64px); }
   <div class="wrap">
     <div class="head">
       <h2>Built to be explored, not just watched</h2>
-      <p class="lede">Each scene is a 5 to 24 MB download on a plain web page, drawn in full colour by Spark, an open-source splat renderer. Open a link and walk.</p>
+      <p class="lede">Each room is a plain web page, drawn in full colour by Spark, an open-source splat renderer. A graphics card gets the full splat, phones and built-in graphics get a cleaned build, and resolution only drops to 80% if the frame rate falls. Open a link and walk.</p>
     </div>
     <div class="viewer">
       <figure class="shot" style="margin:0">
@@ -549,6 +557,8 @@ section.dusk { padding-block: calc(var(--space-16) + 64px); }
         <li><b>Move on any device</b><span>On a laptop, <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk, <kbd>Shift</kbd> runs and the mouse looks. On a phone, use the joystick to walk and drag the scene to look.</span></li>
         <li><b>Live map</b><span>Drawn from the same collision grid the walls use. Your position, viewing cone, places, walkable floor and obstacles update as you move. Press <kbd>N</kbd> to show or hide it.</span></li>
         <li><b>Walkable map</b><span>Press <kbd>M</kbd> to overlay the collision grid in 3D. A plain grid is walkable floor, amber hatching is the safety margin and red is an obstacle.</span></li>
+              <li><b>Walk through doors</b><span>In the venue, walk to the glass door sign and press <kbd>E</kbd> or tap it. The next room swaps in without reloading, and search and routes cross between rooms.</span></li>
+        <li><b>Search in three languages</b><span>Type "take me to the TV", "टीवी कहाँ है" or "టీవీ ఎక్కడ ఉంది". Press the speaker button for spoken directions in English, Hindi or Telugu.</span></li>
       </ul>
     </div>
   </div>
@@ -564,14 +574,14 @@ section.dusk { padding-block: calc(var(--space-16) + 64px); }
         <h3>Known limits</h3>
         <ul>
           <li>Ceilings and areas the camera barely saw are rough or dark.</li>
-          <li>Collision is a 2D floor grid. It stops you at walls and furniture but does not model stairs or overhangs.</li>
+          <li>The walkable grid stores one floor height per 10 cm cell. It handles ramps and raked seating, but two floors stacked above each other need separate rooms joined by a door, and the auditorium tiers come out smoothed.</li>
           <li>Scale assumes a fixed phone height rather than a measured reference object.</li>
         </ul>
       </article>
       <article class="card next">
         <h3>Next</h3>
         <ul>
-          <li>Android augmented reality with WebXR, which is researched but not started.</li>
+          <li>On-site augmented reality: our phone positioning prototype located 41 of 48 camera pictures at the test venue; it is not yet tested at IIT Bombay.</li>
           <li>Stronger collision where one source of evidence disagrees with the other.</li>
         </ul>
       </article>

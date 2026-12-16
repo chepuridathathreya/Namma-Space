@@ -181,6 +181,39 @@ One ordinary phone video of a slow walk through a home becomes a photoreal 3D Ga
 </tbody></table></div>
 <p class="tabcap">The 4K scene used 937 video frames plus 79 photos. The Early bedroom predates scoring. Settings and timings for every scene are in its <code>notes/TRAINING_REPORT.md</code> in the repository.</p>
 
+<h2 id="round3"><span class="num">R3</span>Round 3: the IIT Bombay venue</h2>
+<p>On 15 December 2026 we filmed the third-floor lift lobby and the auditorium at IIT Bombay and built them into one walkable website. This section records what changed in each stage for Round 3. The step-by-step write-up with figures is on the <a href="../round3/index.html">Round 3 page</a>.</p>
+<h3>Capture</h3>
+<p>Four 4K videos at 30 fps, 45.5 minutes in total, and 338 photos of corners, signs and doorways. One take was interrupted when a door was closed mid-walk and was filmed again. The videos were joined into one 1080p video for STEP 1, which picked the sharpest frame in each one-second window: 2,693 frames.</p>
+<h3>Camera poses and the layout check</h3>
+<p>The COLMAP global mapper placed 3,026 of 3,034 images at 0.91 px mean reprojection error, yet the top-down camera picture showed the auditorium squashed into about 1.5 m. A second, incremental model placed 2,977 images but put the auditorium partly inside the lobby; training on it as one scene failed (held-out PSNR 14.43 dB, SSIM 0.688). Both passed COLMAP's statistics. We therefore cut the model into two rooms by which video each image came from and checked each room from above. We now treat the per-video top-down picture as a required check before training. For the raked seating, the world frame takes "up" from the phone instead of from a floor-plane fit, which had flattened the rows.</p>
+<h3>Training</h3>
+<p>Each room was trained on its own on a remote NVIDIA RTX PRO 6000 Blackwell GPU with gsplat 1.4 using the MCMC strategy, a depth loss of weight 0.01 and a bilateral grid for per-image colour, at full resolution with a fixed budget of 1.5 million Gaussians and 30,000 steps. The lobby (676 images) took 47 minutes, the auditorium (2,308 images) 70 minutes. Every eighth image was held out for scoring.</p>
+<h3>The 2.5D walkable grid</h3>
+<p>The 10 cm grid now stores a floor height per cell. STEP 1 takes it from the camera path (phone height minus 1.4 m, filled out and median-smoothed) when the walked floor varies by more than 0.3 m, and STEP 3 refines it from the trained splat. The eye follows the cell's floor height, so the visitor rises up the seating tiers. A rise of more than 0.35 m between neighbouring cells is treated as a ledge. One cell holds one floor, so the granite steps between the rooms are crossed by a door rather than walked.</p>
+<h3>Places</h3>
+<p>STEP 4 now runs the OWLv2 finder automatically when it is installed: 20 suggestions in the lobby (331 s) and 15 in the auditorium (370 s), each confirmed from at least three views. The detector found the right objects but often named them wrongly (lift buttons as fingerprint readers, stage speakers as TVs), so every place was reviewed, renamed or deleted by hand, given Hindi and Telugu aliases, and given a standing spot: 20 places in the lobby and 25 in the auditorium. A route check from each room's start reached all 45.</p>
+<h3>Rooms, doors and routes across rooms</h3>
+<p>Each room keeps its own splat, grid and places. A manifest lists named spawn points and doors. While the visitor is in one room, the next room is downloaded and prepared in the background. Going through a door plays a short push-in, swaps the room in place without reloading the page, waits until the new room is drawn, and reveals it outward from the spawn point; the browser back button returns. Search lists the other room's places, and a route to one of them leads to the door and continues on the other room's grid. In the auditorium, A* adds a clearance cost near obstacles (up to four times the step cost within 0.6 m) so routes keep to the middle of aisles, and the route is only straightened where it stays as far from obstacles.</p>
+<h3>The viewer on every device</h3>
+<p>The viewer picks a build per device: the full 1.5 million splats on a graphics card, and a cleaned 397,032-splat build on built-in graphics and phones. We also tried Spark's level-of-detail streaming, built with its Rust tool; at weak-GPU budgets the merged splats looked softer than the cleaned build drawn in full, so we did not use it. On graphics cards the resolution stays at full and only drops to 80% if the frame rate falls below 35 fps. Place labels hide only when a wall or a tall object blocks the line of sight. Optional voice guidance, off until the speaker button is pressed, speaks the route in English, Hindi or Telugu using the browser's own voices.</p>
+<h3>Round 3 results</h3>
+<div class="wrap"><table>
+<tr><th>Room</th><th>Images</th><th>Gaussians</th><th>PSNR</th><th>SSIM</th><th>LPIPS</th><th>Training</th><th>Walkable floor</th><th>Places</th></tr>
+<tr><td>Auditorium</td><td class="n">2,308</td><td class="n">1,500,000</td><td class="n">22.18 dB</td><td class="n">0.789</td><td class="n">0.362</td><td class="n">70 min</td><td class="n">61.9 m&sup2;</td><td class="n">25</td></tr>
+<tr><td>3rd floor lobby</td><td class="n">676</td><td class="n">1,500,000</td><td class="n">21.32 dB</td><td class="n">0.903</td><td class="n">0.205</td><td class="n">47 min</td><td class="n">75.8 m&sup2;</td><td class="n">20</td></tr>
+</table></div>
+<p class="small">Colour-corrected PSNR: 24.91 dB lobby, 23.99 dB auditorium. Browser frame rate on an RTX 3060 laptop GPU: about 120 to 165 fps in the lobby and 72 to 130 fps in the auditorium with the full splat; about 24 to 26 fps on a phone with an Adreno 710 GPU using the cleaned build. Chrome drawing on the CPU (graphics acceleration off) reaches about 0.3 fps for either build, so the viewer shows how to turn acceleration on.</p>
+<h3>Problems we met in Round 3</h3>
+<ul>
+<li><strong>A squashed room and overlapping rooms</strong> that passed every COLMAP statistic: caught by the per-video top-down check; fixed by one model per room.</li>
+<li><strong>Joined videos</strong> hid where one room ended and the next began; the SOP now keeps one video per room plus a link video through the door.</li>
+<li><strong>Raked seating flattened</strong> by the floor-plane fit; fixed by taking up from the phone.</li>
+<li><strong>Low frame rate on a laptop</strong> because the browser ran on the built-in GPU; the viewer now detects built-in graphics, loads the cleaned build and tells the user how to switch.</li>
+<li><strong>Routes brushing seat rows</strong> in the auditorium; fixed with the clearance cost.</li>
+<li><strong>A silent wait at the door</strong> on slow connections while the next room downloaded; the door now shows the download progress.</li>
+</ul>
+
 <h2 id="lingbot"><span class="num">14</span>Experiment: LingBot as a faster replacement for COLMAP</h2>
 <p>COLMAP takes about 50 minutes on a laptop for the 4K scene. LingBot-Map [9] is a neural network that predicts camera positions and a point cloud directly from the frames in a few minutes on a GPU. We built a bridge that packs the sharpest frames, runs LingBot-Map v1 on a free T4, converts its output into COLMAP files with the floor, scale and collision grid, and trains with the normal STEP 2 notebook.</p>
 <div class="wrap"><table>
@@ -266,7 +299,9 @@ python -m http.server 8766        # then open http://localhost:8766/</code></pre
 <ul>
 <li><strong>Unseen areas</strong>, mostly ceilings, are rough because the camera barely saw them.</li>
 <li><strong>Scale is assumed</strong> from a 1.4 m phone height, not measured, so distances and walking times are approximate.</li>
-<li><strong>Navigation is on one floor.</strong> The grid is two-dimensional and does not model stairs.</li>
+<li><strong>One floor per cell.</strong> The grid stores a floor height per 10 cm cell, which handles ramps and raked seating but not two floors stacked above each other; those are separate rooms joined by doors. The auditorium tiers come out smoothed, and the steps between the rooms are crossed by a door.</li>
+<li><strong>Doors are placed by hand.</strong> Door and spawn positions come from the link video's camera positions, read off by hand; cutting a combined model into rooms is also manual today.</li>
+<li><strong>AR is not tested at the venue.</strong> Positioning maps are built for both rooms, but the only measured AR result is from the test venue (41 of 48 pictures located).</li>
 <li><strong>Collision is derived, not surveyed.</strong> It comes from the scan and has not been checked against measured walls and doorways.</li>
 </ul>
 

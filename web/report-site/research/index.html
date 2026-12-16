@@ -85,6 +85,17 @@
 <tr><td><a href="https://github.com/rakeshsuthar6322/3d_gaussian_splatting_for_model_city">3D Gaussian splatting for a model city</a></td><td>Frames, blur filter, COLMAP, splatfacto and a Poisson collision mesh.</td><td><span class="pill used">Used in part</span></td><td>We adopted the blur filter and the idea of collision from the splat, in our own code.</td></tr>
 </tbody></table></div>
 
+<h2 id="round3"><span class="num">R3</span>What we tried for Round 3</h2>
+<div class="wrap"><table>
+<tr><th>Tried</th><th>What we found</th><th>Used?</th></tr>
+<tr><td>COLMAP global mapper vs incremental mapper on both rooms at once</td><td>The global mapper was far faster (minutes against about 20 hours) but squashed the auditorium; the incremental model put the auditorium inside the lobby. Both passed the statistics.</td><td>Global mapper, cut into one model per room</td></tr>
+<tr><td>gsplat MCMC with depth loss and bilateral grid ("Stack 3")</td><td>A fixed Gaussian budget, weak Gaussians moved to where detail is missing, per-image colour correction for auto exposure.</td><td>Yes, for both rooms</td></tr>
+<tr><td>Spark level-of-detail streaming built with its Rust tool</td><td>Streams a coarse version first; at the 300k to 400k budgets weak GPUs can draw, merged splats looked softer than a cleaned build drawn in full.</td><td>No; a cleaned build for built-in graphics and phones instead</td></tr>
+<tr><td>OWLv2 open-vocabulary detection for places</td><td>Found the right objects, often with wrong names.</td><td>Yes, with a person confirming every place</td></tr>
+<tr><td>hloc visual positioning (NetVLAD, SuperPoint, LightGlue)</td><td>41 of 48 camera pictures located at the test venue, 0.4 to 0.8 s each; maps built for both venue rooms.</td><td>Prototype; not yet tested at the venue</td></tr>
+<tr><td>Clearance-aware A*</td><td>Shortest-distance routes brushed seat rows; a cost near obstacles keeps routes in aisles for about 0.6 m extra.</td><td>Yes, in the auditorium</td></tr>
+<tr><td>Browser speech (Web Speech API)</td><td>No download or server; natural voices for Indian English, Hindi and Telugu exist in Microsoft Edge, while Chrome on Windows lacks Telugu.</td><td>Yes, optional</td></tr>
+</table></div>
 <h2 id="other"><span class="num">6</span>Other approaches we ruled out</h2>
 <div class="wrap"><table class="research">
 <thead><tr><th>Project</th><th>What we found</th><th>Outcome</th><th>Why</th></tr></thead>

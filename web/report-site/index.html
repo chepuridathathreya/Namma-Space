@@ -42,7 +42,10 @@
 <figure><video class="demo" autoplay loop muted playsinline preload="auto" disablepictureinpicture width="1280" height="720"><source src="video/colmap4k_orbit_02.mp4" type="video/mp4"></video><figcaption>Hallway and Bedroom, 4K, sparse COLMAP point cloud, orbit 2</figcaption></figure>
 </div>
 
-<h2 id="live-demo">Round 2 live demo</h2>
+<h2 id="live-demo">Live demo: the Round 3 venue</h2>
+<div class="livewrap"><iframe class="live" src="https://namma-space.pages.dev/venue/lobby/?embed=1&amp;guide=0" title="NammaSpace live viewer, IIT Bombay 3rd floor lobby and auditorium" loading="lazy" allow="fullscreen"></iframe></div>
+<p class="small">The IIT Bombay venue in your browser: start at the lift on the 3rd floor, search a place (try "टीवी कहाँ है"), and choose Walk there. At the granite steps press E or tap the door sign to enter the auditorium; routes continue through the door. <a href="https://namma-space.pages.dev/venue/">Open it full screen</a>. On a laptop with two GPUs, set the browser to High performance in Windows graphics settings.</p>
+<h3>Round 2 live demo</h3>
 <div class="livewrap"><iframe class="live" src="https://namma-space.pages.dev/hallway-4k/?embed=1&amp;guide=0" title="NammaSpace live viewer, Hallway and Bedroom 4K scene" loading="lazy" allow="fullscreen"></iframe></div>
 <p class="small">The 4K Hallway and Bedroom scene running in your browser, with its 15 places. Click inside the scene, then use W A S D to walk, Shift to run, Space to jump and Esc to free the mouse. Press / or choose Find a place to search, then Walk there to follow the route. Use the &#x26F6; button in the corner of the viewer for full screen. <a href="https://namma-space.pages.dev/hallway-4k/">Open it full screen</a>, or try the <a href="https://namma-space.pages.dev/room/">Room</a>, the <a href="https://namma-space.pages.dev/hallway/">Hallway and Bedroom (v2)</a> and the <a href="https://namma-space.pages.dev/bedroom/">Early Bedroom</a>.</p>
 
@@ -70,7 +73,7 @@
 <p style="margin-top:12px">Frames are chosen by sharpness, COLMAP solves a camera pose for each, and the camera path fixes the floor plane and a metric scale from an assumed phone height of 1.4 m. nerfstudio's splatfacto fits the Gaussians to the frames. The result is moved back into the metric world frame, cleaned of reflections that appear below the floor, sorted so the most important Gaussians come first, and compressed. The splat itself is a second, independent source of evidence, and it is combined with the camera-path map to produce the collision grid. Every step is described in the <a href="report/index.html">technical report</a>.</p>
 
 <h2>What remains open</h2>
-<p>The auditorium model smooths the seating tiers. The granite steps use a doorway transition. We still need to measure AR localization at this venue. See the <a href="roadmap/index.html">roadmap</a>.</p>
+<p>The auditorium model smooths the seating tiers. The granite steps use a doorway transition. The back-door area is soft because it was filmed mostly from far away. AR positioning maps are built for both rooms (676 and 2,313 images) but AR has not yet been tested at this venue, and the new viewer features have not been measured on a phone beyond the auditorium frame rate. See the <a href="roadmap/index.html">roadmap</a>.</p>
 
 </div>
 <div class="foot">NammaSpace &middot; IIT Techfest 2026 &middot; <a href="https://namma-space.pages.dev/">live demo</a> &middot; <a href="https://github.com/chepuridathathreya/Namma-Space">code</a></div>

@@ -16,6 +16,25 @@
 <h1>Results</h1>
 <p><a href="../round3/index.html#results">See the Round 3 venue measurements</a></p>
 <p>Quality is scored on frames the model never saw during training. Figures come from each scene's training report in the repository.</p>
+<h2 id="round3">Round 3 venue: IIT Bombay lobby and auditorium</h2>
+<div class="wrap"><table>
+<tr><th>Room</th><th>Images</th><th>Gaussians</th><th>PSNR</th><th>SSIM</th><th>LPIPS</th><th>Training</th><th>Walkable floor</th><th>Places</th></tr>
+<tr><td>Auditorium</td><td class="n">2,308</td><td class="n">1,500,000</td><td class="n">22.18 dB</td><td class="n">0.789</td><td class="n">0.362</td><td class="n">70 min (Blackwell)</td><td class="n">61.9 m&sup2;</td><td class="n">25</td></tr>
+<tr><td>3rd floor lobby</td><td class="n">676</td><td class="n">1,500,000</td><td class="n">21.32 dB</td><td class="n">0.903</td><td class="n">0.205</td><td class="n">47 min (Blackwell)</td><td class="n">75.8 m&sup2;</td><td class="n">20</td></tr>
+</table></div>
+<p>Colour-corrected PSNR, which allows for the phone's auto exposure: 24.91 dB in the lobby and 23.99 dB in the auditorium. A route check from each room's start reached all 20 lobby places and all 25 auditorium places. The scores are lower than our 29.12 dB home scene: the venue is much larger, with glossy granite, glass and people walking through.</p>
+<h3>Photo and reconstruction from the same camera</h3>
+<p>Each pair renders the scene from the exact camera position and lens of a real video frame. The photo is on the left, the render on the right. <a href="https://namma-space.pages.dev/#compare">Drag to compare them on the live site.</a></p>
+<figure><img src="../round3/compare_stage.jpg" alt="Left, a video frame from the stage toward the seats. Right, the same view rendered"><figcaption>From the stage toward the seats.</figcaption></figure>
+<figure><img src="../round3/compare_steps.jpg" alt="Left, a video frame of the granite steps. Right, the same view rendered from the lobby splat"><figcaption>The granite steps from the lobby up to the auditorium.</figcaption></figure>
+<h3>Frame rate in the browser (Round 3)</h3>
+<div class="wrap"><table>
+<tr><th>Device</th><th>What it draws</th><th>Frame rate</th></tr>
+<tr><td>RTX 3060 laptop GPU, Chrome</td><td>lobby, 250,222 splats</td><td class="n">about 120 to 165 fps</td></tr>
+<tr><td>RTX 3060 laptop GPU, Chrome</td><td>auditorium, full 1.5 million splats</td><td class="n">about 72 to 130 fps</td></tr>
+<tr><td>Phone, Adreno 710 GPU</td><td>auditorium, cleaned 397,032 splats</td><td class="n">about 24 to 26 fps (about 20 when warm)</td></tr>
+<tr><td>Chrome with graphics acceleration off</td><td>either build</td><td class="n">about 0.3 fps</td></tr>
+</table></div>
 <h2>Earlier scene evaluations</h2>
 <div class="wrap"><table>
 <tr><th>Scene</th><th>Frames</th><th>Gaussians</th><th>PSNR</th><th>SSIM</th><th>LPIPS</th><th>Training</th><th>Walkable floor</th></tr>
