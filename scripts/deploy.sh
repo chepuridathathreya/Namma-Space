@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-out="$root/tmp/wrangler_run/site_landing_$(date +%Y%m%d_%H%M%S)"
+stage="${STAGE_ROOT:-$root/tmp/wrangler_run}"
+out="$stage/site_landing_$(date +%Y%m%d_%H%M%S)"
 mkdir -p "$out"
 copy_site() {
   local src="$1" dst="$2"; shift 2
@@ -26,6 +27,7 @@ copy_site "$root/scenes/earlier/researchpark/site" "$out/researchpark"
 copy_site "$root/scenes/earlier/researchpark-blackwell/site" "$out/researchpark-blackwell"
 build_ar "$root/scenes/earlier/researchpark/site" "$out/ar/researchpark"
 copy_site "$root/scenes/round3-venue" "$out/venue" --exclude='*.rad' --exclude=./ar --exclude=venue.json --exclude=README.md
+if [ -d "$root/scenes/round3-venue/ar" ]; then copy_site "$root/scenes/round3-venue/ar" "$out/venue/ar"; fi
 if [ -n "${STAGE_ONLY:-}" ]; then echo "$out"; exit 0; fi
-cd "$root/tmp/wrangler_run"
+cd "$stage"
 npx wrangler pages deploy "$(basename "$out")" --project-name namma-space --branch main --commit-dirty=true
