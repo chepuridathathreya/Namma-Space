@@ -751,7 +751,10 @@
     if (window.__poi && window.__poi.setRoom) window.__poi.setRoom(grid, poiData, carry);
     whoosh = null;
     camera.fov = BASE_FOV + WHOOSH_FOV; camera.updateProjectionMatrix();
-    requestAnimationFrame(function () { requestAnimationFrame(function () {
+    var swapStart = performance.now();
+    function drawingNewRoom() { var n = spark.activeSplats || 0; return target.count && Math.abs(n - target.count) <= target.count * 0.05; }
+    (function waitForRoom() {
+      if (!drawingNewRoom() && performance.now() - swapStart < 2500) { requestAnimationFrame(waitForRoom); return; }
       document.body.classList.remove("whoosh"); document.body.classList.add("landing");
       setTimeout(function () { document.body.classList.remove("landing"); }, LANDING_SECONDS * 1000 + 200);
       landing = { t: 0 };
@@ -763,7 +766,7 @@
       }
       leavingRoom = false;
       prepareLinkedRooms();
-    }); });
+    })();
   }
   function runWhoosh(dt) {
     whoosh.t += dt;
