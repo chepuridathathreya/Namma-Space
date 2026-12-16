@@ -1,0 +1,466 @@
+{
+  "version": 1,
+  "pois": [
+    {
+      "id": "auto_84335788ba038458068d",
+      "name": "Fire extinguisher 1",
+      "category": "fire extinguisher",
+      "aliases": [
+        "fire extinguisher",
+        "extinguisher",
+        "fire cylinder",
+        "अग्निशामक",
+        "आग बुझाने का यंत्र",
+        "అగ్నిమాపక యంత్రం"
+      ],
+      "photo": "poi_photos/84335788ba038458068d.jpg",
+      "description": "Red fire extinguisher on the wall near the granite steps",
+      "views": 49,
+      "confidence": 0.761,
+      "stand": {
+        "x": -1.96,
+        "z": -3.85
+      },
+      "x": -2.78,
+      "y": 1.063,
+      "z": -4.55
+    },
+    {
+      "id": "auto_92c7eb88682d8037c4c6",
+      "name": "Fire extinguisher 2",
+      "category": "fire extinguisher",
+      "aliases": [
+        "fire extinguisher",
+        "extinguisher",
+        "fire cylinder",
+        "अग्निशामक",
+        "आग बुझाने का यंत्र",
+        "అగ్నిమాపక యంత్రం"
+      ],
+      "photo": "poi_photos/92c7eb88682d8037c4c6.jpg",
+      "description": "Red fire extinguisher on the wall near the washrooms",
+      "views": 44,
+      "confidence": 0.781,
+      "stand": {
+        "x": -4.9036,
+        "z": 1.3127
+      },
+      "x": -6.843,
+      "y": 1.043,
+      "z": 1.344
+    },
+    {
+      "id": "auto_4c1c6ffe9abb5645e144",
+      "name": "Stairs 1",
+      "category": "stairs",
+      "aliases": [
+        "staircase",
+        "steps",
+        "auditorium",
+        "steps to the auditorium",
+        "seedhiyan",
+        "सीढ़ियाँ",
+        "सभागार",
+        "మెట్లు",
+        "ఆడిటోరియం"
+      ],
+      "photo": "poi_photos/4c1c6ffe9abb5645e144.jpg",
+      "description": "Granite steps up to the auditorium doors",
+      "views": 29,
+      "confidence": 0.616,
+      "stand": {
+        "x": -0.0036,
+        "z": -3.7873
+      },
+      "x": 0.796,
+      "y": 0.447,
+      "z": -4.979
+    },
+    {
+      "id": "auto_d6d853ae4a0c224d8a20",
+      "name": "Stairs 2",
+      "category": "stairs",
+      "aliases": [
+        "staircase",
+        "steps",
+        "seedhiyan",
+        "सीढ़ियाँ",
+        "మెట్లు"
+      ],
+      "photo": "poi_photos/d6d853ae4a0c224d8a20.jpg",
+      "description": "Granite staircase at the far end of the lobby",
+      "views": 13,
+      "confidence": 0.64,
+      "stand": {
+        "x": 6.3964,
+        "z": -1.2873
+      },
+      "x": 7.3,
+      "y": 0.572,
+      "z": -2.416
+    },
+    {
+      "id": "auto_4ed71d933304cec8382a",
+      "name": "Reception 1",
+      "category": "reception",
+      "aliases": [
+        "reception counter",
+        "help desk",
+        "enquiry",
+        "रिसेप्शन",
+        "पूछताछ",
+        "రిసెప్షన్",
+        "విచారణ"
+      ],
+      "photo": "poi_photos/4ed71d933304cec8382a.jpg",
+      "description": "Blue reception counter with a granite top",
+      "views": 9,
+      "confidence": 0.582,
+      "stand": {
+        "x": 5.9964,
+        "z": 0.2127
+      },
+      "x": 4.987,
+      "y": 0.75,
+      "z": -0.835
+    },
+    {
+      "id": "auto_212fb1c0bcc77737a99b",
+      "name": "Lift button 1",
+      "category": "lift button",
+      "aliases": [
+        "lift 1 button",
+        "lift up",
+        "lift down",
+        "lift control",
+        "lift call button",
+        "लिफ्ट बटन",
+        "లిఫ్ట్ బటన్"
+      ],
+      "photo": "poi_photos/212fb1c0bcc77737a99b.jpg",
+      "description": "Call button and floor display for Lift 1",
+      "views": 32,
+      "confidence": 0.429,
+      "stand": {
+        "x": -1.0036,
+        "z": 3.5127
+      },
+      "x": -1.867,
+      "y": 0.838,
+      "z": 4.681
+    },
+    {
+      "id": "auto_93b4f891b132b5a01b2f",
+      "name": "Door 1",
+      "category": "door",
+      "aliases": [
+        "door",
+        "wooden door",
+        "darwaza",
+        "दरवाज़ा",
+        "తలుపు"
+      ],
+      "photo": "poi_photos/93b4f891b132b5a01b2f.jpg",
+      "description": "Wooden door near the granite steps",
+      "views": 37,
+      "confidence": 0.58,
+      "stand": {
+        "x": -1.5036,
+        "z": -4.3873
+      },
+      "x": -2.692,
+      "y": 1.015,
+      "z": -5.201
+    },
+    {
+      "id": "auto_7d4bf31a9d4432fa7900",
+      "name": "Reception 2",
+      "category": "reception",
+      "aliases": [
+        "reception counter",
+        "help desk",
+        "enquiry",
+        "रिसेप्शन",
+        "पूछताछ",
+        "రిసెప్షన్",
+        "విచారణ"
+      ],
+      "photo": "poi_photos/7d4bf31a9d4432fa7900.jpg",
+      "description": "Blue reception counter with a granite top, the other end",
+      "views": 16,
+      "confidence": 0.55,
+      "stand": {
+        "x": 3.1964,
+        "z": -2.2873
+      },
+      "x": 3.696,
+      "y": 0.567,
+      "z": -0.901
+    },
+    {
+      "id": "auto_82a8fdab032d466912bd",
+      "name": "Door 2",
+      "category": "door",
+      "aliases": [
+        "door",
+        "wooden door",
+        "darwaza",
+        "दरवाज़ा",
+        "తలుపు"
+      ],
+      "photo": "poi_photos/82a8fdab032d466912bd.jpg",
+      "description": "Wooden door at the end, past the granite steps",
+      "views": 12,
+      "confidence": 0.364,
+      "stand": {
+        "x": -2.1036,
+        "z": -5.6873
+      },
+      "x": -2.126,
+      "y": 0.997,
+      "z": -7.479
+    },
+    {
+      "id": "auto_ec3e3cec5e8116dcf2ff",
+      "name": "Emergency Evacuation Plan",
+      "category": "emergency map",
+      "aliases": [
+        "Floor Map",
+        "Emergency Map",
+        "evacuation map",
+        "fire map",
+        "निकासी नक्शा",
+        "फ्लोर मैप",
+        "తరలింపు మ్యాప్",
+        "ఫ్లోర్ మ్యాప్"
+      ],
+      "photo": "poi_photos/ec3e3cec5e8116dcf2ff.jpg",
+      "description": "Emergency map for any case of urgent use to understand the whole floor structure",
+      "views": 30,
+      "confidence": 0.426,
+      "stand": {
+        "x": -3.1036,
+        "z": 1.1127
+      },
+      "x": -3.891,
+      "y": 1.509,
+      "z": 2.34
+    },
+    {
+      "id": "auto_26a170fb62f6301fa431",
+      "name": "Lift 1",
+      "category": "lift",
+      "aliases": [
+        "lift 1",
+        "first lift",
+        "elevator doors",
+        "metal lift doors",
+        "elevator",
+        "लिफ्ट",
+        "లిఫ్ట్"
+      ],
+      "photo": "poi_photos/26a170fb62f6301fa431.jpg",
+      "description": "Steel lift doors, the first of the two lifts",
+      "views": 16,
+      "confidence": 0.463,
+      "stand": {
+        "x": -1,
+        "z": 3.61
+      },
+      "x": -1.41,
+      "y": 1.47,
+      "z": 5.23
+    },
+    {
+      "id": "auto_726cdebfd5c30dbf7b5c",
+      "name": "Fire hose cabinet",
+      "category": "fire hose",
+      "aliases": [
+        "fire hose",
+        "hose cabinet",
+        "red cabinet",
+        "फायर होज़",
+        "ఫైర్ హోస్"
+      ],
+      "photo": "poi_photos/726cdebfd5c30dbf7b5c.jpg",
+      "description": "Red fire hose cabinet on the wall",
+      "views": 3,
+      "confidence": 0.368,
+      "stand": {
+        "x": 2.3964,
+        "z": 3.1127
+      },
+      "x": 3.027,
+      "y": 1.336,
+      "z": 4.432
+    },
+    {
+      "id": "place_13",
+      "name": "Dust bin",
+      "aliases": [
+        "Use me",
+        "bin",
+        "waste bin",
+        "dustbin",
+        "garbage",
+        "kachra",
+        "कूड़ेदान",
+        "చెత్త డబ్బా"
+      ],
+      "category": "dustbin",
+      "x": -3.62,
+      "y": 0.49,
+      "z": -0.11,
+      "description": "A dustbin to throw the dust",
+      "stand": {
+        "x": -2.65,
+        "z": 0.09
+      }
+    },
+    {
+      "id": "place_14",
+      "name": "Wash rooms and service area",
+      "aliases": [
+        "Toilets",
+        "Washroom",
+        "Bathroom",
+        "Restroom",
+        "शौचालय",
+        "वॉशरूम",
+        "మరుగుదొడ్డి"
+      ],
+      "category": "room",
+      "x": -4.7,
+      "y": 1.58,
+      "z": 1.02,
+      "description": "A service area for everyone's use, with the washrooms and the electricity meter",
+      "stand": {
+        "x": -3.29,
+        "z": 1.54
+      }
+    },
+    {
+      "id": "place_15",
+      "name": "Caution sign",
+      "aliases": [
+        "Sign",
+        "Indicator",
+        "awareness",
+        "चेतावनी बोर्ड",
+        "హెచ్చరిక బోర్డు"
+      ],
+      "category": "banner",
+      "x": -0.09,
+      "y": 1.51,
+      "z": 3.8,
+      "description": "Details for what to do when fire accidents happen",
+      "stand": {
+        "x": -0.99,
+        "z": 3.63
+      }
+    },
+    {
+      "id": "place_16",
+      "name": "Emergency stair case",
+      "aliases": [
+        "Stairs",
+        "steps",
+        "emergency stairs",
+        "आपातकालीन सीढ़ियाँ",
+        "అత్యవసర మెట్లు"
+      ],
+      "category": "stairs",
+      "x": 0.8,
+      "y": 1.55,
+      "z": 4.05,
+      "description": "An emergency staircase in case the lift does not work",
+      "stand": {
+        "x": 0.86,
+        "z": 3.12
+      }
+    },
+    {
+      "id": "place_17",
+      "name": "Fire hose reel",
+      "aliases": [
+        "fire equipment room",
+        "store room",
+        "फायर होज़ रील",
+        "ఫైర్ హోస్ రీల్"
+      ],
+      "category": "room",
+      "x": 1.85,
+      "y": 1.79,
+      "z": 4.52,
+      "description": "A room that contains emergency tools",
+      "stand": {
+        "x": 2.64,
+        "z": 3.26
+      }
+    },
+    {
+      "id": "place_18",
+      "name": "Camera",
+      "aliases": [
+        "CCTV",
+        "surveillance camera",
+        "monitoring camera",
+        "सीसीटीवी कैमरा",
+        "సీసీటీవీ కెమెరా"
+      ],
+      "category": "electrical",
+      "x": -2.42,
+      "y": 2.39,
+      "z": -5.55,
+      "description": "A CCTV camera for surveillance",
+      "stand": {
+        "x": -1.91,
+        "z": -3.83
+      }
+    },
+    {
+      "id": "place_19",
+      "name": "Lift 2",
+      "aliases": [
+        "lift 2",
+        "second lift",
+        "elevator doors",
+        "metal lift doors",
+        "elevator",
+        "लिफ्ट",
+        "లిఫ్ట్"
+      ],
+      "category": "lift",
+      "x": -3.54,
+      "y": 1.48,
+      "z": 4.7,
+      "description": "Steel lift doors, the second of the two lifts",
+      "stand": {
+        "x": -3.22,
+        "z": 3.24
+      }
+    },
+    {
+      "id": "place_20",
+      "name": "Lift button 2",
+      "aliases": [
+        "lift 2 button",
+        "lift up",
+        "lift down",
+        "lift control",
+        "lift call button",
+        "लिफ्ट बटन",
+        "లిఫ్ట్ బటన్"
+      ],
+      "category": "lift button",
+      "x": -3.88,
+      "y": 0.83,
+      "z": 4.02,
+      "description": "Call button and floor display for Lift 2",
+      "stand": {
+        "x": -3.39,
+        "z": 3.24
+      }
+    }
+  ]
+}

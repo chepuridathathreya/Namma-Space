@@ -175,6 +175,33 @@ section.dusk { padding-block: calc(var(--space-16) + 64px); }
 .nav ul a[aria-current="true"] { color: var(--fg); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 6px; text-decoration-thickness: 2px; }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.venue-hero { position: relative; min-height: min(86vh, 880px); display: grid; align-items: end; overflow: hidden; border-bottom: 1px solid var(--line); }
+.venue-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.venue-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(17, 19, 24, 0.05) 30%, rgba(17, 19, 24, 0.85) 100%); }
+.venue-hero .wrap { position: relative; z-index: 1; padding-top: var(--space-16, 64px); padding-bottom: clamp(24px, 5vw, 64px); }
+.glass { max-width: 760px; padding: clamp(20px, 3vw, 36px); border-radius: 16px; background: rgba(26, 29, 36, 0.55); border: 1px solid rgba(255, 255, 255, 0.16); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+.glass h1 { font-size: clamp(30px, 3.6vw, 52px); font-weight: 700; margin: var(--space-2) 0 var(--space-3); }
+.glass h1 em, .hero h2.h1 em { font-style: normal; color: var(--accent); }
+.glass .lede { color: #D4D4D8; }
+.venue-facts { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); margin: var(--space-6) 0 0; padding: var(--space-4) 0 0; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.venue-facts b { display: block; font-size: 22px; color: var(--fg); }
+.venue-facts span { font-size: 13px; color: var(--muted); }
+.hero h2.h1 { font-size: clamp(26px, 2.8vw, 40px); font-weight: 700; margin: var(--space-2) 0 var(--space-3); max-width: 24ch; }
+.compare-band { padding: clamp(40px, 6vw, 80px) 0; }
+.compare-band .head { margin-bottom: var(--space-6); }
+.cmp-tabs { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-4); }
+.cmp-tabs button { min-height: 40px; padding: 0 var(--space-4); border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font: 600 14px var(--font); cursor: pointer; }
+.cmp-tabs button[aria-selected="true"] { color: var(--fg); border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+.cmp { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line); background: var(--surface); user-select: none; touch-action: pan-y; }
+.cmp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cmp-photo { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.cmp-handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25); pointer-events: none; }
+.cmp-handle::after { content: "\2194"; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; display: grid; place-items: center; border-radius: 50%; background: rgba(26, 29, 36, 0.7); border: 1px solid rgba(255, 255, 255, 0.4); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font-size: 20px; }
+.cmp input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.cmp-label { position: absolute; top: var(--space-3); padding: 6px 10px; border-radius: var(--radius); background: rgba(26, 29, 36, 0.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.16); font-size: 13px; font-weight: 600; pointer-events: none; }
+.cmp-label.left { left: var(--space-3); } .cmp-label.right { right: var(--space-3); }
+@media (max-width: 720px) { .venue-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .venue-hero { min-height: 92vh; } }
 </style>
 </head>
 <body>
@@ -183,21 +210,65 @@ section.dusk { padding-block: calc(var(--space-16) + 64px); }
   <div class="wrap">
     <a class="brand" href="#top">Namma<span>Space</span></a>
     <ul>
+      <li><a href="#compare">Photo vs 3D</a></li>
       <li><a href="#experiments">Experiments</a></li>
       <li><a href="#how">How it works</a></li>
       <li><a href="#viewer">The viewer</a></li>
       <li><a href="#limits">Limits and next</a></li>
     </ul>
-    <a class="btn primary" href="hallway-4k/">Enter the 4K scene</a>
+    <a class="btn primary" href="venue/">Enter the venue</a>
   </div>
 </nav>
 
-<header class="hero dusk" id="top">
+<header class="venue-hero" id="top">
+  <img class="venue-bg" src="img/compare/stage_splat.jpg" width="1600" height="900" alt="" fetchpriority="high">
+  <div class="wrap">
+    <div class="glass">
+      <span class="eyebrow">IIT Techfest 2026 &middot; Round 3 &middot; IIT Bombay</span>
+      <h1>Walk into the venue, <em>rebuilt from one day of phone video.</em></h1>
+      <p class="lede">The third-floor lift lobby and the auditorium, reconstructed as 3D Gaussian splats you can walk through in your browser. Search a place in English, हिन्दी or తెలుగు, follow a route around the seats, and walk through the door from one room into the other.</p>
+      <div class="cta">
+        <a class="btn primary" href="venue/">Enter the venue &rarr;</a>
+        <a class="btn" href="venue/auditorium/">Go straight to the auditorium</a>
+        <a class="btn" href="#compare">Photo vs reconstruction</a>
+      </div>
+      <ul class="venue-facts">
+        <li><b>2 rooms</b><span>joined by a door</span></li>
+        <li><b>45</b><span>searchable places</span></li>
+        <li><b>1.5 M</b><span>splats per room</span></li>
+        <li><b>3</b><span>languages, with voice</span></li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<section id="compare" class="compare-band">
+  <div class="wrap">
+    <div class="head">
+      <h2>A real photo, and the same view from our reconstruction</h2>
+      <p class="lede">Each pair uses the exact camera position and lens of a real video frame. Drag the handle to compare. The right side is rendered live by the 3D scene you can walk in.</p>
+    </div>
+    <div class="cmp-tabs" role="tablist" aria-label="Choose a view">
+      <button type="button" role="tab" aria-selected="true" data-view="stage">From the stage</button>
+      <button type="button" role="tab" aria-selected="false" data-view="seats">From the seats</button>
+      <button type="button" role="tab" aria-selected="false" data-view="steps">Steps to the hall</button>
+    </div>
+    <div class="cmp" id="cmp" style="--pos: 50%">
+      <img class="cmp-splat" src="img/compare/stage_splat.jpg" width="1600" height="900" alt="The view from the stage, rendered from the 3D Gaussian splat" loading="lazy">
+      <img class="cmp-photo" src="img/compare/stage_photo.jpg" width="1600" height="900" alt="The view from the stage, in a real frame of our phone video" loading="lazy">
+      <span class="cmp-label left">Phone video frame</span><span class="cmp-label right">Our 3D reconstruction</span>
+      <span class="cmp-handle" aria-hidden="true"></span>
+      <input type="range" min="0" max="100" value="50" aria-label="Slide between the photo and the reconstruction">
+    </div>
+  </div>
+</section>
+
+<section class="hero dusk" id="home4k">
   <div class="wrap">
     <div class="top">
       <div>
-        <span class="eyebrow">IIT Techfest 2026 &middot; NammaSpace challenge</span>
-        <h1>Walk through a real home, <em>rebuilt from one phone video.</em></h1>
+        <span class="eyebrow">Earlier: Round 2 &middot; a home in 4K</span>
+        <h2 class="h1">Walk through a real home, <em>rebuilt from one phone video.</em></h2>
         <p class="lede">NammaSpace turns an ordinary phone walkthrough into a photo-real 3D copy of the space that runs in your browser. Walls and furniture stop you, and you can search for a place and follow a walkable route to it. No install, no scanner, no hand modelling.</p>
         <div class="cta">
           <a class="btn primary" href="hallway-4k/">Walk through the 4K scene &rarr;</a>
@@ -231,15 +302,33 @@ section.dusk { padding-block: calc(var(--space-16) + 64px); }
       </figure>
     </div>
   </div>
-</header>
+</section>
 
 <section id="experiments" class="band">
   <div class="wrap">
     <div class="head">
-      <h2>Six experiments, each from one phone video</h2>
+      <h2>Seven experiments, each filmed on one phone</h2>
       <p class="lede">Every scene is one video and one reconstruction. We kept the earlier ones online so you can see what changed. Quality is scored on frames the model never saw during training.</p>
     </div>
     <ol class="experiments">
+      <li class="exp latest">
+        <div class="pic"><img src="img/compare/seats_splat.jpg" width="1600" height="900" alt="The IIT Bombay auditorium reconstructed as a 3D Gaussian splat" loading="lazy"><span class="badge">Experiment 7 &middot; Round 3 venue</span></div>
+        <div class="body">
+          <h3>IIT Bombay: lift lobby and auditorium</h3>
+          <p class="summary">Filmed on 15 December, built into two rooms joined by a door.</p>
+          <dl class="story">
+            <dt>What changed</dt><dd>Four 4K videos (45.5 min) and 338 photos. Each room got its own camera model and its own 1.5 M-splat training, because one combined model squashed the auditorium. The rooms swap in place through the door, routes cross between them, and the seating rake is in the walkable map.</dd>
+            <dt>What we learned</dt><dd>Check every video's camera path from above before training: two models passed every statistic and were still wrong. The back-door area is soft because it was filmed mostly from far away.</dd>
+          </dl>
+          <ul class="metrics">
+            <li><b>22.18 dB</b><span>held-out PSNR, auditorium</span></li>
+            <li><b>0.903</b><span>SSIM, lobby</span></li>
+            <li><b>2,984</b><span>images trained</span></li>
+            <li><b>45</b><span>places tagged</span></li>
+          </ul>
+          <a class="btn primary" href="venue/">Enter the venue</a>
+        </div>
+      </li>
       <li class="exp">
         <div class="pic"><img src="img/bedroom.jpg" width="1280" height="720" alt="Early bedroom reconstruction" loading="lazy"><span class="badge">Experiment 1</span></div>
         <div class="body">
@@ -291,8 +380,8 @@ section.dusk { padding-block: calc(var(--space-16) + 64px); }
           <a class="btn" href="room/">Open the scene</a>
         </div>
       </li>
-      <li class="exp latest">
-        <div class="pic"><img src="img/hallway4k.jpg" width="1280" height="720" alt="Hallway and bedroom reconstruction from a 4K video" loading="lazy"><span class="badge">Experiment 4 &middot; latest</span></div>
+      <li class="exp">
+        <div class="pic"><img src="img/hallway4k.jpg" width="1280" height="720" alt="Hallway and bedroom reconstruction from a 4K video" loading="lazy"><span class="badge">Experiment 4</span></div>
         <div class="body">
           <h3>Hallway and bedroom in 4K</h3>
           <p class="summary">The same kind of space as experiment 2, filmed in 4K.</p>
@@ -315,13 +404,13 @@ section.dusk { padding-block: calc(var(--space-16) + 64px); }
           <h3>Research park hall, retrained</h3>
           <p class="summary">The same 1,211 images as experiment 5, retrained with a stronger recipe.</p>
           <dl class="story">
-            <dt>What changed</dt><dd>gsplat MCMC training with a depth loss and a spike penalty, 30,000 steps on an RTX PRO 6000 Blackwell in about 100 minutes. The splat budget went up to 1.5 million, then STEP 3 removed 43,220 floating splats.</dd>
+            <dt>What changed</dt><dd>gsplat MCMC training with a depth loss and a spike penalty, 30,000 steps on an RTX PRO 6000 Blackwell in about 100 minutes. The splat budget went up to 1.5 million, then STEP 3 removed 43,220 floating splats and 815,801 nearly invisible ones (opacity below 0.05). Those carry about 1% of what you see, so the viewer loads 627,583.</dd>
             <dt>What we learned</dt><dd>Posters, stands and edges come out visibly sharper than experiment 5, and held-out PSNR rose from 22.34 to 23.26 dB. The plain, shiny floor is still the weak spot.</dd>
           </dl>
           <ul class="metrics">
             <li><b>23.26 dB</b><span>held-out PSNR</span></li>
             <li><b>1,211</b><span>images</span></li>
-            <li><b>1.46 M</b><span>splats after cleaning</span></li>
+            <li><b>0.63 M</b><span>splats served</span></li>
             <li><b>9</b><span>places tagged</span></li>
           </ul>
           <a class="btn primary" href="researchpark-blackwell/">Open the scene</a>
@@ -350,15 +439,15 @@ section.dusk { padding-block: calc(var(--space-16) + 64px); }
     <div class="tablewrap">
       <table>
         <thead>
-          <tr><th>Scene</th><th>Frames</th><th>Splats</th><th>PSNR</th><th>SSIM</th><th>LPIPS</th><th>Training</th><th>Walkable floor</th></tr>
+          <tr><th>Scene</th><th>Frames</th><th>Splats served</th><th>PSNR</th><th>SSIM</th><th>LPIPS</th><th>Training</th><th>Walkable floor</th></tr>
         </thead>
         <tbody>
           <tr><td>Early bedroom</td><td class="na">not recorded</td><td>700,000 shown</td><td class="na">&ndash;</td><td class="na">&ndash;</td><td class="na">&ndash;</td><td class="na">&ndash;</td><td>8.1 m&sup2;</td></tr>
-          <tr><td>Hallway and bedroom</td><td>868</td><td>650,654</td><td>26.46 dB</td><td>0.874</td><td>0.244</td><td>995 s</td><td>15.8 m&sup2;</td></tr>
-          <tr><td>Room</td><td>613</td><td>541,337</td><td>27.14 dB</td><td class="best">0.913</td><td>0.191</td><td>819 s</td><td>4.3 m&sup2;</td></tr>
-          <tr><td>Hallway and bedroom, 4K</td><td>937</td><td>344,087</td><td class="best">29.12 dB</td><td>0.912</td><td class="best">0.144</td><td>1,534 s</td><td>11.3 m&sup2;</td></tr>
-          <tr><td>Research park hall, Blackwell GPU</td><td>1,211</td><td>1,456,780</td><td>23.26 dB</td><td>0.858</td><td>0.239</td><td>5,985 s</td><td>68 m&sup2;</td></tr>
-          <tr><td>Research park hall (test run)</td><td>1,211</td><td>690,856</td><td>22.34 dB</td><td>0.863</td><td>0.181</td><td>7,087 s</td><td>68 m&sup2;</td></tr>
+          <tr><td>Hallway and bedroom</td><td>868</td><td>602,179</td><td>26.46 dB</td><td>0.874</td><td>0.244</td><td>995 s</td><td>15.8 m&sup2;</td></tr>
+          <tr><td>Room</td><td>613</td><td>503,977</td><td>27.14 dB</td><td class="best">0.913</td><td>0.191</td><td>819 s</td><td>4.3 m&sup2;</td></tr>
+          <tr><td>Hallway and bedroom, 4K</td><td>937</td><td>344,084</td><td class="best">29.12 dB</td><td>0.912</td><td class="best">0.144</td><td>1,534 s</td><td>11.3 m&sup2;</td></tr>
+          <tr><td>Research park hall, Blackwell GPU</td><td>1,211</td><td>627,583</td><td>23.26 dB</td><td>0.858</td><td>0.239</td><td>5,985 s</td><td>68 m&sup2;</td></tr>
+          <tr><td>Research park hall (test run)</td><td>1,211</td><td>690,662</td><td>22.34 dB</td><td>0.863</td><td>0.181</td><td>7,087 s</td><td>68 m&sup2;</td></tr>
         </tbody>
       </table>
     </div>
@@ -502,6 +591,23 @@ section.dusk { padding-block: calc(var(--space-16) + 64px); }
   window.addEventListener("scroll", update, { passive: true });
   window.addEventListener("resize", update);
   update();
+})();
+</script>
+<script>
+(function () {
+  var cmp = document.getElementById("cmp");
+  if (!cmp) return;
+  var range = cmp.querySelector("input"), photo = cmp.querySelector(".cmp-photo"), splat = cmp.querySelector(".cmp-splat");
+  range.addEventListener("input", function () { cmp.style.setProperty("--pos", range.value + "%"); });
+  var names = { stage: "The view from the stage", seats: "The view from the seats", steps: "The granite steps to the hall" };
+  Array.prototype.forEach.call(document.querySelectorAll(".cmp-tabs button"), function (tab) {
+    tab.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".cmp-tabs button"), function (t) { t.setAttribute("aria-selected", String(t === tab)); });
+      var v = tab.dataset.view;
+      photo.src = "img/compare/" + v + "_photo.jpg"; photo.alt = names[v] + " in a real frame of our phone video";
+      splat.src = "img/compare/" + v + "_splat.jpg"; splat.alt = names[v] + " rendered from the 3D Gaussian splat";
+    });
+  });
 })();
 </script>
 </body>

@@ -13,7 +13,7 @@ import zipfile
 
 REPO = os.path.dirname(os.path.abspath(__file__))
 SCRIPTS = os.path.join(REPO, "src", "pipeline")
-TRAINING = os.path.join(REPO, "src", "training")
+TRAINING = os.path.join(REPO, "src", "training", "remote")
 WORKSPACE = os.path.join(REPO, "workspace")
 RUNS = os.path.join(WORKSPACE, "runs")
 OUTBOX = os.path.join(WORKSPACE, "to_gpu")

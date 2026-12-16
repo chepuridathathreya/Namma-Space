@@ -14,3 +14,5 @@ workspace/*/*
 !workspace/*/.gitkeep
 .claude/
 web/.wrangler/
+workspace/*_on_d/
+scenes/round3-venue/auditorium/assets/*.rad

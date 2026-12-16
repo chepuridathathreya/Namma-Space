@@ -126,7 +126,7 @@ You put the result zip in `workspace\from_gpu\` and double-click `scripts/window
 
 ## 8. The website (viewer)
 
-The viewer template lives in `src/viewer/` (the live bedroom site in `scenes/bedroom-early/site/` is left alone) and is copied into every scene's `site/`. It is plain files, no build step:
+The viewer template lives in `src/viewer/` (the live bedroom site in `scenes/earlier/bedroom-early/site/` is left alone) and is copied into every scene's `site/`. It is plain files, no build step:
 
 | File | Job |
 |---|---|

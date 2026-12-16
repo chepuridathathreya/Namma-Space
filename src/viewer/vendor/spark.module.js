@@ -12522,7 +12522,7 @@ var SparkRenderer = class SparkRenderer extends THREE.Mesh {
 		if (this.ownsTimer) this.timer.update();
 		const center = camera.getWorldPosition(new THREE.Vector3());
 		const dir = camera.getWorldDirection(new THREE.Vector3());
-		const viewChanged = center.distanceTo(this.sortedCenter) > .001 || dir.dot(this.sortedDir) < .999;
+		const viewChanged = center.distanceTo(this.sortedCenter) > .001 || !this.sortRadial && dir.dot(this.sortedDir) < .999;
 		const next = this.accumulators.pop();
 		if (!next) throw new Error("No next accumulator");
 		if (next === this.current) throw new Error("Next accumulator is the same as the current accumulator");

@@ -1,7 +1,7 @@
 (function () {
   const CATEGORY_COLORS = { furniture: "#5aa9ff", appliance: "#ff9f43", electrical: "#ffd43b", door: "#51cf66", window: "#66d9e8", room: "#b197fc" };
   const DEFAULT_COLOR = "#ced4da";
-  const LABEL_RANGE = 12, NAME_RANGE = 7, AIM_RADIUS = 110, NEARBY_RANGE = 3;
+  const LABEL_RANGE = 35, NAME_RANGE = 20, AIM_RADIUS = 110, NEARBY_RANGE = 3;
   const ARRIVE_DISTANCE = 0.3, LOOK_AHEAD = 0.7, WALK_PITCH = -0.3, TURN_RATE = 3.2, FLY_SECONDS = 0.9, TURN_SECONDS = 0.5, REROUTE_SECONDS = 0.1;
 
   function colorOf(poi) { return CATEGORY_COLORS[poi.category] || DEFAULT_COLOR; }
@@ -18,10 +18,8 @@
   }
 
   function start(viewer) {
-    const THREE = window.THREE, grid = viewer.grid, camera = viewer.camera, addon = viewer.addon;
-    const nav = window.NammaNav.createNavigator(grid), home = nav.toCell(grid.start.x, grid.start.z);
-    nav.setHome(home.c, home.r);
-    const eyeY = grid.floorY + grid.eye;
+    const THREE = window.THREE, camera = viewer.camera, addon = viewer.addon;
+    let grid = null, nav = null, eyeY = 0, sightLayer = null, foreign = [];
 
     let pois = [], placed = [], index = null;
     let selected = null, aimed = null, route = null, walking = false, motion = null, rerouteClock = 0, clock = 0;
@@ -67,6 +65,80 @@
     findButton.hidden = false;
     findButton.addEventListener("click", openPalette);
 
+    const VOICE_KEY = "nammaspace.voice", SCRIPT = { hi: /[\u0900-\u097F]/, te: /[\u0C00-\u0C7F]/ };
+    const ROOM_NAMES = { hi: [[/auditorium/i, "सभागार"], [/lobby/i, "तीसरी मंज़िल की लॉबी"]], te: [[/auditorium/i, "ఆడిటోరియం"], [/lobby/i, "మూడవ అంతస్తు లాబీ"]] };
+    function the(name) { return /\d$/.test(name) ? name : "the " + name; }
+    const PHRASES = {
+      en: { walk: function (n) { return "Walking to " + the(n); }, arrive: function (n) { return "You have arrived at " + the(n); }, door: function (r) { return "Go through the door into " + the(r); },
+        step: function (m, turn, mark) { return "Walk " + m + (m === 1 ? " metre" : " metres") + ", then " + turn + (mark ? " near " + the(mark) : ""); }, turns: {} },
+      hi: { walk: function (n) { return n + " की ओर चल रहे हैं"; }, arrive: function (n) { return "आप " + n + " पहुँच गए हैं"; }, door: function (r) { return "दरवाज़े से " + r + " में जाइए"; },
+        step: function (m, turn, mark) { return m + " मीटर चलिए, फिर " + (mark ? mark + " के पास " : "") + turn; },
+        turns: { "turn left": "बाएँ मुड़िए", "turn right": "दाएँ मुड़िए", "bear left": "थोड़ा बाएँ चलिए", "bear right": "थोड़ा दाएँ चलिए", "turn around": "पीछे मुड़िए" } },
+      te: { walk: function (n) { return n + " వైపు నడుస్తున్నాం"; }, arrive: function (n) { return "మీరు " + n + " చేరుకున్నారు"; }, door: function (r) { return "తలుపు గుండా " + r + " లోకి వెళ్ళండి"; },
+        step: function (m, turn, mark) { return m + " మీటర్లు నడవండి, తర్వాత " + (mark ? mark + " దగ్గర " : "") + turn; },
+        turns: { "turn left": "ఎడమకు తిరగండి", "turn right": "కుడికి తిరగండి", "bear left": "కొంచెం ఎడమకు వెళ్ళండి", "bear right": "కొంచెం కుడికి వెళ్ళండి", "turn around": "వెనక్కి తిరగండి" } }
+    };
+    let voiceLang = "en", voiceOn = false, voices = [], spokenStep = "", spokenAt = 0, missingTold = false;
+    try { voiceLang = localStorage.getItem(VOICE_KEY) || "en"; } catch (error) { voiceLang = "en"; }
+    if (!PHRASES[voiceLang]) voiceLang = "en";
+    const ON_WORDS = { en: "Voice guidance on", hi: "आवाज़ मार्गदर्शन चालू", te: "వాయిస్ గైడెన్స్ ఆన్" };
+    const voiceButton = document.getElementById("voiceBtn");
+    if (window.speechSynthesis) { voices = speechSynthesis.getVoices(); speechSynthesis.addEventListener("voiceschanged", function () { voices = speechSynthesis.getVoices(); }); }
+    function voiceScore(v) {
+      const name = v.name || "", indian = /-in$/i.test(v.lang.replace("_", "-"));
+      if (/natural|neural/i.test(name)) return indian ? 6 : 5;
+      if (/online/i.test(name)) return indian ? 4 : 3;
+      if (/google/i.test(name)) return indian ? 3 : 2;
+      return indian ? 1 : 0;
+    }
+    function voiceFor(lang) {
+      const all = voices.filter(function (v) { return v.lang.toLowerCase().replace("_", "-").startsWith(lang); });
+      return all.sort(function (a, b) { return voiceScore(b) - voiceScore(a) || /female/i.test(b.name) - /female/i.test(a.name); })[0];
+    }
+    function speakLang() { return voiceLang !== "en" && !voiceFor(voiceLang) ? "en" : voiceLang; }
+    function localName(poi, lang) {
+      if (!poi || lang === "en") return poi ? poi.name : "";
+      const own = (poi.aliases || []).find(function (alias) { return SCRIPT[lang].test(alias); });
+      return own || poi.name;
+    }
+    function localRoom(title, lang) {
+      const hit = (ROOM_NAMES[lang] || []).find(function (pair) { return pair[0].test(title); });
+      return hit ? hit[1] : title;
+    }
+    function speak(build) {
+      if (!voiceOn || !window.speechSynthesis) return;
+      const lang = speakLang();
+      if (lang !== voiceLang && !missingTold) { missingTold = true; say("No " + (voiceLang === "hi" ? "Hindi" : "Telugu") + " voice on this device, speaking English", 4); }
+      const utterance = new SpeechSynthesisUtterance(build(PHRASES[lang], lang)), voice = voiceFor(lang);
+      if (voice) utterance.voice = voice;
+      utterance.lang = voice ? voice.lang : lang === "en" ? "en-IN" : lang + "-IN";
+      utterance.rate = 0.95; utterance.pitch = 1;
+      speechSynthesis.cancel(); speechSynthesis.speak(utterance);
+    }
+    function speakStep(step) {
+      speak(function (phrase, lang) {
+        const mark = step.landmark ? localName(pois.find(function (poi) { return poi.name === step.landmark; }) || { name: step.landmark }, lang) : null;
+        return phrase.step(Math.max(1, Math.round(step.metres)), phrase.turns[step.turn] || step.turn, mark);
+      });
+    }
+    function setVoice(lang) {
+      voiceLang = lang; missingTold = false;
+      try { localStorage.setItem(VOICE_KEY, lang); } catch (error) { }
+      Array.prototype.forEach.call(document.querySelectorAll("#voice button"), function (button) { button.setAttribute("aria-pressed", String(button.dataset.voice === lang)); });
+    }
+    function setVoiceOn(on) {
+      voiceOn = on && !!window.speechSynthesis;
+      if (voiceButton) { voiceButton.setAttribute("aria-pressed", String(voiceOn)); voiceButton.title = voiceOn ? "Voice guidance on" : "Voice guidance off"; }
+      if (!voiceOn) { if (window.speechSynthesis) speechSynthesis.cancel(); return; }
+      speak(function (phrase, lang) { return ON_WORDS[lang]; });
+    }
+    if (voiceButton && window.speechSynthesis) {
+      voiceButton.hidden = false;
+      voiceButton.addEventListener("click", function () { setVoiceOn(!voiceOn); viewer.canvas.focus(); });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("#voice button"), function (button) { button.addEventListener("click", function () { setVoice(button.dataset.voice); }); });
+    setVoice(voiceLang);
+
     function say(text, seconds) {
       status.textContent = text; status.hidden = false;
       clearTimeout(statusTimer);
@@ -76,7 +148,15 @@
     function cellPoint(x, z) { return { x: (x - grid.ox) / grid.cell, z: (z - grid.oz) / grid.cell }; }
 
     const SIGHT_BLOCK_HEIGHT = 1.2;
-    const sightLayer = grid.heights ? grid.occupied.map(function (taken, i) { return taken && !(grid.heights[i] > 0 && grid.heights[i] < SIGHT_BLOCK_HEIGHT) ? 1 : 0; }) : grid.occupied;
+    function useGrid(next) {
+      grid = next; nav = window.NammaNav.createNavigator(grid);
+      const home = nav.toCell(grid.start.x, grid.start.z);
+      nav.setHome(home.c, home.r);
+      eyeY = grid.floorY + grid.eye;
+      sightLayer = grid.heights ? grid.occupied.map(function (taken, i) { return taken && !(grid.heights[i] > 0 && grid.heights[i] < SIGHT_BLOCK_HEIGHT) ? 1 : 0; }) : grid.occupied;
+      foreign = [];
+    }
+    useGrid(viewer.grid);
     function sightClear(pose, x, z) {
       const a = cellPoint(pose.x, pose.z), b = cellPoint(x, z);
       return nav.lineClear(a.x, a.z, b.x, b.z, sightLayer);
@@ -111,6 +191,26 @@
       if (!entry.size || !entry.size.w) entry.size = { w: name.offsetWidth || 90, h: name.offsetHeight || 28 };
       return { left: sx - entry.size.w / 2 - 4, right: sx + entry.size.w / 2 + 4, top: sy - 24 - entry.size.h, bottom: sy + 8 };
     }
+    const WALL_HEIGHT = 1.35, UNKNOWN_HEIGHT = 0.7, OWN_SPACE = 1.2;
+    function seeTo(pose, tx, ty, tz) {
+      const eye = viewer.floorAt(pose.x, pose.z) + grid.eye, dx = tx - pose.x, dz = tz - pose.z, length = Math.hypot(dx, dz);
+      const steps = Math.ceil(length / (grid.cell * 0.7));
+      for (let i = 1; i < steps; i++) {
+        const t = i / steps, c = Math.floor((pose.x + dx * t - grid.ox) / grid.cell), r = Math.floor((pose.z + dz * t - grid.oz) / grid.cell);
+        if (c < 0 || r < 0 || c >= grid.cols || r >= grid.rows || Math.hypot(tx - pose.x - dx * t, tz - pose.z - dz * t) < OWN_SPACE) continue;
+        const k = r * grid.cols + c;
+        if (!grid.occupied[k]) continue;
+        const h = grid.heights ? grid.heights[k] : 0;
+        if (h >= WALL_HEIGHT) return false;
+        const top = (grid.floor ? grid.floor[k] : grid.floorY) + (h > 0 ? h : UNKNOWN_HEIGHT);
+        if (top > eye + (ty - eye) * t - 0.05) return false;
+      }
+      return true;
+    }
+    function inSight(pose, entry, distance) {
+      const poi = entry.poi, k = Math.max(0, distance - 0.6) / Math.max(distance, 1e-6);
+      return seeTo(pose, pose.x + (poi.x - pose.x) * k, poi.y, pose.z + (poi.z - pose.z) * k);
+    }
     function updateLabels() {
       const pose = viewer.pose(), width = window.innerWidth, height = window.innerHeight;
       const inRange = new Set(index.within(pose.x, pose.z, LABEL_RANGE));
@@ -126,7 +226,8 @@
         }
         if (!shown) { entry.label.hidden = true; return; }
         const distance = Math.hypot(poi.x - pose.x, poi.z - pose.z);
-        const visible = entry === selected || distance < 1.5 || sightClear(pose, entry.stand ? entry.stand.x : poi.x, entry.stand ? entry.stand.z : poi.z);
+        const visible = entry === selected || distance < 1.5 || inSight(pose, entry, distance);
+        if (!visible) { entry.label.hidden = true; return; }
         candidates.push({ entry: entry, distance: distance, visible: visible, sx: (projected.x * 0.5 + 0.5) * width, sy: (-projected.y * 0.5 + 0.5) * height });
       });
       candidates.sort(function (a, b) { return (b.entry === selected) - (a.entry === selected) || b.visible - a.visible || a.distance - b.distance; });
@@ -168,10 +269,10 @@
     }
 
     function facing(fromX, fromZ, poi) {
-      const dx = poi.x - fromX, dz = poi.z - fromZ, toward = Math.atan2(poi.y - eyeY, Math.hypot(dx, dz));
+      const eye = viewer.floorAt(fromX, fromZ) + grid.eye, dx = poi.x - fromX, dz = poi.z - fromZ, toward = Math.atan2(poi.y - eye, Math.hypot(dx, dz));
       if (!poi.id) return { yaw: Math.atan2(-dx, -dz), pitch: WALK_PITCH };
       const lift = coveredLift();
-      return { yaw: Math.atan2(-dx, -dz), pitch: lift > 0 ? clamp(toward - lift, -1.25, 0.5) : clamp(toward, -0.6, 0.5) };
+      return { yaw: Math.atan2(-dx, -dz), pitch: lift > 0 ? clamp(toward - lift, -1.25, 0.5) : clamp(toward, -1.0, 0.5) };
     }
 
     function planRoute() {
@@ -190,8 +291,8 @@
       return { points: points, metres: metres };
     }
 
-    const guide = window.NammaGuide.create({ THREE: THREE, scene: viewer.scene, reduceMotion: window.matchMedia("(prefers-reduced-motion: reduce)") });
-    function floorAt(x, z) { return { x: x, y: grid.floorY, z: z }; }
+    const guide = window.NammaGuide.create({ THREE: THREE, scene: viewer.scene, camera: camera, reduceMotion: window.matchMedia("(prefers-reduced-motion: reduce)") });
+    function floorAt(x, z) { return { x: x, y: viewer.floorAt(x, z), z: z }; }
 
     function drawGuide() {
       if (!selected || (route && route.metres < ARRIVE_DISTANCE)) { guide.hide(); return; }
@@ -220,7 +321,7 @@
       else if (!route) say("No walkable route to " + entry.poi.name, 4);
       else if (source !== "label") {
         const pose = viewer.pose(), inSight = sightClear(pose, entry.stand.x, entry.stand.z);
-        turnToward(!inSight && route.points.length > 1 && route.metres > 1.5 ? { x: route.points[1].x, y: eyeY - 0.25, z: route.points[1].z } : entry.poi);
+        turnToward(!inSight && route.points.length > 1 && route.metres > 1.5 ? { x: route.points[1].x, y: viewer.floorAt(route.points[1].x, route.points[1].z) + grid.eye - 0.25, z: route.points[1].z } : entry.poi);
       }
     }
 
@@ -238,12 +339,21 @@
 
     function walkToSelected() {
       if (!selected || !route) return;
-      motion = null; walking = true;
+      motion = null; walking = true; spokenStep = ""; spokenAt = performance.now();
+      const target = selected.via ? selected.via.poi : selected.poi, first = routeSteps()[0];
+      speak(function (phrase, lang) {
+        const walk = phrase.walk(localName(target, lang));
+        if (!first || first.turn === "arrive") return walk;
+        spokenStep = first.turn + "|" + first.landmark;
+        return walk + ". " + phrase.step(Math.max(1, Math.round(first.metres)), phrase.turns[first.turn] || first.turn, first.landmark ? localName(pois.find(function (poi) { return poi.name === first.landmark; }) || { name: first.landmark }, lang) : null);
+      });
       say("Walking to " + selected.poi.name + (window.matchMedia("(pointer: coarse)").matches ? ". Tap Close to stop." : ". Press a move key to stop."));
     }
 
     function arrive(name) {
       walking = false;
+      const reached = selected && !selected.via ? selected.poi : { name: name };
+      speak(function (phrase, lang) { return phrase.arrive(localName(reached, lang)); });
       if (selected) turnToward(selected.poi);
       say("Arrived at " + name, 3);
     }
@@ -257,7 +367,7 @@
       if (motion.time >= motion.seconds) {
         const name = motion.name;
         motion = null;
-        if (flying) { refreshRoute(); say("Arrived at " + name, 3); }
+        if (flying) { refreshRoute(); say("Arrived at " + name, 3); const reached = selected ? selected.poi : { name: name }; speak(function (phrase, lang) { return phrase.arrive(localName(reached, lang)); }); }
       }
       return flying ? {} : inputState;
     }
@@ -287,7 +397,10 @@
         return inputState;
       }
       if (!route) { walking = false; say("No walkable route", 3); return inputState; }
-      if (route.metres < ARRIVE_DISTANCE) { arrive(selected.poi.name); return {}; }
+      if (route.metres < ARRIVE_DISTANCE) {
+        if (selected.via && viewer.goThrough) { const via = selected.via; walking = false; speak(function (phrase, lang) { return phrase.door(localRoom(via.title, lang)); }); viewer.goThrough(via.door, { id: via.poi.id, walking: true }); return {}; }
+        arrive(selected.poi.name); return {};
+      }
       const pose = viewer.pose(), target = steerTarget(pose), wanted = Math.atan2(-(target.x - pose.x), -(target.z - pose.z));
       const error = angleBetween(pose.yaw, wanted), turn = clamp(error, -TURN_RATE * dt, TURN_RATE * dt);
       viewer.setView(pose.x, pose.z, pose.yaw + turn, pose.pitch + (WALK_PITCH - pose.pitch) * Math.min(1, dt * 4));
@@ -306,6 +419,10 @@
         rerouteClock = 0;
         route = planRoute();
         updateCardDistance();
+      }
+      if (walking && route) {
+        const next = routeSteps()[0], key = next ? next.turn + "|" + next.landmark : "";
+        if (next && next.turn !== "arrive" && key !== spokenStep && performance.now() - spokenAt > 2500) { spokenStep = key; spokenAt = performance.now(); speakStep(next); }
       }
       drawGuide();
       updateLabels();
@@ -371,13 +488,14 @@
       if (actions) actions.hidden = !!route && route.metres < ARRIVE_DISTANCE;
       const arrived = route && route.metres < ARRIVE_DISTANCE;
       const steps = route && !arrived ? routeSteps() : [];
-      line.textContent = !route ? "No walkable route from here" : arrived ? "You are here" : formatMetres(route.metres) + " walk, about " + Math.max(1, Math.round(route.metres / viewer.walkSpeed)) + " s";
+      const metres = route ? route.metres + (selected.via ? selected.via.metres : 0) : 0;
+      line.textContent = !route ? "No walkable route from here" : arrived && !selected.via ? "You are here" : formatMetres(metres) + " walk, about " + Math.max(1, Math.round(metres / viewer.walkSpeed)) + " s" + (selected.via ? ", through the door to the " + selected.via.title : "");
       const next = card.querySelector(".poi-next");
       if (next) next.textContent = steps[0]?.text || "";
       const box = card.querySelector(".poi-steps");
       if (!box) return;
-      box.hidden = steps.length < 2;
-      if (box.hidden) { box.open = false; return; }
+      box.hidden = steps.length < 1;
+      if (box.hidden) return;
       box.querySelector("summary").textContent = "Steps (" + steps.length + ")";
       const list = box.querySelector("ol");
       while (list.children.length > steps.length) list.lastChild.remove();
@@ -388,9 +506,14 @@
     }
 
     function routeSteps() {
-      return route ? window.NammaNav.directions(route.points, pois, selected.poi.name) : [];
+      if (!route) return [];
+      if (!selected.via) return window.NammaNav.directions(route.points, pois, selected.poi.name);
+      const via = selected.via, steps = window.NammaNav.directions(route.points, pois, "door to the " + via.title);
+      steps.push({ text: "Go through the door into the " + via.title + ", then about " + Math.round(via.metres) + " m to the " + via.poi.name });
+      return steps;
     }
 
+    let stepsOpen = false;
     function renderCard() {
       if (!selected) { card.hidden = true; return; }
       const poi = selected.poi;
@@ -401,7 +524,7 @@
       card.append(head, el("h2", "", poi.name));
       if (poi.photo) {
         const photo = el("img");
-        photo.src = "assets/" + poi.photo;
+        photo.src = poi.photoUrl || (viewer.assets ? viewer.assets() : "assets/") + poi.photo;
         photo.alt = poi.name;
         photo.style.cssText = "width:100%;height:min(16vh,120px);object-fit:contain";
         card.append(photo);
@@ -410,7 +533,8 @@
       if (poi.description) card.append(el("p", "poi-description", poi.description));
       card.append(el("p", "poi-distance"), el("p", "poi-next"));
       const box = el("details", "poi-steps");
-      box.hidden = true;
+      box.hidden = true; box.open = stepsOpen;
+      box.addEventListener("toggle", function () { stepsOpen = box.open; });
       box.append(el("summary"), el("ol"));
       card.append(box);
       const actions = el("div", "poi-actions");
@@ -448,14 +572,40 @@
     }
 
     let searchFrom = null;
+    function foreignPois() {
+      if (foreign.length || !viewer.linkedRooms) return foreign;
+      viewer.linkedRooms().forEach(function (link) {
+        const otherNav = window.NammaNav.createNavigator(link.grid), from = otherNav.toCell(link.spawn.x, link.spawn.z);
+        const stands = window.NammaPOI.placeOnGrid(link.pois, otherNav);
+        link.pois.forEach(function (poi, i) {
+          const there = stands[i].stand ? otherNav.route(from, stands[i].stand) : null;
+          foreign.push(Object.assign({}, poi, { id: "room:" + link.door.href + ":" + poi.id, via: { door: link.door, poi: poi, title: link.title, assets: link.assets, metres: there ? there.metres : Infinity } }));
+        });
+      });
+      return foreign;
+    }
+    function doorMetres(door) {
+      const cell = nav.nearestWalkable(nav.toCell(door.x, door.z).c, nav.toCell(door.x, door.z).r, 40), found = cell && searchFrom ? nav.route(searchFrom, cell) : null;
+      return found ? found.metres : Infinity;
+    }
     function walkingMetres(poi) {
+      if (poi.via) return doorMetres(poi.via.door) + poi.via.metres;
       const entry = entryOf(poi), found = entry && entry.stand && searchFrom ? nav.route(searchFrom, entry.stand) : null;
       return found ? found.metres : Infinity;
     }
+    function selectVia(far) {
+      const via = far.via, src = via.poi;
+      const proxy = { id: far.id, name: src.name, category: src.category, description: "In the " + via.title + "." + (src.description ? " " + src.description : ""),
+        x: via.door.x, y: viewer.floorAt(via.door.x, via.door.z) + grid.eye - 0.3, z: via.door.z, stand: { x: via.door.x, z: via.door.z }, photoUrl: src.photo ? via.assets + src.photo : null };
+      const entry = window.NammaPOI.placeOnGrid([proxy], nav)[0];
+      entry.label = el("span"); entry.via = via;
+      select(entry, "search");
+    }
 
     function renderResults() {
-      const query = input.value.trim(), pool = category ? pois.filter(function (poi) { return poi.category === category; }) : pois;
+      const all = pois.concat(foreignPois()), query = input.value.trim(), pool = category ? all.filter(function (poi) { return poi.category === category; }) : all;
       if (query) results = window.NammaPOI.search(query, pool, walkingMetres, function (a, b) {
+        if (a.via || b.via) return Infinity;
         const from = entryOf(a)?.stand, to = entryOf(b)?.stand;
         return from && to ? nav.route(from, to)?.metres ?? Infinity : Infinity;
       });
@@ -467,7 +617,7 @@
         const row = el("button", "poi-row"), text = el("span", "poi-row-text");
         row.type = "button"; row.setAttribute("role", "option"); row.setAttribute("aria-selected", String(i === cursor));
         row.style.setProperty("--c", colorOf(result.poi));
-        text.append(el("b", "", result.poi.name), el("small", "", [result.poi.category, result.poi.description].filter(Boolean).join(" · ")));
+        text.append(el("b", "", result.poi.name), el("small", "", [result.poi.via ? "in the " + result.poi.via.title : "", result.poi.category, result.poi.description].filter(Boolean).join(" · ")));
         row.append(el("i", "poi-dot"), text, el("span", "poi-row-metres", formatMetres(result.metres)));
         row.addEventListener("click", function () { choose(i); });
         row.addEventListener("pointermove", function () { if (cursor !== i) { cursor = i; markCursor(); } });
@@ -486,7 +636,7 @@
       const result = results[i];
       if (!result) return;
       closePalette();
-      select(entryOf(result.poi), "search");
+      if (result.poi.via) selectVia(result.poi); else select(entryOf(result.poi), "search");
     }
 
     function openPalette() {
@@ -518,7 +668,7 @@
       if (event.code === "Slash" || (event.code === "KeyK" && (event.ctrlKey || event.metaKey))) { event.preventDefault(); openPalette(); return true; }
       if (event.ctrlKey || event.metaKey || event.altKey) return false;
       for (let i = 0; i < keyHooks.length; i++) if (keyHooks[i](event)) return true;
-      if (event.code === "KeyE") { if (aimed) select(aimed, "label"); return true; }
+      if (event.code === "KeyE") { if (aimed) { select(aimed, "label"); return true; } return false; }
       if (event.code === "KeyG") { walkToSelected(); return true; }
       if (event.code === "KeyF") { flyToSelected(); return true; }
       if (event.code === "KeyX") { clearSelection(); return true; }
@@ -535,7 +685,17 @@
       setPreviews,
       nav: nav, say: say, select: function (poi) { const entry = entryOf(poi); if (entry) select(entry, "label"); }, clear: clearSelection,
       pois: function () { return pois; }, setPois: setPois, selected: function () { return selected ? selected.poi : null; },
-      onFrame: function (hook) { frameHooks.push(hook); }, onKey: function (hook) { keyHooks.push(hook); }
+      onFrame: function (hook) { frameHooks.push(hook); }, onKey: function (hook) { keyHooks.push(hook); },
+      carryFor: function (door) { return selected && selected.via && selected.via.door === door ? { id: selected.via.poi.id, walking: walking } : null; },
+      setRoom: function (nextGrid, data, carry) {
+        clearSelection(); useGrid(nextGrid);
+        setPois(data && Array.isArray(data.pois) ? data.pois.filter(function (poi) { return poi && typeof poi.id === "string" && Number.isFinite(poi.x) && Number.isFinite(poi.y) && Number.isFinite(poi.z); }) : []);
+        if (!carry) return;
+        const entry = placed.find(function (item) { return item.poi.id === carry.id; });
+        if (!entry) return;
+        select(entry, "search");
+        if (carry.walking) walkToSelected();
+      }
     };
     window.__poi = ui;
     if (viewer.editing && window.NammaPoiEditor) window.NammaPoiEditor.start(viewer, ui);

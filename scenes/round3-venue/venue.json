@@ -1,0 +1,98 @@
+{
+ "entry": "lobby",
+ "title": "NammaSpace Round 3 venue",
+ "rooms": {
+  "lobby": {
+   "title": "Round 3 Lobby (3rd floor)",
+   "source": "workspace/runs/round3_lobby/site_build/site/assets",
+   "assets": [
+    "round3_lobby.qsplat",
+    "round3_lobby_collision.json",
+    "round3_lobby_sh3_1of1.spz",
+    "round3_lobby_floor.spz",
+    "pois_suggested.json",
+    "poi_photos"
+   ],
+   "extra": {
+    "arrival": {
+     "title": "3rd floor",
+     "subtitle": "Lift lobby. The doors open in front of the lobby.",
+     "lift": "3"
+    },
+    "spawns": {
+     "start": {
+      "x": -2.3,
+      "z": 3.6,
+      "forwardX": 0.34,
+      "forwardZ": -0.94
+     },
+     "fromAuditorium": {
+      "x": -0.57,
+      "z": -1.38,
+      "forwardX": -0.37,
+      "forwardZ": 0.93,
+      "arrival": {
+       "title": "3rd floor lobby",
+       "subtitle": "Back from the auditorium, at the foot of the granite steps."
+      }
+     }
+    },
+    "doors": [
+     {
+      "x": 0.45,
+      "z": -3.98,
+      "radius": 1.0,
+      "label": "Go up the steps to the Auditorium",
+      "href": "../auditorium/?spawn=entrance"
+     }
+    ]
+   }
+  },
+  "auditorium": {
+   "title": "Round 3 Auditorium",
+   "source": "workspace/runs/round3_auditorium/site_build/site_phone/assets",
+   "assets": [
+    "round3_auditorium.qsplat",
+    "round3_auditorium_collision.json",
+    "round3_auditorium_sh1_1of2.spz",
+    "round3_auditorium_sh1_2of2.spz",
+    "round3_auditorium_floor.spz",
+    "round3_auditorium_mobile_sh1.spz",
+    "round3_auditorium_full_sh3-lod.rad"
+   ],
+   "extra": {
+    "arrival": {
+     "title": "Auditorium",
+     "subtitle": "At the main entrance door, at the top of the seating."
+    },
+    "spawns": {
+     "start": {
+      "x": 6.47,
+      "z": 1.43,
+      "forwardX": -0.95,
+      "forwardZ": -0.31
+     },
+     "entrance": {
+      "x": 6.47,
+      "z": 1.43,
+      "forwardX": -0.95,
+      "forwardZ": -0.31
+     }
+    },
+    "doors": [
+     {
+      "x": 7.93,
+      "z": 1.32,
+      "radius": 0.8,
+      "label": "Back to the 3rd floor lobby",
+      "href": "../lobby/?spawn=fromAuditorium"
+     }
+    ],
+    "routing": {
+     "clearance": 0.6,
+     "penalty": 3
+    }
+   }
+  }
+ }
+}

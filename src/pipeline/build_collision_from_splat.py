@@ -57,6 +57,7 @@ def main():
     parser.add_argument("--radius", type=float, default=0.2)
     parser.add_argument("--obstacle-hits", type=int, default=10)
     parser.add_argument("--min-opacity", type=float, default=0.4)
+    parser.add_argument("--max-step", type=float, default=0.35, help="a bigger floor rise between neighbouring cells is a ledge, not a step (m)")
     args = parser.parse_args()
 
     grid = json.load(open(args.grid))
@@ -64,6 +65,8 @@ def main():
     cell, ox, oz, cols, rows = grid["cell"], grid["originX"], grid["originZ"], grid["cols"], grid["rows"]
     sparse_blocked = rows_to_array(grid["blocked"])
     sparse_occupied = rows_to_array(grid["occupied"])
+    coarse_floor = np.array(grid.get("floor", np.zeros((rows, cols))), np.float64) / 100
+    levels = bool(np.any(coarse_floor))
 
     print("   [1/4] reading the cleaned splat")
     vertices = read_ply_vertices(args.ply)
@@ -78,18 +81,36 @@ def main():
         keep = (c >= 0) & (r >= 0) & (c < cols) & (r < rows)
         return r[keep], c[keep]
 
+    def cell_of(points):
+        c = np.clip(np.floor((points[:, 0] - ox) / cell).astype(int), 0, cols - 1)
+        r = np.clip(np.floor((points[:, 2] - oz) / cell).astype(int), 0, rows - 1)
+        return r, c
+
     print("   [2/4] finding the floor in the splat")
-    histogram, edges = np.histogram(xyz[solid, 1], bins=100, range=(-0.5, 1.0))
+    point_cells = cell_of(xyz)
+    above_coarse = xyz[:, 1] - coarse_floor[point_cells]
+    histogram, edges = np.histogram(above_coarse[solid], bins=100, range=(-0.5, 1.0))
     smooth = np.convolve(histogram, np.ones(3) / 3, mode="same")
     peaks = find_peaks(smooth, prominence=0.1 * smooth.max())[0]
     if len(peaks) == 0:
         die("could not find a floor in the splat")
     floor_y = float(edges[peaks[0]] + 0.0075)
     print(f"         splat floor at y = {floor_y:+.3f} m (the walking floor is y = 0.000)")
+    floor_map = coarse_floor + floor_y
+    if levels:
+        near_floor = solid & (np.abs(above_coarse - floor_y) < 0.25)
+        floor_sum, floor_count = np.zeros((rows, cols)), np.zeros((rows, cols))
+        np.add.at(floor_sum, (point_cells[0][near_floor], point_cells[1][near_floor]), xyz[near_floor, 1])
+        np.add.at(floor_count, (point_cells[0][near_floor], point_cells[1][near_floor]), 1)
+        seen = floor_count >= 5
+        floor_map[seen] = floor_sum[seen] / floor_count[seen]
+        floor_map = ndimage.median_filter(floor_map, size=3)
+        print(f"         several floor levels: {seen.mean() * 100:.0f}% of cells measured from the splat, heights {floor_map.min():+.2f} .. {floor_map.max():+.2f} m")
+    relative_y = xyz[:, 1] - floor_map[point_cells]
 
     print("   [3/4] building the walkable map from the splat")
-    obstacle_band = solid & (xyz[:, 1] > floor_y + 0.2) & (xyz[:, 1] < floor_y + 1.7)
-    floor_band = (opacity > 0.3) & (np.abs(xyz[:, 1] - floor_y) < 0.1)
+    obstacle_band = solid & (relative_y > 0.2) & (relative_y < 1.7)
+    floor_band = (opacity > 0.3) & (np.abs(relative_y) < 0.1)
     obstacle_hits = np.zeros((rows, cols), np.int32)
     np.add.at(obstacle_hits, to_cells(xyz[obstacle_band]), 1)
     floor_hits = np.zeros((rows, cols), np.int32)
@@ -114,6 +135,12 @@ def main():
     blocked |= splat_occupied & ~path
     occupied = (sparse_occupied | splat_occupied) & blocked
     blocked[path & ~occupied] = False
+    if levels:
+        padded = np.pad(floor_map, 1, mode="edge")
+        rise = np.max([np.abs(floor_map - padded[1 + dr:1 + dr + rows, 1 + dc:1 + dc + cols]) for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1))], axis=0)
+        ledge = (rise > args.max_step) & ~path
+        blocked |= ledge
+        print(f"         ledges (floor rises over {args.max_step:.2f} m between cells) blocked in {int(ledge.sum())} cells")
     labels, count = ndimage.label(~blocked, structure=np.ones((3, 3)))
     sizes = ndimage.sum(np.ones_like(labels), labels, range(1, count + 1))
     main_region = int(np.argmax(sizes)) + 1
@@ -121,7 +148,6 @@ def main():
     blocked |= labels != main_region
 
     ceiling_height = float(world.get("ceiling_m", 2.4))
-    relative_y = xyz[:, 1] - floor_y
     height_band = solid & (relative_y > 0.2) & (relative_y < ceiling_height + 0.1)
     band_c = np.floor((xyz[height_band, 0] - ox) / cell).astype(int)
     band_r = np.floor((xyz[height_band, 2] - oz) / cell).astype(int)
@@ -150,6 +176,10 @@ def main():
     result["blocked"] = array_to_rows(blocked)
     result["occupied"] = array_to_rows(occupied)
     result["heights"] = heights.tolist()
+    if levels:
+        result["floor"] = np.round(100 * floor_map).astype(int).tolist()
+    else:
+        result.pop("floor", None)
     print(f"         obstacle heights recorded for {int((heights > 0).sum())} of {int(occupied.sum())} obstacle cells, tallest {heights.max() / 100:.2f} m")
     base_colour = np.column_stack([vertices["f_dc_0"], vertices["f_dc_1"], vertices["f_dc_2"]]).astype(np.float64)
     result["backdrop"] = backdrop_colours(xyz, np.clip(0.5 + 0.28209479177387814 * base_colour, 0.0, 1.0), opacity, floor_y)

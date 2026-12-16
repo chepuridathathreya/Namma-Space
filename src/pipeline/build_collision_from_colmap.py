@@ -98,6 +98,7 @@ def main():
     ap.add_argument("--min-hits", type=int, default=3, help="points per cell to count as obstacle")
     ap.add_argument("--body-clear", type=float, default=0.2, help="you physically walked here: no obstacles within this of the path (m)")
     ap.add_argument("--max-step", type=float, default=1.5, help="longer jumps between video frames are not treated as walked (m)")
+    ap.add_argument("--level-spread", type=float, default=0.3, help="walked floor heights varying less than this count as one flat level (m)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
 
@@ -132,7 +133,7 @@ def main():
     for _ in range(4):
         h_all = xyz @ up
         flat_pts = xyz - np.outer(h_all, up)
-        floor_samples = []
+        floor_samples, sample_cams = [], []
         for c in sub:
             cf = c - (c @ up) * up
             near = np.linalg.norm(flat_pts - cf, axis=1) < reach
@@ -141,6 +142,7 @@ def main():
             hn = h_all[near]
             low = hn <= np.percentile(hn, 3)
             floor_samples.append(xyz[near][low])
+            sample_cams.append(c)
         F = np.concatenate(floor_samples)
         rng = np.random.default_rng(0)
         best, best_n = None, 0
@@ -176,8 +178,14 @@ def main():
     floor_h = np.median(Fi @ up)
     cam_h = np.median(h_cam)
     spread = np.percentile(h_cam, 90) - np.percentile(h_cam, 10)
-    scale = a.camera_height / (cam_h - floor_h)
+    plane_scale = a.camera_height / (cam_h - floor_h)
+    above_local_floor = np.median([c @ up - np.median(g @ up) for c, g in zip(sample_cams, floor_samples)])
+    local_scale = a.camera_height / above_local_floor
+    scale = plane_scale
     print(f"      floor is {cam_h - floor_h:.3f} COLMAP units below the median camera -> scale {scale:.4f} m/unit")
+    if abs(plane_scale / local_scale - 1) > 0.1:
+        scale = local_scale
+        print(f"      several floor levels: using the floor under each camera instead -> scale {scale:.4f} m/unit")
     print(f"      camera height range while walking (10-90%): {spread * scale:.2f} m")
     resid = (Fi @ up - floor_h) * scale
     print(f"      floor flatness (inliers, 5-95%): {np.percentile(resid, 5):+.2f} .. {np.percentile(resid, 95):+.2f} m")
@@ -210,17 +218,39 @@ def main():
         ok = (c >= 0) & (r >= 0) & (c < cols) & (r < rows)
         return r[ok], c[ok]
 
-    band = (W[:, 1] > a.obstacle_min) & (W[:, 1] < a.obstacle_max)
+    walked = walked_path_points(names, Wc, a.cell, a.max_step)
+    path = np.zeros((rows, cols), bool)
+    path[to_cells(walked)] = True
+
+    floor_sum, floor_count = np.zeros((rows, cols)), np.zeros((rows, cols))
+    walk_c = np.floor((walked[:, 0] - mn[0]) / a.cell).astype(int)
+    walk_r = np.floor((walked[:, 2] - mn[1]) / a.cell).astype(int)
+    ok = (walk_c >= 0) & (walk_r >= 0) & (walk_c < cols) & (walk_r < rows)
+    np.add.at(floor_sum, (walk_r[ok], walk_c[ok]), walked[ok, 1] - a.camera_height)
+    np.add.at(floor_count, (walk_r[ok], walk_c[ok]), 1)
+    nearest = ndimage.distance_transform_edt(floor_count == 0, return_distances=False, return_indices=True)
+    floor_map = (floor_sum / np.maximum(floor_count, 1))[nearest[0], nearest[1]]
+    floor_map = ndimage.median_filter(floor_map, size=5)
+    low, high = np.percentile(floor_map[path], 2), np.percentile(floor_map[path], 98)
+    print(f"      floor heights along the walk: {low:+.2f} .. {high:+.2f} m")
+    if high - low < a.level_spread:
+        floor_map[:] = 0.0
+        print("      one floor level: using a flat floor")
+
+    def floor_under(P):
+        c = np.clip(np.floor((P[:, 0] - mn[0]) / a.cell).astype(int), 0, cols - 1)
+        r = np.clip(np.floor((P[:, 2] - mn[1]) / a.cell).astype(int), 0, rows - 1)
+        return floor_map[r, c]
+
+    above = W[:, 1] - floor_under(W)
+    band = (above > a.obstacle_min) & (above < a.obstacle_max)
     hits = np.zeros((rows, cols), np.int32)
     np.add.at(hits, to_cells(W[band]), 1)
     occupied = hits >= a.min_hits
 
-    floor_pts = np.abs(W[:, 1]) < 0.08
+    floor_pts = np.abs(above) < 0.08
     floor_seen = np.zeros((rows, cols), bool)
     floor_seen[to_cells(W[floor_pts])] = True
-
-    path = np.zeros((rows, cols), bool)
-    path[to_cells(walked_path_points(names, Wc, a.cell, a.max_step))] = True
 
     dist_to_path = ndimage.distance_transform_edt(~path) * a.cell
     occupied &= dist_to_path > a.body_clear
@@ -249,6 +279,7 @@ def main():
         "cell": a.cell, "originX": float(mn[0]), "originZ": float(mn[1]),
         "cols": int(cols), "rows": int(rows), "floorY": 0.0, "eyeHeight": 1.6, "radius": a.radius,
         "start": {"x": float(Wc[0, 0]), "z": float(Wc[0, 2]), "forwardX": float(f0[0]), "forwardZ": float(f0[2])},
+        "floor": np.round(100 * floor_map).astype(int).tolist(),
         "occupied": ["".join("1" if v else "0" for v in row) for row in occupied],
         "blocked": ["".join("1" if v else "0" for v in row) for row in blocked],
     }

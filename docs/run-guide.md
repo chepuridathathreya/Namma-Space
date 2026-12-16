@@ -139,7 +139,7 @@ Corners and places the walk shows only briefly can be helped with 20-40 photos. 
 
 ### On a free cloud GPU (about 25 minutes on a T4)
 
-Open `src/training/1_QUALITY_STEP2_colab.ipynb` in Colab or `src/training/1_QUALITY_STEP2_kaggle.ipynb` in Kaggle (the `2_default_` notebooks are faster and lower quality), pick the T4 GPU and run all cells. The notebooks train at half image size (`DOWNSCALE = 2`) so they fit the T4; set `ITERS = 2000` for a quick test. Colab saves the result zip back to the `namma` Drive folder; on Kaggle download it from the notebook output. The 4K scene took 1,534 s on Colab and 1,448 s on Kaggle, with the same score.
+Open `src/training/kaggle/STEP2_stack3_mcmc_kaggle.ipynb` (Stack 3, best quality) or `src/training/kaggle/STEP2_default_kaggle.ipynb` in Kaggle, or `src/training/colab/STEP2_default_colab.ipynb` in Colab, pick the T4 GPU and run all cells. The notebooks train at half image size (`DOWNSCALE = 2`) so they fit the T4; set `ITERS = 2000` for a quick test. Colab saves the result zip back to the `namma` Drive folder; on Kaggle download it from the notebook output. The 4K scene took 1,534 s on Colab and 1,448 s on Kaggle, with the same score.
 
 ### On a GPU PC (about 12-16 minutes)
 

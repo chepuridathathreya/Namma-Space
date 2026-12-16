@@ -1,5 +1,5 @@
 (function () {
-  var ASSETS = "assets/";
+  var ASSETS = new URL("assets/", location.href).href;
   var WALK_SPEED = 1.7;
   var RUN_SPEED = 3.6;
   var PITCH_LIMIT = 80 * Math.PI / 180;
@@ -8,6 +8,7 @@
   var JUMP_SPEED = 2.7;
   var GRAVITY = 6.5;
   var MOVE_SMOOTH = 9;
+  var STEP_SMOOTH = 8;
   var TURN_SMOOTH = 20;
   var LOOK_RATE = 0.0032;
   var q = new URLSearchParams(location.search);
@@ -22,7 +23,10 @@
   renderer.setClearColor(0x181A19, 1);
   var scene = new THREE.Scene();
   var spark = new Spark.SparkRenderer({ renderer: renderer, preBlurAmount: 0.3, blurAmount: 0 });
-  if (Number(q.get("budget")) > 0) spark.lodSplatCount = Number(q.get("budget"));
+  var mobileDevice = window.matchMedia("(pointer: coarse)").matches;
+  var weakGpu = q.get("gpu") === "weak" || /Intel\(R\) (HD|UHD)|AMD Radeon\(TM\) Graphics|Radeon\(TM\) Vega|Mali-(T|G[357]\d\b)|Adreno \(TM\) ([1-5]\d\d|6[0-3]\d)\b|PowerVR|SwiftShader|llvmpipe|Basic Render/i.test(perfGpu);
+  var BUDGET = weakGpu ? { start: 400000, floor: 250000 } : mobileDevice ? { start: 400000, floor: 300000 } : { start: 1500000, floor: 500000 }, BASE_BUDGET = BUDGET;
+  spark.lodSplatCount = Number(q.get("budget")) > 0 ? Number(q.get("budget")) : BUDGET.start;
   if (q.get("front") === "full") { spark.coneFoveate = 1; spark.behindFoveate = 0.1; }
   scene.add(spark);
   var camera = new THREE.PerspectiveCamera(70, 1, 0.05, 200);
@@ -64,7 +68,7 @@
     return fetchBuf(url, onProgress).then(function (buf) { step(name, "done", megabytes(buf.byteLength)); return buf; });
   }
 
-  var reveal = null, revealRadius = null;
+  var reveal = null, revealRadius = null, revealOrigin = null;
   function prepareReveal(meshes) {
     var dyno = Spark.dyno, radius = dyno.dynoFloat(0.3), origin = dyno.dynoVec3(camera.position.clone());
     var modifier = dyno.dynoBlock({ gsplat: dyno.Gsplat }, { gsplat: dyno.Gsplat }, function (inputs) {
@@ -84,11 +88,12 @@
       return { gsplat: fade.apply({ gsplat: inputs.gsplat, radius: radius, origin: origin }).gsplat };
     });
     meshes.forEach(function (mesh) { mesh.worldModifier = modifier; mesh.updateGenerator(); });
-    revealRadius = radius;
+    revealRadius = radius; revealOrigin = origin;
   }
-  function startReveal(done) {
+  function startReveal(done, force) {
     var meshes = splatMeshes.filter(function (mesh) { return mesh && "worldModifier" in mesh; });
     function lodOn() { meshes.forEach(function (mesh) { mesh.enableLod = true; }); spark.enableLodFetching = true; spark.enableDriveLod = true; if (spark.pager) spark.pager.numFetchers = 3; }
+    if (!force && q.get("reveal") !== "1" && meshes.some(function (m) { return !m.paged && m.numSplats > 200000; })) { lodOn(); if (done) done(); return; }
     if (!meshes.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { lodOn(); if (done) done(); return; }
     if (!revealRadius) prepareReveal(meshes);
     var radius = revealRadius;
@@ -168,21 +173,31 @@
     document.getElementById("count").textContent = n.toLocaleString();
   }
 
+  function pickSpec(spec) {
+    if ((mobileDevice || weakGpu) && spec.mobile && q.get("rad") !== "1") return { spec: Object.assign({}, spec, spec.mobile, { rad: null }), budget: { start: spec.mobile.count, floor: mobileDevice ? spec.mobile.count : 250000 } };
+    return { spec: spec, budget: null };
+  }
+  function sparkMeshOptions(options) {
+    return Object.assign({ lod: true, nonLod: true, enableLod: false, lodAbove: q.get("lod") === "1" ? 0 : (mobileDevice || weakGpu ? 50000 : Infinity) }, options);
+  }
+
   function buildSparkFiles(spec) {
+    var picked = pickSpec(spec); spec = picked.spec;
+    if (picked.budget) { BUDGET = picked.budget; if (!q.get("budget")) spark.lodSplatCount = spec.count; }
     var group = new THREE.Group(), m = new THREE.Matrix4().fromArray(spec.matrix);
     m.decompose(group.position, group.quaternion, group.scale);
-    var paged = q.get("rad") === "1" && !!spec.rad, files = paged ? [spec.rad] : spec.files;
+    var paged = (q.get("rad") === "1" || (spec.paged && weakGpu && q.get("rad") !== "0")) && !!spec.rad, files = paged ? [spec.rad].concat(spec.files.filter(function (f) { return /_floor\.spz$/.test(f); })) : spec.files;
     var loaded = files.map(function () { return 0; }), sizes = files.map(function () { return 0; });
     function sum(list) { return list.reduce(function (a, b) { return a + b; }, 0); }
     step("scene", "active");
     if (paged) spark.numLodFetchers = 1;
     splatMeshes = files.map(function (file, i) {
-      var mesh = paged ? new Spark.SplatMesh({ url: ASSETS + file, paged: true }) : new Spark.SplatMesh({ url: ASSETS + file, lod: true, nonLod: true, enableLod: false, lodAbove: q.get("lod") === "1" ? 0 : 1000000, onProgress: function (e) {
+      var mesh = paged && i === 0 ? new Spark.SplatMesh({ url: ASSETS + file, paged: true }) : new Spark.SplatMesh(sparkMeshOptions({ url: ASSETS + file, onProgress: function (e) {
         if (!e.lengthComputable) return;
         loaded[i] = e.loaded; sizes[i] = e.total;
         sceneProgress(sum(loaded), sum(sizes));
         if (sum(loaded) >= sum(sizes) && sizes.every(Boolean)) { step("scene", "done", megabytes(sum(sizes))); step("view", "active"); progress(1, "Preparing the view"); }
-      } });
+      } }));
       group.add(mesh);
       return mesh;
     });
@@ -242,7 +257,18 @@
       heights = new Float32Array(cols * rows);
       for (var hr = 0; hr < rows; hr++) for (var hc = 0; hc < cols; hc++) heights[hr * cols + hc] = (json.heights[hr][hc] || 0) / 100;
     }
-    grid = { cell: json.cell, ox: json.originX, oz: json.originZ, cols: cols, rows: rows, blocked: blocked, occupied: occupied, heights: heights, floorY: json.floorY, eye: json.eyeHeight, start: json.start };
+    var floor = null;
+    if (json.floor) {
+      floor = new Float32Array(cols * rows);
+      for (var fr = 0; fr < rows; fr++) for (var fc = 0; fc < cols; fc++) floor[fr * cols + fc] = json.floor[fr][fc] / 100;
+    }
+    return { cell: json.cell, ox: json.originX, oz: json.originZ, cols: cols, rows: rows, blocked: blocked, occupied: occupied, heights: heights, floor: floor, floorY: json.floorY, eye: json.eyeHeight, start: json.start };
+  }
+
+  function floorAt(x, z) {
+    if (!grid.floor) return grid.floorY;
+    var c = Math.min(grid.cols - 1, Math.max(0, Math.floor((x - grid.ox) / grid.cell))), r = Math.min(grid.rows - 1, Math.max(0, Math.floor((z - grid.oz) / grid.cell)));
+    return grid.floor[r * grid.cols + c];
   }
 
   function isBlocked(x, z) {
@@ -418,7 +444,7 @@
       };
       img.src = ASSETS + manifest.map.file;
     }
-    setMiniHidden(window.matchMedia("(pointer: coarse)").matches && !embedMode);
+    setMiniHidden(false);
   }
 
   function miniPoint(x, z) {
@@ -504,7 +530,8 @@
   setLook(lookScale);
 
   function resetToDoor() {
-    camera.position.set(startState.x, grid.floorY + grid.eye, startState.z); jumpHeight = 0; jumpSpeed = 0;
+    groundY = floorAt(startState.x, startState.z);
+    camera.position.set(startState.x, groundY + grid.eye, startState.z); jumpHeight = 0; jumpSpeed = 0;
     yaw = startState.yaw; pitch = startState.pitch; snapView(); velX = 0; velZ = 0;
   }
 
@@ -513,6 +540,7 @@
   window.addEventListener("keydown", function (e) {
     if (!guide.hidden) { if (e.code === "Enter" || e.code === "Escape") closeGuide(); return; }
     if (!settings.hidden) { if (e.code === "Escape") closeSettings(); return; }
+    if (e.code === "KeyE" && activeDoor && !e.repeat) { goThroughDoor(); return; }
     if (addon.keydown && addon.keydown(e)) return;
     keys[e.code] = true;
     if (e.code === "KeyN" && mini) setMiniHidden(!miniPanel.hidden);
@@ -539,6 +567,7 @@
     if (!(dragging || locked)) return;
     moved += Math.abs(dx) + Math.abs(dy);
     yaw -= dx * LOOK_RATE * lookScale; pitch -= dy * LOOK_RATE * lookScale; pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_UP_LIMIT, pitch));
+    if (e.pointerType === "mouse") snapView();
   });
   document.addEventListener("pointerlockchange", function () {
     locked = document.pointerLockElement === canvas; canvas.classList.toggle("locked", locked); document.body.classList.toggle("mouse-locked", locked);
@@ -546,7 +575,7 @@
 
   var renderScale = embedMode ? 0.85 : 1;
   function resize() {
-    var dpr = Math.min(window.devicePixelRatio || 1, embedMode ? 1 : 2) * renderScale;
+    var dpr = Math.min(window.devicePixelRatio || 1, embedMode || (!q.has("detail") && q.get("auto") !== "0") ? 1 : 2) * renderScale;
     renderer.setPixelRatio(dpr); renderer.setSize(window.innerWidth, window.innerHeight, false);
     camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
   }
@@ -576,7 +605,7 @@
     base.addEventListener("lostpointercapture", release);
   })();
 
-  var jumpHeight = 0, jumpSpeed = 0;
+  var jumpHeight = 0, jumpSpeed = 0, groundY = 0;
   function stepWalk(dt, input) {
     var analog = input.stickX || input.stickY;
     var ahead = analog ? input.stickY : (input.forward ? 1 : 0) - (input.back ? 1 : 0), side = analog ? input.stickX : (input.right ? 1 : 0) - (input.left ? 1 : 0);
@@ -601,9 +630,164 @@
       jumpHeight = Math.max(0, jumpHeight + jumpSpeed * dt);
       if (jumpHeight === 0) jumpSpeed = 0;
     }
-    camera.position.y = grid.floorY + grid.eye + jumpHeight;
+    groundY += (floorAt(camera.position.x, camera.position.z) - groundY) * (1 - Math.exp(-STEP_SMOOTH * dt));
+    camera.position.y = groundY + grid.eye + jumpHeight;
   }
 
+  var doorBtn = document.getElementById("doorBtn"), activeDoor = null, leavingRoom = false;
+  function checkDoors() {
+    if (!manifest || !manifest.doors || leavingRoom) return;
+    var hit = null;
+    manifest.doors.forEach(function (d) { if (Math.hypot(camera.position.x - d.x, camera.position.z - d.z) < d.radius) hit = d; });
+    if (hit === activeDoor) return;
+    activeDoor = hit;
+    if (hit) doorBtn.textContent = hit.label + (mobileDevice ? "" : "  (E)");
+  }
+  var doorTag = document.createElement("button"), doorTagRoom = document.createElement("b"), doorTagHint = document.createElement("span"), doorTagKey = document.createElement("kbd"), doorPoint = new THREE.Vector3();
+  doorTag.type = "button"; doorTag.id = "doorTag"; doorTag.hidden = true;
+  doorTagKey.textContent = mobileDevice ? "Tap" : "E";
+  doorTag.append(doorTagRoom, doorTagHint, doorTagKey);
+  document.body.appendChild(doorTag);
+  doorTag.addEventListener("click", function () { if (activeDoor) goThroughDoor(); canvas.focus(); });
+  function doorRoomName(door) {
+    var room = rooms[roomKey(door.href)];
+    return room && room.title ? room.title : door.label;
+  }
+  function updateDoorTag() {
+    var near = null, gap = 9;
+    if (manifest && manifest.doors && !leavingRoom) manifest.doors.forEach(function (d) { var g = Math.hypot(camera.position.x - d.x, camera.position.z - d.z); if (g < gap) { gap = g; near = d; } });
+    var onScreen = false;
+    if (near) {
+      doorPoint.set(near.x, floorAt(near.x, near.z) + Math.min(2.05, 1.3 + 0.25 * gap), near.z).applyMatrix4(camera.matrixWorldInverse);
+      if (doorPoint.z < -0.2) { doorPoint.applyMatrix4(camera.projectionMatrix); onScreen = Math.abs(doorPoint.x) < 0.92 && Math.abs(doorPoint.y) < 0.92; }
+    }
+    if (onScreen) {
+      var ready = near === activeDoor;
+      doorTagRoom.textContent = doorRoomName(near);
+      doorTagHint.textContent = ready ? near.label : Math.max(1, Math.round(gap)) + " m · " + near.label;
+      doorTag.classList.toggle("ready", ready);
+      doorTag.style.transform = "translate(" + ((doorPoint.x * 0.5 + 0.5) * window.innerWidth).toFixed(1) + "px," + ((-doorPoint.y * 0.5 + 0.5) * window.innerHeight).toFixed(1) + "px) translate(-50%, -100%)";
+    }
+    doorTag.hidden = !onScreen;
+    doorBtn.hidden = onScreen || !activeDoor || leavingRoom;
+  }
+  var rooms = {}, currentKey = location.pathname, whoosh = null, landing = null, BASE_FOV = camera.fov;
+  var WHOOSH_SECONDS = 0.75, WHOOSH_DISTANCE = 2.4, WHOOSH_FOV = 32, LANDING_SECONDS = 0.7;
+  function roomKey(href) { return new URL(href, location.href).pathname; }
+  function sceneTitle() { var el = document.querySelector("#head .scene"); return el ? el.textContent : ""; }
+  function saveCurrent() {
+    rooms[currentKey] = Object.assign(rooms[currentKey] || { ready: Promise.resolve() }, {
+      key: currentKey, assets: ASSETS, manifest: manifest, grid: grid, poiData: poiData, group: splatMesh, meshes: splatMeshes,
+      overlays: [gridFloor, gridOutline, gridOccupied], budget: BUDGET, count: total, title: sceneTitle(),
+      reveal: revealRadius ? { radius: revealRadius, origin: revealOrigin } : null, loaded: true
+    });
+  }
+  function loadRoom(door) {
+    var page = new URL(door.href, location.href), key = page.pathname;
+    if (rooms[key]) return rooms[key];
+    var assets = new URL("assets/", page).href, room = { key: key, assets: assets };
+    rooms[key] = room;
+    room.ready = fetchBuf(assets + "manifest.json").then(function (mb) {
+      room.manifest = JSON.parse(new TextDecoder().decode(mb));
+      if (!room.manifest.spark) throw new Error("no spark files");
+      var picked = pickSpec(room.manifest.spark);
+      room.budget = picked.budget || BASE_BUDGET; room.count = picked.spec.count;
+      room.title = (room.manifest.arrival && room.manifest.arrival.title) || key;
+      return Promise.all([fetchBuf(assets + room.manifest.grid), room.manifest.pois ? fetchBuf(assets + room.manifest.pois) : null]).then(function (res) {
+        room.grid = parseGrid(JSON.parse(new TextDecoder().decode(res[0]))); room.grid.routing = room.manifest.routing || null;
+        room.poiData = res[1] ? JSON.parse(new TextDecoder().decode(res[1])) : null;
+        return Promise.all(picked.spec.files.map(function (file) { return fetchBuf(assets + file); }));
+      }).then(function (files) {
+        var group = new THREE.Group(), m = new THREE.Matrix4().fromArray(picked.spec.matrix);
+        m.decompose(group.position, group.quaternion, group.scale);
+        room.meshes = picked.spec.files.map(function (file, i) { var mesh = new Spark.SplatMesh(sparkMeshOptions({ fileBytes: new Uint8Array(files[i]), fileName: file })); group.add(mesh); return mesh; });
+        room.group = group;
+        return Promise.all(room.meshes.map(function (mesh) { return mesh.initialized; }));
+      }).then(function () { room.loaded = true; });
+    });
+    room.ready.catch(function (e) { console.warn("Could not prepare " + key + ": " + (e && e.message || e)); });
+    return room;
+  }
+  function prepareLinkedRooms() { (manifest.doors || []).forEach(loadRoom); }
+  function linkedRooms() {
+    return (manifest && manifest.doors || []).map(function (door) {
+      var room = rooms[roomKey(door.href)];
+      if (!room || !room.grid || !room.poiData || !room.manifest) return null;
+      var spawnName = new URL(door.href, location.href).searchParams.get("spawn") || "start";
+      var spawn = (room.manifest.spawns && (room.manifest.spawns[spawnName] || room.manifest.spawns.start)) || room.grid.start;
+      return { title: room.title, door: door, assets: room.assets, grid: room.grid, pois: room.poiData.pois || [], spawn: spawn };
+    }).filter(Boolean);
+  }
+  function enterRoom(door, carry, push) {
+    if (leavingRoom) return;
+    var target = loadRoom(door), spawnName = new URL(door.href, location.href).searchParams.get("spawn") || "start";
+    leavingRoom = true; doorBtn.hidden = true; activeDoor = null; landing = null;
+    whoosh = { t: 0, x: camera.position.x, y: camera.position.y, z: camera.position.z, fx: -Math.sin(yaw), fz: -Math.cos(yaw) };
+    document.body.classList.add("whoosh");
+    var held = new Promise(function (r) { setTimeout(r, WHOOSH_SECONDS * 1000); });
+    Promise.all([target.ready, held]).then(function () { swapTo(target, spawnName, door, carry, push); })
+      .catch(function () { location.href = door.href; });
+  }
+  function swapTo(target, spawnName, door, carry, push) {
+    saveCurrent();
+    scene.remove(splatMesh);
+    [gridFloor, gridOutline, gridOccupied].forEach(function (o) { if (o) scene.remove(o); });
+    currentKey = target.key; ASSETS = target.assets; manifest = target.manifest; grid = target.grid; poiData = target.poiData;
+    splatMesh = target.group; splatMeshes = target.meshes; BUDGET = target.budget; total = target.count;
+    if (!q.get("budget")) spark.lodSplatCount = BUDGET.start;
+    scene.add(splatMesh);
+    if (target.overlays) { gridFloor = target.overlays[0]; gridOutline = target.overlays[1]; gridOccupied = target.overlays[2]; target.overlays.forEach(function (o) { if (o) scene.add(o); }); }
+    else { buildGridOverlay(); target.overlays = [gridFloor, gridOutline, gridOccupied]; }
+    buildMinimap();
+    var spawn = (manifest.spawns && (manifest.spawns[spawnName] || manifest.spawns.start)) || grid.start;
+    startState = { x: spawn.x, z: spawn.z, yaw: Math.atan2(-spawn.forwardX, -spawn.forwardZ), pitch: window.innerHeight > window.innerWidth ? -0.25 : -0.12 };
+    resetToDoor();
+    applyMode();
+    var title = target.title || (manifest.arrival && manifest.arrival.title) || "";
+    var head = document.querySelector("#head .scene"); if (head && title) head.textContent = title;
+    if (title) document.title = "NammaSpace " + title;
+    document.getElementById("count").textContent = (total || 0).toLocaleString();
+    if (push) history.pushState({ room: target.key }, "", new URL(door.href, location.href).href);
+    if (window.__poi && window.__poi.setRoom) window.__poi.setRoom(grid, poiData, carry);
+    whoosh = null;
+    camera.fov = BASE_FOV + WHOOSH_FOV; camera.updateProjectionMatrix();
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      document.body.classList.remove("whoosh"); document.body.classList.add("landing");
+      setTimeout(function () { document.body.classList.remove("landing"); }, LANDING_SECONDS * 1000 + 200);
+      landing = { t: 0 };
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        if (target.reveal) { revealRadius = target.reveal.radius; revealOrigin = target.reveal.origin; }
+        else { revealRadius = null; prepareReveal(splatMeshes); target.reveal = { radius: revealRadius, origin: revealOrigin }; }
+        revealRadius.value = 0.3; revealOrigin.value.copy(camera.position);
+        startReveal(null, true);
+      }
+      leavingRoom = false;
+      prepareLinkedRooms();
+    }); });
+  }
+  function runWhoosh(dt) {
+    whoosh.t += dt;
+    var k = Math.min(1, whoosh.t / WHOOSH_SECONDS), e = k * k * k;
+    camera.position.set(whoosh.x + whoosh.fx * WHOOSH_DISTANCE * e, whoosh.y, whoosh.z + whoosh.fz * WHOOSH_DISTANCE * e);
+    camera.fov = BASE_FOV + WHOOSH_FOV * e; camera.updateProjectionMatrix();
+  }
+  function runLanding(dt) {
+    landing.t += dt;
+    var k = Math.min(1, landing.t / LANDING_SECONDS), e = 1 - Math.pow(1 - k, 3);
+    camera.fov = BASE_FOV + WHOOSH_FOV * (1 - e); camera.updateProjectionMatrix();
+    if (k >= 1) landing = null;
+  }
+  function goThroughDoor() {
+    if (!activeDoor || leavingRoom) return;
+    var carry = window.__poi && window.__poi.carryFor ? window.__poi.carryFor(activeDoor) : null;
+    enterRoom(activeDoor, carry, true);
+  }
+  window.addEventListener("popstate", function () {
+    if (location.pathname === currentKey || !manifest) return;
+    var door = (manifest.doors || []).filter(function (d) { return roomKey(d.href) === location.pathname; })[0];
+    if (door && !leavingRoom) enterRoom(door, null, false); else location.reload();
+  });
+  doorBtn.addEventListener("click", goThroughDoor);
   var last = performance.now(), frames = 0, fpsT = last;
   var xrPaused = false;
   function tick(now) {
@@ -615,8 +799,14 @@
       left: held("KeyA", "ArrowLeft") || stick.x < -0.2, right: held("KeyD", "ArrowRight") || stick.x > 0.2,
       run: held("ShiftLeft", "ShiftRight"), jump: held("Space"), stickX: stick.x, stickY: stick.y
     };
-    if (addon.step) input = addon.step(dt, input) || input;
-    stepWalk(dt, input);
+    if (whoosh) runWhoosh(dt);
+    else {
+      if (addon.step) input = addon.step(dt, input) || input;
+      stepWalk(dt, input);
+      checkDoors();
+    }
+    updateDoorTag();
+    if (landing) runLanding(dt);
     var turn = 1 - Math.exp(-TURN_SMOOTH * dt);
     viewYaw += (yaw - viewYaw) * turn; viewPitch += (pitch - viewPitch) * turn;
     camera.rotation.set(viewPitch, viewYaw, 0);
@@ -631,7 +821,7 @@
       document.getElementById("pos").textContent = "x " + camera.position.x.toFixed(2) + "  y " + camera.position.y.toFixed(2) + "  z " + camera.position.z.toFixed(2) + " m";
       if (perfOn) {
         var span = now - fpsT;
-        perfEl.textContent = "GPU: " + perfGpu + "\n" + "canvas " + renderer.domElement.width + "x" + renderer.domElement.height + " px, devicePixelRatio " + window.devicePixelRatio + "\n" + "frame interval avg " + (span / Math.max(frames, 1)).toFixed(1) + " ms, worst " + perf.worstGap.toFixed(0) + " ms" + "\n" + "JS per frame " + (perf.jsMs / Math.max(frames, 1)).toFixed(1) + " ms" + "\n" + "sorts/s " + (perf.sorts * 1000 / span).toFixed(0) + ", sort delay avg " + (perf.sorts ? perf.sortMs / perf.sorts : 0).toFixed(0) + " ms" + "\n" + "splats " + total.toLocaleString() + " (" + colourMode + " colour), render scale " + renderScale;
+        perfEl.textContent = "GPU: " + perfGpu + "\n" + "canvas " + renderer.domElement.width + "x" + renderer.domElement.height + " px, devicePixelRatio " + window.devicePixelRatio + "\n" + "frame interval avg " + (span / Math.max(frames, 1)).toFixed(1) + " ms, worst " + perf.worstGap.toFixed(0) + " ms" + "\n" + "JS per frame " + (perf.jsMs / Math.max(frames, 1)).toFixed(1) + " ms" + "\n" + "sorts/s " + (perf.sorts * 1000 / span).toFixed(0) + ", sort delay avg " + (perf.sorts ? perf.sortMs / perf.sorts : 0).toFixed(0) + " ms" + "\n" + "splats " + total.toLocaleString() + ", drawn " + (spark.activeSplats || 0).toLocaleString() + " of budget " + spark.lodSplatCount.toLocaleString() + " (" + colourMode + " colour), render scale " + renderScale;
         perf.sorts = 0; perf.sortMs = 0; perf.jsMs = 0; perf.worstGap = 0;
       }
       frames = 0; fpsT = now;
@@ -656,7 +846,10 @@
     pose: function () { return { x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: yaw, pitch: pitch }; },
     setPose: function (x, z, newYaw) { camera.position.x = x; camera.position.z = z; yaw = newYaw; snapView(); },
     look: function (dx, dy) { yaw -= dx * LOOK_RATE * lookScale; pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_UP_LIMIT, pitch - dy * LOOK_RATE * lookScale)); },
-    reset: resetToDoor
+    reset: resetToDoor,
+    assets: function () { return ASSETS; },
+    linkedRooms: linkedRooms,
+    goThrough: function (door, carry) { enterRoom(door, carry, true); }
   };
 
   function startPois() {
@@ -666,8 +859,9 @@
       return;
     }
     window.NammaPoiUI.start({
-      scene: scene, camera: camera, canvas: canvas, grid: grid, addon: addon, data: poiData, editing: editing,
+      scene: scene, camera: camera, canvas: canvas, grid: grid, floorAt: floorAt, addon: addon, data: poiData, editing: editing,
       poiFile: manifest.pois || "pois.json", walkSpeed: WALK_SPEED, miniCanvas: miniCanvas,
+      assets: window.__v.assets, linkedRooms: linkedRooms, goThrough: window.__v.goThrough,
       pose: window.__v.pose,
       splats: function () { return { xyz: splatXYZ, color: splatRGBA, count: total }; },
       isLocked: function () { return locked; },
@@ -695,15 +889,38 @@
     setTimeout(function () { el.remove(); }, 9000);
   }
   function scheduleAutoTune() {
+    if (/Firefox\//.test(navigator.userAgent)) showTune("This 3D view runs best in Chrome or Edge. Firefox draws it much slower.");
+    if (/SwiftShader|llvmpipe|Basic Render/i.test(perfGpu)) showTune("Graphics acceleration is off, so this 3D view cannot run smoothly. In Chrome open Settings > System, turn on Use graphics acceleration when available, and relaunch.");
+    else if (weakGpu && !mobileDevice && /Windows/.test(navigator.userAgent)) showTune("Running on built-in graphics. If this laptop has a graphics card, set your browser to High performance in Windows Settings > Display > Graphics.");
     if (q.get("detail") || q.get("auto") === "0") return;
-    var ladder = [0.85, 0.7, 0.55, 0.45, 0.375], rung = 0;
     Array.prototype.forEach.call(document.querySelectorAll("#detail button"), function (b) { b.addEventListener("click", function () { tuneCancelled = true; }); });
+    if (!mobileDevice && !weakGpu) {
+      var triedFull = false, keepLower = false;
+      var keep = function () {
+        if (tuneCancelled) return;
+        if (document.hidden || whoosh || landing || reveal) { tuneTimer = setTimeout(keep, 1500); return; }
+        measureFps(1500, function (fps) {
+          if (tuneCancelled) return;
+          if (renderScale >= 1 && fps < 35) { setScale(0.8); if (triedFull) keepLower = true; showTune("Slow graphics detected. Resolution was lowered to 80%. Change it in Settings under Detail."); }
+          else if (renderScale < 1 && fps >= 55 && !keepLower) { setScale(1); triedFull = true; }
+          tuneTimer = setTimeout(keep, 4000);
+        });
+      };
+      tuneTimer = setTimeout(keep, 2500);
+      return;
+    }
+    var ladder = mobileDevice ? ["budget", "budget"] : [0.85, "budget", 0.7, "budget", 0.55, "budget", 0.45, 0.375], rung = 0;
     function round() {
       if (tuneCancelled) return;
       if (document.hidden) { tuneTimer = setTimeout(round, 1500); return; }
       measureFps(1500, function (fps) {
-        if (tuneCancelled || document.hidden || fps >= 35 || rung >= ladder.length) return;
+        if (tuneCancelled || rung >= ladder.length) return;
+        if (document.hidden || fps >= 35) { tuneTimer = setTimeout(round, 4000); return; }
         var step = ladder[rung++];
+        if (step === "budget") {
+          if (!q.get("budget")) spark.lodSplatCount = Math.max(BUDGET.floor, Math.round(spark.lodSplatCount * 0.75));
+          tuneTimer = setTimeout(round, 1500); return;
+        }
         if (step >= renderScale) { tuneTimer = setTimeout(round, 1500); return; }
         setScale(step);
         showTune("Slow graphics detected. Resolution was lowered to " + Math.round(step * 100) + "%. Change it in Settings under Detail.");
@@ -720,17 +937,24 @@
     var full = manifest.spark && q.get("colour") !== "base";
     var sceneName = document.querySelector("#head .scene");
     if (sceneName) document.getElementById("ldscene").textContent = sceneName.textContent;
+    var arrival = (manifest.spawns && manifest.spawns[q.get("spawn") || "start"] || {}).arrival || manifest.arrival;
+    if (arrival) {
+      if (arrival.title) document.getElementById("ldscene").textContent = arrival.title;
+      if (arrival.subtitle) document.getElementById("ldsub").textContent = arrival.subtitle;
+      if (arrival.lift) { document.body.classList.add("lift"); document.getElementById("liftfloor").textContent = arrival.lift; }
+    }
     if (!manifest.pois) document.querySelector('#ldsteps [data-step="places"]').hidden = true;
     return Promise.all([tracked("map", ASSETS + manifest.grid), full ? null : tracked("scene", ASSETS + manifest.splat, sceneProgress), manifest.pois ? tracked("places", ASSETS + manifest.pois) : null]);
   }).then(function (res) {
-    parseGrid(JSON.parse(new TextDecoder().decode(res[0])));
+    grid = parseGrid(JSON.parse(new TextDecoder().decode(res[0]))); grid.routing = manifest.routing || null;
     if (res[2]) poiData = JSON.parse(new TextDecoder().decode(res[2]));
     var facts = [], count = manifest.spark && manifest.spark.count, places = poiData && poiData.pois ? poiData.pois.length : 0;
     if (count) facts.push(count.toLocaleString() + " Gaussians");
     if (places) facts.push(places + " places to find");
     facts.push(Math.round(grid.cols * grid.cell) + " m by " + Math.round(grid.rows * grid.cell) + " m");
     var factLine = document.getElementById("ldfacts"); factLine.textContent = facts.join(" · "); factLine.hidden = false;
-    startState = { x: grid.start.x, z: grid.start.z, yaw: Math.atan2(-grid.start.forwardX, -grid.start.forwardZ), pitch: window.innerHeight > window.innerWidth ? -0.25 : -0.12 };
+    var spawn = (manifest.spawns && (manifest.spawns[q.get("spawn")] || manifest.spawns.start)) || grid.start;
+    startState = { x: spawn.x, z: spawn.z, yaw: Math.atan2(-spawn.forwardX, -spawn.forwardZ), pitch: window.innerHeight > window.innerWidth ? -0.25 : -0.12 };
     resetToDoor();
     if (!res[1]) return buildSparkFiles(manifest.spark);
     step("view", "active"); progress(1, "Preparing the view");
@@ -749,9 +973,11 @@
     applyMode(); step("view", "done"); progress(1, "Ready");
     var loading = document.getElementById("loading");
     loading.classList.add("leaving"); setTimeout(function () { loading.hidden = true; }, 400);
+    document.body.classList.add("arrived");
     window.__ready = true;
     startReveal(function () { if (!guideSeen() && q.get("guide") !== "0") openGuide(); });
     scheduleAutoTune();
+    setTimeout(prepareLinkedRooms, 2500);
     requestAnimationFrame(tick);
   }).catch(function (e) { fail(String(e && e.message || e)); });
 })();

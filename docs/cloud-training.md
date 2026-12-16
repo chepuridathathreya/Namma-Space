@@ -1,19 +1,21 @@
 # Training on a free cloud GPU (STEP 2)
 
-STEP 2 needs an NVIDIA GPU. Without one, train in a free notebook. The notebooks are in `src/training/`, numbered by priority: 1 = QUALITY (use these), 2 = default, 3 = other tools.
+STEP 2 needs an NVIDIA GPU. Without one, train in a free notebook. The notebooks are in `src/training/`, one folder per service.
 
-| Notebook | GPU | Where the data goes |
+| Notebook | GPU | What it trains |
 |---|---|---|
-| `1_QUALITY_STEP2_colab.ipynb` | free Colab T4, about 2 hours | bundle zip in a Google Drive folder named `namma`; the result is saved back there |
-| `1_QUALITY_STEP2_kaggle.ipynb` | free Kaggle T4 (about 30 GPU hours a week), about 2 hours | bundle zip uploaded as a private Kaggle Dataset |
-| `2_default_STEP2_colab.ipynb`, `2_default_STEP2_kaggle.ipynb` | same as above, about 25 minutes | plain splatfacto: faster, lower quality |
-| `3_other_STEP1_2_*.ipynb` | Colab or Kaggle | STEP 1 and STEP 2 in one run (not fully tested) |
-| `3_other_floater_cleanup_colab.ipynb`, `3_other_make_RAD_colab.ipynb` | Colab | floater clean-up and RAD streaming files |
+| `kaggle/STEP2_stack3_mcmc_kaggle.ipynb` | free Kaggle GPU; bundle zip uploaded as a private Kaggle Dataset | **Stack 3**, used for Round 3: gsplat MCMC with depth loss and a bilateral grid, fixed splat budget. Timed on the remote Blackwell GPU (47 min for 676 images); not timed on a T4 |
+| `kaggle/STEP2_default_kaggle.ipynb` | free Kaggle T4 (about 30 GPU hours a week), about 25 minutes | the normal splatfacto training used in earlier rounds |
+| `colab/STEP2_default_colab.ipynb` | free Colab T4, about 25 minutes; bundle zip in a Google Drive folder named `namma` | the normal splatfacto training |
+
+`src/training/remote/` holds the scripts STEP 1 packs into the zip for training on your own GPU PC (`STEP2_train_on_remote.sh`, `RUN_NEW_BUNDLE.sh`).
+
+Older and side notebooks live in `experimental/training/`: the earlier QUALITY profile, STEP 1 and STEP 2 in one run, floater clean-up, and making RAD streaming files.
 
 ## Steps
 
 1. Run STEP 1 on your computer (`scripts/windows/step1_prepare.bat` or `python src/pipeline/step1_prepare.py`). It writes `workspace/to_gpu/<scene>_to_remote.zip`.
-2. Upload that zip and run the notebook: 30,000 steps take about 2 hours with QUALITY and about 25 minutes with default on a T4. Set `ITERS = 2000` for a quick test.
+2. Upload that zip and run the notebook: 30,000 steps take about 25 minutes with the default notebook on a T4. Set `ITERS = 2000` for a quick test.
 3. Download the result zip into `workspace/from_gpu/`.
 4. Run STEP 3 (`scripts/windows/step3_finish.bat` or `python src/pipeline/step3_finish.py`).
 

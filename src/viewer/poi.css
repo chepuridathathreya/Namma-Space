@@ -38,7 +38,7 @@
 
 .poi-status { text-align: center; z-index: 3; }
 
-.poi-card { display: grid; gap: var(--space-3); }
+.poi-card { display: grid; gap: var(--space-3); max-height: calc(100dvh - 140px); overflow-y: auto; overscroll-behavior: contain; }
 .poi-card h2 { margin: 0; font-size: var(--text-xl); font-weight: 600; line-height: 1.25; }
 .poi-card p { margin: 0; }
 .poi-card-head { display: flex; justify-content: space-between; align-items: center; }

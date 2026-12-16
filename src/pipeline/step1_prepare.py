@@ -18,7 +18,7 @@ from PIL import Image, ImageOps
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(SCRIPTS_DIR, "..", ".."))
 WORKSPACE = os.path.join(REPO_ROOT, "workspace")
-REMOTE_DIR = os.path.join(REPO_ROOT, "src", "training")
+REMOTE_DIR = os.path.join(REPO_ROOT, "src", "training", "remote")
 VIDEO_EXTENSIONS = (".mp4", ".mov", ".mkv", ".avi", ".m4v")
 STORED_EXTENSIONS = (".jpg", ".jpeg", ".png")
 PHOTO_EXTENSIONS = (".jpg", ".jpeg", ".png", ".heic")

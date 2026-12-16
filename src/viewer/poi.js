@@ -45,7 +45,7 @@
     const words = normalise(group).split(" ");
     for (const word of words) vocabulary.set(word, words[0]);
   }
-  const fillers = new Set(normalise("where is the a an are i want to go take me show find please can you my need for directions towards kahan kaha hai kidhar mujhe jana batao dikhao कहाँ कहां है मुझे जाना बताओ दिखाओ ఎక్కడ ఉంది చూపించు").split(" "));
+  const fillers = new Set(normalise("where is the a an are i want to go take me show find please can you my need for directions towards kahan kaha hai kidhar mujhe jana batao dikhao कहाँ कहां है मुझे जाना बताओ दिखाओ ఎక్కడ ఉంది చూపించు how do get reach kaise jaye jaaye jaun ko ki ke tak कैसे जाएं जाऊं जाऊँ को की के तक ఎలా వెళ్ళాలి వెళ్లాలి నన్ను తీసుకెళ్ళు తీసుకెళ్లు కి").split(" "));
   const closest = new Set(["nearest", "closest", "nearby", "nazdeek", "नज़दीकी", "దగ్గరలో"]);
   function terms(text) {
     return normalise(text).split(" ").filter(Boolean).map(word => vocabulary.get(word) || word);

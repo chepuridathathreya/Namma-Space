@@ -11,12 +11,13 @@
 <body class="report">
 <div class="top"><div class="in">
 <a class="site" href="../index.html">NammaSpace</a>
-<div class="tabs"><a href="../index.html">Project</a><a href="../report/index.html" class="on">Report</a><a href="../research/index.html">Research</a><a href="../sop/index.html">SOP</a><a href="../results/index.html">Results</a><a href="../roadmap/index.html">Roadmap</a></div>
+<div class="tabs"><a href="../index.html">Project</a><a href="../round3/index.html">Round 3</a><a href="../report/index.html" class="on">Report</a><a href="../research/index.html">Research</a><a href="../sop/index.html">SOP</a><a href="../results/index.html">Results</a><a href="../roadmap/index.html">Roadmap</a></div>
 </div></div>
 
 <main class="doc">
 <p class="eyebrow">Technical report &middot; Round 2 edition</p>
 <h1>NammaSpace: Walkable, Searchable Digital Twins from a Single Phone Video</h1>
+<p><a href="../round3/index.html#reconstruction">Read the Round 3 reconstruction method</a></p>
 <p class="byline">Team Matrix<span class="sep">|</span><a href="https://github.com/chepuridathathreya">Chepuri Dathatreya</a><span class="sep">|</span>IIT Techfest 2026, NammaSpace challenge<span class="sep">|</span>Updated 29 November 2026 (first edition 28 October)</p>
 
 <nav class="toc" aria-label="Contents">
@@ -257,7 +258,7 @@ One ordinary phone video of a slow walk through a home becomes a photoreal 3D Ga
 <h2 id="repro"><span class="num">18</span>Reproducibility</h2>
 <p>Everything is in the <a href="https://github.com/chepuridathathreya/Namma-Space">public repository</a>. To view a scene locally:</p>
 <pre><code>git clone https://github.com/chepuridathathreya/Namma-Space
-cd Namma-Space/scenes/hallway-bedroom-4k/site
+cd Namma-Space/scenes/earlier/hallway-bedroom-4k/site
 python -m http.server 8766        # then open http://localhost:8766/</code></pre>
 <p>To build a new scene: run STEP 1 on a computer, train with a notebook from <code>src/training/</code> on Colab or Kaggle, finish with STEP 3 and tag places with STEP 4. Windows launchers are in <code>scripts/windows/</code>, and the full steps are in <code>docs/run-guide.md</code>. On one Linux machine with a 16 GB NVIDIA GPU, <code>python run_all.py --video my_walk.mp4</code> runs the whole pipeline.</p>
 

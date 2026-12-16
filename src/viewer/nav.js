@@ -47,9 +47,31 @@
   };
   Object.defineProperty(MinHeap.prototype, "size", { get: function () { return this.items.length; } });
 
-  function createNavigator(grid) {
+  function clearanceCost(grid, clearance, penalty) {
+    var cols = grid.cols, rows = grid.rows, count = cols * rows, far = 1e9, d = new Float32Array(count), extra = new Float32Array(count);
+    var obstacle = grid.occupied || grid.blocked, D = 1, D2 = Math.SQRT2;
+    for (var i = 0; i < count; i++) d[i] = obstacle[i] ? 0 : far;
+    for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
+      var k = r * cols + c, v = d[k];
+      if (c > 0) v = Math.min(v, d[k - 1] + D);
+      if (r > 0) { v = Math.min(v, d[k - cols] + D); if (c > 0) v = Math.min(v, d[k - cols - 1] + D2); if (c < cols - 1) v = Math.min(v, d[k - cols + 1] + D2); }
+      d[k] = v;
+    }
+    for (var r2 = rows - 1; r2 >= 0; r2--) for (var c2 = cols - 1; c2 >= 0; c2--) {
+      var k2 = r2 * cols + c2, w = d[k2];
+      if (c2 < cols - 1) w = Math.min(w, d[k2 + 1] + D);
+      if (r2 < rows - 1) { w = Math.min(w, d[k2 + cols] + D); if (c2 < cols - 1) w = Math.min(w, d[k2 + cols + 1] + D2); if (c2 > 0) w = Math.min(w, d[k2 + cols - 1] + D2); }
+      d[k2] = w;
+    }
+    for (var j = 0; j < count; j++) { var metres = d[j] * grid.cell; extra[j] = metres < clearance ? penalty * (clearance - metres) / clearance : 0; }
+    return extra;
+  }
+
+  function createNavigator(grid, options) {
     var cols = grid.cols, rows = grid.rows, blocked = grid.blocked, count = cols * rows;
     var g = new Float32Array(count), parent = new Int32Array(count), closed = new Uint8Array(count);
+    var routing = options || grid.routing || null;
+    var extra = routing && routing.clearance > 0 ? clearanceCost(grid, routing.clearance, routing.penalty || 3) : null;
 
     function toCell(x, z) {
       return { c: Math.floor((x - grid.ox) / grid.cell), r: Math.floor((z - grid.oz) / grid.cell) };
@@ -106,7 +128,7 @@
           var step = NEIGHBOURS[k], nc = c + step[0], nr = r + step[1];
           if (!walkable(nc, nr)) continue;
           if (step[0] !== 0 && step[1] !== 0 && (blocked[r * cols + nc] === 1 || blocked[nr * cols + c] === 1)) continue;
-          var next = nr * cols + nc, cost = g[cur] + step[2];
+          var next = nr * cols + nc, cost = g[cur] + step[2] * (extra ? 1 + extra[next] : 1);
           if (cost < g[next]) {
             g[next] = cost;
             parent[next] = cur;
@@ -169,11 +191,21 @@
       return true;
     }
 
+    function lineExtra(ac, ar, bc, br) {
+      var length = Math.hypot(bc - ac, br - ar), n = Math.max(1, Math.ceil(length * 2)), worst = 0;
+      for (var i = 0; i <= n; i++) {
+        var c = Math.floor(ac + (bc - ac) * i / n), r = Math.floor(ar + (br - ar) * i / n);
+        if (c >= 0 && r >= 0 && c < cols && r < rows) worst = Math.max(worst, extra[r * cols + c]);
+      }
+      return worst;
+    }
     function smooth(cells) {
-      var out = [cells[0]], i = 0;
+      var out = [cells[0]], i = 0, pathWorst = null;
+      if (extra) { pathWorst = new Float32Array(cells.length); }
       while (i < cells.length - 1) {
         var j = cells.length - 1;
-        while (j > i + 1 && !lineClear(cells[i].c + 0.5, cells[i].r + 0.5, cells[j].c + 0.5, cells[j].r + 0.5)) j--;
+        if (extra) { var w = 0; for (var q = i; q < cells.length; q++) { w = Math.max(w, extra[cells[q].r * cols + cells[q].c]); pathWorst[q] = w; } }
+        while (j > i + 1 && (!lineClear(cells[i].c + 0.5, cells[i].r + 0.5, cells[j].c + 0.5, cells[j].r + 0.5) || (extra && lineExtra(cells[i].c + 0.5, cells[i].r + 0.5, cells[j].c + 0.5, cells[j].r + 0.5) > pathWorst[j] + 0.05))) j--;
         out.push(cells[j]);
         i = j;
       }

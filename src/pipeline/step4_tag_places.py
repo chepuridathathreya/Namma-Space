@@ -18,6 +18,7 @@ import webbrowser
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(SCRIPTS_DIR, "..", ".."))
 BACKUP_DIR = os.path.join(REPO_ROOT, "tmp", "poi_backups")
+POI_PYTHON = r"C:\namma_poi\env\Scripts\python.exe"
 sys.path.insert(0, SCRIPTS_DIR)
 from pipeline_common import Stages, StopPipeline
 
@@ -108,6 +109,7 @@ def candidate_sites():
     patterns = [
         os.path.join(REPO_ROOT, "workspace", "runs", "*", "site_build", "site"),
         os.path.join(REPO_ROOT, "scenes", "*", "site"),
+        os.path.join(REPO_ROOT, "scenes", "earlier", "*", "site"),
     ]
     sites = []
     for pattern in patterns:
@@ -147,6 +149,18 @@ def stage_locate(context):
     print(f"   site        : {site}")
     print(f"   places file : {poi_path} ({len(existing)} places now)")
     print(f"   walkable map: {context['grid']['cols']} x {context['grid']['rows']} cells of {context['grid']['cell']} m")
+
+
+def suggestion_plan(arguments, poi_python, run_dir, suggestions_file):
+    if arguments.no_suggest:
+        return False, "skipped (--no-suggest). Pin the places by hand."
+    if not os.path.exists(poi_python):
+        return False, f"no automatic POI finder on this PC ({poi_python} is missing). Pin the places by hand."
+    if not os.path.isdir(os.path.join(run_dir, "colmap")):
+        return False, f"no STEP 1 run for this scene ({run_dir}), so no automatic suggestions. Pin the places by hand."
+    if os.path.exists(suggestions_file) and not arguments.suggest:
+        return False, "this site already has suggestions (use --suggest to make them again)."
+    return True, "making automatic suggestions from the STEP 1 frames (a few minutes)."
 
 
 def make_handler(context):
@@ -284,7 +298,8 @@ def main():
     parser = argparse.ArgumentParser(description="NammaSpace STEP 4: tag places (POIs) in the viewer and save a checked pois.json into the site")
     parser.add_argument("--site", help="scene website folder (default: the most recently updated scene site)")
     parser.add_argument("--port", type=int, default=8766)
-    parser.add_argument("--suggest", action="store_true", help="generate a review queue from this site's STEP 1 run")
+    parser.add_argument("--suggest", action="store_true", help="make the automatic suggestions again even if the site already has them")
+    parser.add_argument("--no-suggest", action="store_true", help="skip the automatic suggestions and pin places by hand")
     parser.add_argument("--frames", type=int, default=300, help="maximum frames for --suggest")
     parser.add_argument("--no-browser", action="store_true", help="do not open the browser automatically")
     parser.add_argument("--no-view", action="store_true", help="do not open the normal site after the places file is checked")
@@ -295,15 +310,15 @@ def main():
     stages = Stages("STEP 4", total=3 if arguments.no_view else 4)
     try:
         stages.run("find the scene website and its walkable map", lambda: stage_locate(context))
-        if arguments.suggest:
-            detector = os.path.join(SCRIPTS_DIR, "suggest_places.py")
-            scene = load_json(os.path.join(context["site"], "assets", "manifest.json"))["grid"].removesuffix("_collision.json")
-            command = [r"C:\namma_poi\env\Scripts\python.exe", detector, "--site", context["site"],
-                       "--run", os.path.join(REPO_ROOT, "workspace", "runs", scene), "--frames", str(arguments.frames)]
+        run_dir = os.path.join(REPO_ROOT, "workspace", "runs", load_json(os.path.join(context["site"], "assets", "manifest.json"))["grid"].removesuffix("_collision.json"))
+        go, reason = suggestion_plan(arguments, POI_PYTHON, run_dir, os.path.join(context["site"], "assets", "pois_suggested.json"))
+        print(f"   suggestions : {reason}")
+        if go:
+            command = [POI_PYTHON, os.path.join(SCRIPTS_DIR, "suggest_places.py"), "--site", context["site"], "--run", run_dir, "--frames", str(arguments.frames)]
             try:
                 subprocess.run(command, check=True)
             except (OSError, subprocess.CalledProcessError) as error:
-                raise StopPipeline(f"Suggestion generation failed ({error}). Run without --suggest for manual tagging.") from error
+                print(f"   suggestions : the automatic finder failed ({error}). Pin the places by hand.")
         stages.run("tag places in the browser (Ctrl+C when finished)", lambda: stage_tag(context))
         stages.run("check the saved places file", lambda: stage_check(context))
         if not arguments.no_view:

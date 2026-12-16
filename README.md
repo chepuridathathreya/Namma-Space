@@ -4,7 +4,7 @@ A phone video of an indoor space becomes a photoreal 3D digital twin that runs i
 
 Team Matrix (Chepuri Dathatreya) · IIT Techfest 2026, NammaSpace challenge
 
-**Live app:** https://namma-space.pages.dev/ · **Project page, report and research:** https://namma-space-documentation.pages.dev/
+**Live app:** https://namma-space.pages.dev/ · **Round 3 venue (IIT Bombay lobby and auditorium):** https://namma-space.pages.dev/venue/ · **Project page, report and research:** https://namma-space-documentation.pages.dev/
 
 ## Objective
 
@@ -44,20 +44,22 @@ Scores are measured on frames held out from training.
 
 | Scene | Folder | Frames | Gaussians | PSNR | SSIM | LPIPS | Places |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Hallway and bedroom, 4K | [`scenes/hallway-bedroom-4k`](scenes/hallway-bedroom-4k) | 937 | 394,846 | 29.12 dB | 0.912 | 0.144 | 15 |
-| Research park (test venue) | [`scenes/researchpark`](scenes/researchpark) | 1,211 | 690,856 | 22.34 dB | 0.863 | 0.181 | 9 |
-| Room | [`scenes/room`](scenes/room) | 613 | 541,337 | 27.14 dB | 0.913 | 0.191 | |
-| Hallway and bedroom | [`scenes/hallway-bedroom`](scenes/hallway-bedroom) | 868 | 650,654 | 26.46 dB | 0.874 | 0.244 | 6 |
-| Early bedroom | [`scenes/bedroom-early`](scenes/bedroom-early) | not recorded | 700,000 shown | not scored | | | |
+| Round 3 venue: auditorium | [`scenes/round3-venue/auditorium`](scenes/round3-venue/auditorium) | 2,308 images | 1,500,000 | 22.18 dB | 0.789 | 0.362 | 25 |
+| Round 3 venue: 3rd floor lobby | [`scenes/round3-venue/lobby`](scenes/round3-venue/lobby) | 676 images | 1,500,000 | 21.32 dB | 0.903 | 0.205 | 20 |
+| Hallway and bedroom, 4K | [`scenes/earlier/hallway-bedroom-4k`](scenes/earlier/hallway-bedroom-4k) | 937 | 394,846 | 29.12 dB | 0.912 | 0.144 | 15 |
+| Research park (test venue) | [`scenes/earlier/researchpark`](scenes/earlier/researchpark) | 1,211 | 690,856 | 22.34 dB | 0.863 | 0.181 | 9 |
+| Room | [`scenes/earlier/room`](scenes/earlier/room) | 613 | 541,337 | 27.14 dB | 0.913 | 0.191 | |
+| Hallway and bedroom | [`scenes/earlier/hallway-bedroom`](scenes/earlier/hallway-bedroom) | 868 | 650,654 | 26.46 dB | 0.874 | 0.244 | 6 |
+| Early bedroom | [`scenes/earlier/bedroom-early`](scenes/earlier/bedroom-early) | not recorded | 700,000 shown | not scored | | | |
 
-Gaussians are counts after training, except the early bedroom, which predates scoring. The 4K site shows 344,087 after cleaning. Settings and timings are in each scene's `notes/TRAINING_REPORT.md`, for example [`scenes/hallway-bedroom-4k/notes/TRAINING_REPORT.md`](scenes/hallway-bedroom-4k/notes/TRAINING_REPORT.md), for the Room, Hallway and 4K scenes.
+The Round 3 venue is two rooms joined by a door, built and joined as described in the [multi-room guide](docs/multi-room-guide.md); trained with gsplat MCMC (`src/training/kaggle/STEP2_stack3_mcmc_kaggle.ipynb` settings). Gaussians are counts after training, except the early bedroom, which predates scoring. The 4K site shows 344,087 after cleaning. Settings and timings are in each scene's `notes/TRAINING_REPORT.md`, for example [`scenes/earlier/hallway-bedroom-4k/notes/TRAINING_REPORT.md`](scenes/earlier/hallway-bedroom-4k/notes/TRAINING_REPORT.md), for the Room, Hallway and 4K scenes.
 
 ## Run it
 
 View a scene locally:
 
 ```bash
-cd scenes/hallway-bedroom-4k/site
+cd scenes/earlier/hallway-bedroom-4k/site
 python -m http.server 8766
 ```
 

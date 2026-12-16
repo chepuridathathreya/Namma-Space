@@ -87,4 +87,4 @@ How well this is tested:
 ## What you can verify without any GPU
 
 - The three finished scenes run in any modern browser with WebGL2: serve a `site/` folder with `python -m http.server`.
-- The per-scene training reports record the exact settings, timings and held-out scores, for example [`scenes/room/notes/TRAINING_REPORT.md`](../scenes/room/notes/TRAINING_REPORT.md).
+- The per-scene training reports record the exact settings, timings and held-out scores, for example [`scenes/earlier/room/notes/TRAINING_REPORT.md`](../scenes/earlier/room/notes/TRAINING_REPORT.md).

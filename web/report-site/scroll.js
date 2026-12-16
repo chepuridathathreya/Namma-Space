@@ -1,9 +1,3 @@
-if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-
-if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-window.scrollTo(0, 0);
-window.addEventListener('pageshow', function (e) { if (e.persisted) window.scrollTo(0, 0); });
-
 var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function easeInOut(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
@@ -28,6 +22,7 @@ document.addEventListener('click', function (e) {
   var target = document.getElementById(link.getAttribute('href').slice(1));
   if (!target) return;
   e.preventDefault();
+  history.pushState(null, "", link.hash);
   var y = target.getBoundingClientRect().top + window.scrollY - 12;
   if (reduceMotion) window.scrollTo(0, y); else glideTo(y);
 });

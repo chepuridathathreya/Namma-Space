@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "frames": 300,
+  "pois": [
+    {
+      "id": "auto_d67547e195908ad56123",
+      "name": "Fire extinguisher 1",
+      "category": "fire extinguisher",
+      "aliases": [
+        "fire extinguisher"
+      ],
+      "photo": "poi_photos/d67547e195908ad56123.jpg",
+      "description": "Fire extinguisher identified from multiple camera views",
+      "views": 19,
+      "confidence": 0.896,
+      "stand": {
+        "x": 2.1458,
+        "z": 2.0684
+      },
+      "x": 3.355,
+      "y": 0.557,
+      "z": 2.901
+    },
+    {
+      "id": "auto_f2b2018c8ee0cac6d07f",
+      "name": "Fire extinguisher 2",
+      "category": "fire extinguisher",
+      "aliases": [
+        "fire extinguisher"
+      ],
+      "photo": "poi_photos/f2b2018c8ee0cac6d07f.jpg",
+      "description": "Fire extinguisher identified from multiple camera views",
+      "views": 23,
+      "confidence": 0.892,
+      "stand": {
+        "x": -5.2542,
+        "z": -2.9316
+      },
+      "x": -6.537,
+      "y": 0.687,
+      "z": -3.634
+    },
+    {
+      "id": "auto_1a5c75f0532a19dd9f6e",
+      "name": "Fire extinguisher 3",
+      "category": "fire extinguisher",
+      "aliases": [
+        "fire extinguisher"
+      ],
+      "photo": "poi_photos/1a5c75f0532a19dd9f6e.jpg",
+      "description": "Fire extinguisher identified from multiple camera views",
+      "views": 25,
+      "confidence": 0.862,
+      "stand": {
+        "x": 1.0458,
+        "z": -4.4316
+      },
+      "x": 2.226,
+      "y": 0.713,
+      "z": -5.235
+    },
+    {
+      "id": "auto_8cfff7c7fe313d7954a5",
+      "name": "Fire extinguisher 4",
+      "category": "fire extinguisher",
+      "aliases": [
+        "fire extinguisher"
+      ],
+      "photo": "poi_photos/8cfff7c7fe313d7954a5.jpg",
+      "description": "Fire extinguisher identified from multiple camera views",
+      "views": 9,
+      "confidence": 0.859,
+      "stand": {
+        "x": -5.3542,
+        "z": 1.8684
+      },
+      "x": -6.084,
+      "y": 1.394,
+      "z": 3.125
+    },
+    {
+      "id": "auto_0a152b5321c71256c259",
+      "name": "Door 1",
+      "category": "door",
+      "aliases": [
+        "door",
+        "glass entrance door"
+      ],
+      "photo": "poi_photos/0a152b5321c71256c259.jpg",
+      "description": "Door identified from multiple camera views",
+      "views": 12,
+      "confidence": 0.457,
+      "stand": {
+        "x": -3.6542,
+        "z": 2.2684
+      },
+      "x": -3.366,
+      "y": 0.997,
+      "z": 3.676
+    },
+    {
+      "id": "auto_80e32b5923c69f85f61d",
+      "name": "Projector 1",
+      "category": "projector",
+      "aliases": [
+        "ceiling mounted projector"
+      ],
+      "photo": "poi_photos/80e32b5923c69f85f61d.jpg",
+      "description": "Projector identified from multiple camera views",
+      "views": 24,
+      "confidence": 0.457,
+      "stand": {
+        "x": 2.7458,
+        "z": 0.4684
+      },
+      "x": 2.396,
+      "y": 2.469,
+      "z": 1.871
+    },
+    {
+      "id": "auto_46984238e5962325a6f7",
+      "name": "TV 1",
+      "category": "tv",
+      "aliases": [
+        "television",
+        "wall mounted TV screen"
+      ],
+      "photo": "poi_photos/46984238e5962325a6f7.jpg",
+      "description": "TV identified from multiple camera views",
+      "views": 10,
+      "confidence": 0.347,
+      "stand": {
+        "x": -0.6542,
+        "z": -2.6316
+      },
+      "x": -1.833,
+      "y": 0.605,
+      "z": -3.535
+    },
+    {
+      "id": "auto_24e08c7bebc8ea88e8ee",
+      "name": "Exit sign 1",
+      "category": "exit sign",
+      "aliases": [
+        "emergency exit sign"
+      ],
+      "photo": "poi_photos/24e08c7bebc8ea88e8ee.jpg",
+      "description": "Exit sign identified from multiple camera views",
+      "views": 31,
+      "confidence": 0.384,
+      "stand": {
+        "x": 1.1458,
+        "z": -4.6316
+      },
+      "x": 2.041,
+      "y": 1.743,
+      "z": -5.503
+    },
+    {
+      "id": "auto_f977ed6f5075acc577f2",
+      "name": "TV 2",
+      "category": "tv",
+      "aliases": [
+        "television",
+        "wall mounted TV screen"
+      ],
+      "photo": "poi_photos/f977ed6f5075acc577f2.jpg",
+      "description": "TV identified from multiple camera views",
+      "views": 8,
+      "confidence": 0.415,
+      "stand": {
+        "x": -0.7542,
+        "z": 0.4684
+      },
+      "x": -0.887,
+      "y": 0.423,
+      "z": -0.972
+    },
+    {
+      "id": "auto_75babc064eff8dcf5e65",
+      "name": "Exit sign 2",
+      "category": "exit sign",
+      "aliases": [
+        "emergency exit sign"
+      ],
+      "photo": "poi_photos/75babc064eff8dcf5e65.jpg",
+      "description": "Exit sign identified from multiple camera views",
+      "views": 36,
+      "confidence": 0.407,
+      "stand": {
+        "x": 3.2458,
+        "z": 1.7684
+      },
+      "x": 2.75,
+      "y": 1.631,
+      "z": 3.137
+    },
+    {
+      "id": "auto_9bce0ddcd4338c0b2d47",
+      "name": "Exit sign 3",
+      "category": "exit sign",
+      "aliases": [
+        "emergency exit sign"
+      ],
+      "photo": "poi_photos/9bce0ddcd4338c0b2d47.jpg",
+      "description": "Exit sign identified from multiple camera views",
+      "views": 10,
+      "confidence": 0.329,
+      "stand": {
+        "x": 6.5458,
+        "z": 1.8684
+      },
+      "x": 7.875,
+      "y": 2.418,
+      "z": 2.419
+    },
+    {
+      "id": "auto_9e5924bb75e8a76e2565",
+      "name": "TV 3",
+      "category": "tv",
+      "aliases": [
+        "television",
+        "wall mounted TV screen"
+      ],
+      "photo": "poi_photos/9e5924bb75e8a76e2565.jpg",
+      "description": "TV identified from multiple camera views",
+      "views": 20,
+      "confidence": 0.33,
+      "stand": {
+        "x": 0.0458,
+        "z": 1.0684
+      },
+      "x": -1.411,
+      "y": 0.525,
+      "z": 1.047
+    },
+    {
+      "id": "auto_2d4d25ac31bbc5a43c36",
+      "name": "Exit sign 4",
+      "category": "exit sign",
+      "aliases": [
+        "emergency exit sign"
+      ],
+      "photo": "poi_photos/2d4d25ac31bbc5a43c36.jpg",
+      "description": "Exit sign identified from multiple camera views",
+      "views": 8,
+      "confidence": 0.369,
+      "stand": {
+        "x": -5.7542,
+        "z": -3.0316
+      },
+      "x": -6.581,
+      "y": 1.828,
+      "z": -4.203
+    },
+    {
+      "id": "auto_284eb08065f73ce7a041",
+      "name": "Exit sign 5",
+      "category": "exit sign",
+      "aliases": [
+        "emergency exit sign"
+      ],
+      "photo": "poi_photos/284eb08065f73ce7a041.jpg",
+      "description": "Exit sign identified from multiple camera views",
+      "views": 6,
+      "confidence": 0.328,
+      "stand": {
+        "x": 6.1458,
+        "z": -4.6316
+      },
+      "x": 7.29,
+      "y": 2.515,
+      "z": -5.533
+    },
+    {
+      "id": "auto_59047d5bacf885a1a57a",
+      "name": "Door 2",
+      "category": "door",
+      "aliases": [
+        "door",
+        "glass entrance door"
+      ],
+      "photo": "poi_photos/59047d5bacf885a1a57a.jpg",
+      "description": "Door identified from multiple camera views",
+      "views": 3,
+      "confidence": 0.386,
+      "stand": {
+        "x": -0.8542,
+        "z": 2.1684
+      },
+      "x": -0.198,
+      "y": 0.802,
+      "z": 3.467
+    }
+  ]
+}

@@ -44,7 +44,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     root = os.path.join(REPO, "scenes")
-    for scene in sorted(os.listdir(root)):
+    for scene in sorted(os.listdir(root)) + sorted(os.path.join("earlier", name) for name in os.listdir(os.path.join(root, "earlier"))):
         site = os.path.join(root, scene, "site")
         if not os.path.isdir(site):
             continue

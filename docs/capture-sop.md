@@ -1,11 +1,11 @@
 # NammaSpace capture SOP
 
-Standard operating procedure for filming an indoor space so that it can be rebuilt as a walkable 3D scene. It is written from what we actually did for the Room scene, the best capture whose phone settings were recorded, from the 4K hallway and bedroom capture, which gave our best score, and from what went wrong in earlier captures. Sections 1 to 10 describe only methods we used. Section 11 is the plan for a venue with several rooms or floors (Round 3).
+Standard operating procedure for filming an indoor space so that it can be rebuilt as a walkable 3D scene. It is written from what we actually did for the Room scene, the best capture whose phone settings were recorded, from the 4K hallway and bedroom capture, which gave our best score, and from what went wrong in earlier captures. Sections 1 to 10 describe only methods we used. Section 11 covers the Round 3 venue and the updated procedure for connected rooms.
 
 ## 1. Scope
 
 - One indoor space, such as a room, a hallway or a bedroom, captured with one phone.
-- One video is one scene. Scenes are never merged. A venue with several rooms or floors is filmed as one continuous video (section 11).
+- For connected rooms, record each room separately and add a link video through the doorway (section 11).
 - Output of this procedure: a handheld video plus a small set of still photos, both taken by the same person with the same camera settings.
 
 ## 2. Equipment and settings
@@ -116,12 +116,19 @@ What the Techfest portal asks for: a Google Drive folder link, shared as "Anyone
 
 Evaluation criteria: SOP and pipeline soundness, visual quality and model fidelity, web viewer performance, and documentation and video clarity.
 
-## 11. Several rooms or floors (Round 3 plan)
+## 11. Connected rooms after Round 3
 
-The Round 3 venue is expected to be about two rooms, possibly on two floors. Our scenes so far were single spaces, so this section is a plan built from our own findings and from multi-room results that other teams published. It has not yet been tested by us end to end.
+At IIT Bombay we captured four 4K videos at 30 fps (45.5 minutes) and 338 photos. One combined model compressed the hall and another overlapped the lobby. We separated the rooms and joined them at the door. See the [multi-room guide](multi-room-guide.md) for the commands and manual steps.
 
-**Why one continuous video.** STEP 1 takes one video. Rooms filmed as separate videos also join badly: one published multi-room test scored 26.1 dB for one room alone, 21.2 dB for two rooms and 12.5 dB for four rooms filmed as separate clips. Stopping and restarting the recording loses the overlap COLMAP needs to connect the rooms.
+1. Record one slow loop per room at a steady height. Cover the aisles, corners and open floor. Keep the original clips separate.
+2. Record a short walk through each doorway, including the approach and exit. Repeat in reverse when possible. Photograph signs and door frames up close.
+3. Check sharpness before leaving. Refilm blurred or missing connections.
+4. Plot the camera paths from above before training. Reject overlapping rooms, implausible proportions or missing aisles. Verify against a measured distance where available.
+5. Train each room separately and set the paired doorway locations. Test routes from each entrance and walk the connection both ways.
 
+### Earlier planning checklist
+
+The original single-take assumption failed for this venue. Apply the following checks within each room.
 **Before filming**
 
 1. Same phone, same Pro settings and same lens as section 2 for the whole venue. Lights on and fixed, no people, mirrors covered (section 3).
@@ -147,5 +154,3 @@ The Round 3 venue is expected to be about two rooms, possibly on two floors. Our
 3. Play the video back at each doorway and corner: edges must not be smeared or doubled. Re-film while still at the venue if they are.
 4. Write one line per video and photo set in `capture_log.csv`: file name, rooms and floors covered, start and end time, lighting, notes.
 5. Copy the original files to the laptop by cable. Messaging apps recompress video.
-
-**If one video is not possible** (storage or battery), start the next video on the spot where the last one ended, facing the same way, and film that view for 5 seconds before moving. Name the files in walking order, for example `R01_GF_Hall.mp4`, `R02_FF_Lab.mp4`. STEP 1 currently processes one video, so joining several needs their frames placed in one folder by hand; avoid it if at all possible.

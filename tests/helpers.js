@@ -5,9 +5,9 @@ const ROOT = path.resolve(__dirname, "..");
 const VIEWER = path.join(ROOT, "src", "viewer");
 
 const SCENES = {
-  room: { grid: "scenes/room/site/assets/room_v1_collision.json" },
-  hallway: { grid: "scenes/hallway-bedroom/site/assets/hallway_bedroom_v2_collision.json", pois: "scenes/hallway-bedroom/site/assets/pois.json" },
-  hallway4k: { grid: "scenes/hallway-bedroom-4k/site/assets/vid_20261114_142211_collision.json", pois: "scenes/hallway-bedroom-4k/site/assets/pois.json" }
+  room: { grid: "scenes/earlier/room/site/assets/room_v1_collision.json" },
+  hallway: { grid: "scenes/earlier/hallway-bedroom/site/assets/hallway_bedroom_v2_collision.json", pois: "scenes/earlier/hallway-bedroom/site/assets/pois.json" },
+  hallway4k: { grid: "scenes/earlier/hallway-bedroom-4k/site/assets/vid_20261114_142211_collision.json", pois: "scenes/earlier/hallway-bedroom-4k/site/assets/pois.json" }
 };
 
 function loadGrid(relativePath) {

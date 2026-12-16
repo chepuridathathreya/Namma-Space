@@ -57,6 +57,10 @@ kbd { font: 500 var(--text-s) var(--font); color: var(--fg); border: 1px solid v
 #head .head-right { display: flex; align-items: center; gap: var(--space-2); flex: none; pointer-events: none; }
 #fpsTop { display: inline-flex; align-items: center; min-height: var(--target); padding: 0 var(--space-3); font-size: var(--text-m); color: var(--muted); }
 #fpsTop b { color: var(--fg); font-weight: 600; margin-right: var(--space-1); }
+#voiceBtn { display: inline-flex; align-items: center; justify-content: center; min-width: var(--target); padding: 0 10px; }
+#voiceBtn[hidden] { display: none; }
+#voiceBtn .on { display: none; } #voiceBtn[aria-pressed="true"] .on { display: block; } #voiceBtn[aria-pressed="true"] .off { display: none; }
+#voiceBtn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
 #head { position: fixed; top: max(var(--space-3), env(safe-area-inset-top)); left: var(--space-4); right: var(--space-4); display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); pointer-events: none; }
 #head h1 { margin: 0; padding: var(--space-2) var(--space-3); font-size: var(--text-l); font-weight: 600; line-height: 1.5; min-width: 0; text-wrap: balance; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 #head .btn { pointer-events: auto; flex: none; }
@@ -132,6 +136,33 @@ body:not(.mouse-locked) #controls .when-locked, body.mouse-locked #controls .whe
 @keyframes ldpulse { 50% { opacity: 0.35; } }
 @media (prefers-reduced-motion: reduce) { #ldsteps li.active::before { animation: none; } #loading { transition: none; } }
 #ldfacts { color: var(--fg) !important; }
+#liftdoors { display: none; position: fixed; inset: 0; z-index: 7; pointer-events: none; }
+body.lift #liftdoors { display: block; }
+#liftdoors i { position: absolute; top: 0; bottom: 0; width: 50%; background: linear-gradient(90deg, #7f868c, #c3c8cc 46%, #9aa0a6); transition: transform 1.5s cubic-bezier(0.6, 0, 0.2, 1) 0.4s; }
+#liftdoors i:first-of-type { left: 0; box-shadow: inset -2px 0 0 #5c6166; }
+#liftdoors i:last-of-type { right: 0; box-shadow: inset 2px 0 0 #5c6166; }
+#liftdoors b { position: absolute; top: 12%; left: 50%; transform: translateX(-50%); padding: 6px 14px; border-radius: 8px; background: #111; color: #ffb347; font: 600 28px/1 system-ui, sans-serif; letter-spacing: 0.05em; z-index: 1; transition: opacity 0.4s ease 0.2s; }
+body.arrived #liftdoors i:first-of-type { transform: translateX(-100%); }
+body.arrived #liftdoors i:last-of-type { transform: translateX(100%); }
+body.arrived #liftdoors b { opacity: 0; }
+#doorBtn { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 6; padding: 12px 20px; border-radius: 999px; border: 1px solid var(--line); background: var(--accent); color: #111; font: 600 var(--text-m)/1.2 inherit; cursor: pointer; }
+body.doorfade::after { content: ""; position: fixed; inset: 0; z-index: 20; background: #000; animation: doorfade 0.45s ease forwards; }
+@keyframes doorfade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #liftdoors { display: none !important; } body.doorfade::after { animation: none; } }
+#stage { transition: filter 0.6s ease-out; }
+body.whoosh #stage { filter: blur(3px) brightness(0.3); transition: filter 0.75s cubic-bezier(0.6, 0, 1, 1); }
+body.whoosh::after { content: ""; position: fixed; inset: 0; z-index: 20; pointer-events: none; background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 20%, rgba(0, 0, 0, 0.9) 85%); animation: doorfade 0.75s ease-in forwards; }
+body.whoosh #doorBtn, body.whoosh .poi-labels { opacity: 0; transition: opacity 0.2s; }
+@media (prefers-reduced-motion: reduce) { body.whoosh #stage { filter: brightness(0.3); } }
+#doorTag { position: fixed; left: 0; top: 0; z-index: 6; display: grid; grid-template-columns: 1fr auto; column-gap: 10px; align-items: center; max-width: min(300px, 80vw); padding: 10px 14px; border-radius: var(--radius-sheet); border: 1px solid var(--glass-line, var(--line)); background: var(--surface); -webkit-backdrop-filter: var(--glass-blur, none); backdrop-filter: var(--glass-blur, none); box-shadow: var(--glass-shadow, none); color: var(--fg); font: 500 var(--text-s)/1.35 var(--font); text-align: left; cursor: pointer; will-change: transform; opacity: 0.86; transition: opacity 0.2s, border-color 0.2s, box-shadow 0.2s; }
+#doorTag::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px; margin-left: -6px; transform: rotate(45deg); background: inherit; border-right: 1px solid var(--glass-line, var(--line)); border-bottom: 1px solid var(--glass-line, var(--line)); }
+#doorTag b { grid-column: 1; font: 600 var(--text-l)/1.2 var(--font); }
+#doorTag span { grid-column: 1; color: var(--muted); }
+#doorTag kbd { grid-column: 2; grid-row: 1 / span 2; display: none; padding: 6px 10px; border-radius: var(--radius); background: var(--accent); color: var(--on-accent); font: 700 var(--text-m)/1 var(--font); }
+#doorTag.ready { opacity: 1; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22), var(--glass-shadow, none); }
+#doorTag.ready kbd { display: block; }
+#doorBtn { background: var(--surface) !important; color: var(--fg) !important; border: 1px solid var(--accent) !important; -webkit-backdrop-filter: var(--glass-blur, none); backdrop-filter: var(--glass-blur, none); box-shadow: var(--glass-shadow, none); }
+body.whoosh #doorTag { opacity: 0; }
 #bar { width: 100%; height: var(--space-1); background: var(--line); overflow: hidden; border-radius: 2px; }
 #bar i { display: block; height: 100%; width: 0; background: var(--accent); }
 #err { color: var(--warn); }
@@ -166,6 +197,7 @@ html.embed #dock { width: min(440px, calc(100% - 128px)); padding-bottom: var(--
 #settings .sheet, #guide .card { background: rgba(26, 29, 36, 0.72); }
 #minimap { background: rgba(26, 29, 36, 0.2); -webkit-backdrop-filter: blur(6px) saturate(1.2); backdrop-filter: blur(6px) saturate(1.2); border-radius: var(--radius-sheet); }
 #minimap canvas { background: rgba(17, 19, 24, 0.22); border-radius: var(--radius); }
+@media (max-width: 720px) { #minimap { background: rgba(17, 19, 24, 0.72); } #minimap canvas { background: rgba(17, 19, 24, 0.6); } }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -179,6 +211,7 @@ html.embed #dock { width: min(440px, calc(100% - 128px)); padding-bottom: var(--
   <div class="head-right">
     <span id="fpsTop" class="panel"><b id="fpsTopVal">--</b> fps</span>
     <a class="btn" id="arBtn" hidden>AR</a>
+    <button type="button" class="btn" id="voiceBtn" aria-pressed="false" aria-label="Voice guidance" title="Voice guidance" hidden><svg class="on" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="off" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button type="button" class="btn" id="settingsBtn" aria-haspopup="dialog" aria-controls="settings">Settings</button>
   </div>
 </header>
@@ -233,6 +266,13 @@ html.embed #dock { width: min(440px, calc(100% - 128px)); padding-bottom: var(--
         <button type="button" data-look="1.6" aria-pressed="false">Fast</button>
       </div>
     </div>
+    <div class="field"><span id="voiceLabel">Voice language</span>
+      <div class="seg" id="voice" role="group" aria-labelledby="voiceLabel">
+        <button type="button" data-voice="en" aria-pressed="true">English</button>
+        <button type="button" data-voice="hi" aria-pressed="false" lang="hi">हिन्दी</button>
+        <button type="button" data-voice="te" aria-pressed="false" lang="te">తెలుగు</button>
+      </div>
+    </div>
     <div class="field"><span id="mapsLabel">Maps</span>
       <div class="seg" role="group" aria-labelledby="mapsLabel">
         <button type="button" id="mapBtn" aria-pressed="false">Live map</button>
@@ -263,10 +303,12 @@ html.embed #dock { width: min(440px, calc(100% - 128px)); padding-bottom: var(--
   </div>
 </div>
 
+<div id="liftdoors" aria-hidden="true"><i></i><i></i><b id="liftfloor"></b></div>
+<button id="doorBtn" type="button" hidden></button>
 <div id="loading"><div class="ld">
   <p class="ldbrand">NammaSpace</p>
   <h2 id="ldscene">Loading scene</h2>
-  <p>A 3D scan of a real place, built from one phone video.</p>
+  <p id="ldsub">A 3D scan of a real place, built from one phone video.</p>
   <ol id="ldsteps">
     <li data-step="map"><span>Walk map</span><small></small></li>
     <li data-step="places"><span>Places</span><small></small></li>

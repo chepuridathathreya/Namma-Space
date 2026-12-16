@@ -1,0 +1,64 @@
+{
+ "splat": "round3_lobby.qsplat",
+ "grid": "round3_lobby_collision.json",
+ "spark": {
+  "files": [
+   "round3_lobby_sh3_1of1.spz",
+   "round3_lobby_floor.spz"
+  ],
+  "matrix": [
+   0.6052963518347781,
+   -0.04334655163447509,
+   0.34273985969309817,
+   0.0,
+   -0.14556719465191703,
+   -0.6590616467591787,
+   0.1737272175503505,
+   0.0,
+   0.31330452726096336,
+   -0.22246804430752654,
+   -0.5814477198900214,
+   0.0,
+   -2.7306780964071162,
+   1.4050450502182732,
+   -4.222731321047185,
+   1.0
+  ],
+  "sh": 3,
+  "count": 250222,
+  "floorPatch": 6049
+ },
+ "arrival": {
+  "title": "3rd floor",
+  "subtitle": "Lift lobby. The doors open in front of the lobby.",
+  "lift": "3"
+ },
+ "spawns": {
+  "start": {
+   "x": -2.3,
+   "z": 3.6,
+   "forwardX": 0.34,
+   "forwardZ": -0.94
+  },
+  "fromAuditorium": {
+   "x": -0.57,
+   "z": -1.38,
+   "forwardX": -0.37,
+   "forwardZ": 0.93,
+   "arrival": {
+    "title": "3rd floor lobby",
+    "subtitle": "Back from the auditorium, at the foot of the granite steps."
+   }
+  }
+ },
+ "doors": [
+  {
+   "x": 0.45,
+   "z": -3.98,
+   "radius": 1.0,
+   "label": "Go up the steps to the Auditorium",
+   "href": "../auditorium/?spawn=entrance"
+  }
+ ],
+ "pois": "pois.json"
+}

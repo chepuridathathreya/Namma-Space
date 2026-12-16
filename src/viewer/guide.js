@@ -103,16 +103,28 @@
     chevrons.frustumCulled = false; chevrons.renderOrder = 6; chevrons.visible = false; chevrons.count = 0;
     opts.scene.add(chevrons);
 
-    var beam = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 2.6, 32, 1, true), new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
-      uniforms: { pulse: { value: 0 } },
-      vertexShader: "varying float vY; void main() { vY = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-      fragmentShader: "uniform float pulse; varying float vY; void main() { float a = pow(1.0 - vY, 1.3) * (0.8 + 0.2 * pulse); gl_FragColor = vec4(vec3(1.0, 0.68, 0.18) * a, a); }"
-    }));
-    beam.geometry.translate(0, 1.3, 0);
-    var ring = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.4, 48), new THREE.MeshBasicMaterial({ color: 0xF59E0B, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+    var ACCENT = new THREE.Color(0x38BDF8);
+    function glowMaterial(fragment) {
+      return new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+        uniforms: { pulse: { value: 0 }, wave: { value: 0 }, tint: { value: ACCENT } },
+        vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+        fragmentShader: "uniform float pulse; uniform float wave; uniform vec3 tint; varying vec2 vUv; void main() { " + fragment + " }"
+      });
+    }
+    var pool = new THREE.Mesh(new THREE.CircleGeometry(0.55, 48), glowMaterial("float r = length(vUv - 0.5) * 2.0; float a = smoothstep(1.0, 0.0, r) * (0.22 + 0.06 * pulse); gl_FragColor = vec4(tint * a, a);"));
+    pool.rotation.x = -Math.PI / 2;
+    var ring = new THREE.Mesh(new THREE.RingGeometry(0.26, 0.31, 64), new THREE.MeshBasicMaterial({ color: 0xE0F2FE, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
     ring.rotation.x = -Math.PI / 2;
-    var beacon = new THREE.Group(); beacon.add(beam); beacon.add(ring); beacon.visible = false; beacon.renderOrder = 7;
+    var ripple = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.34, 64), new THREE.MeshBasicMaterial({ color: 0x38BDF8, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+    ripple.rotation.x = -Math.PI / 2;
+    var thread = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 1.25), glowMaterial("float a = smoothstep(0.0, 0.25, vUv.y) * smoothstep(1.0, 0.75, vUv.y) * 0.55; gl_FragColor = vec4(mix(tint, vec3(1.0), 0.4) * a, a);"));
+    thread.geometry.translate(0, 0.62, 0);
+    var gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), new THREE.MeshBasicMaterial({ color: 0xE0F2FE, transparent: true, opacity: 0.95, depthWrite: false }));
+    var gemEdge = new THREE.LineSegments(new THREE.EdgesGeometry(gem.geometry), new THREE.LineBasicMaterial({ color: 0x38BDF8, transparent: true, opacity: 0.9 }));
+    gem.scale.set(1, 1.5, 1); gem.add(gemEdge);
+    var beacon = new THREE.Group(); [pool, ring, ripple, thread, gem].forEach(function (part) { part.renderOrder = 7; beacon.add(part); });
+    beacon.visible = false;
     opts.scene.add(beacon);
     var placeMatrix = new THREE.Matrix4(), placeQuat = new THREE.Quaternion(), placeScale = new THREE.Vector3(1, 1, 1), placePos = new THREE.Vector3(), upAxis = new THREE.Vector3(0, 1, 0);
 
@@ -132,9 +144,11 @@
     function drawBeacon(points, toWorld, seconds) {
       var end = points[points.length - 1], w = toWorld(end.x, end.z);
       beacon.position.set(w.x, w.y + 0.01, w.z);
-      var p = opts.reduceMotion && opts.reduceMotion.matches ? 0 : Math.sin(seconds * 3);
-      beam.material.uniforms.pulse.value = p;
-      ring.scale.setScalar(1 + 0.12 * p);
+      var still = opts.reduceMotion && opts.reduceMotion.matches, p = still ? 0 : Math.sin(seconds * 2.4), w = still ? 0.5 : (seconds / 1.8) % 1;
+      pool.material.uniforms.pulse.value = p;
+      ripple.scale.setScalar(1 + 2.2 * w); ripple.material.opacity = 0.8 * (1 - w) * (1 - w);
+      gem.position.y = 1.32 + (still ? 0 : 0.045 * Math.sin(seconds * 1.6)); gem.rotation.y = still ? 0 : seconds * 0.9;
+      if (opts.camera) thread.rotation.y = Math.atan2(opts.camera.position.x - w.x, opts.camera.position.z - w.z);
       beacon.visible = true;
     }
 

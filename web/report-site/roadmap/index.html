@@ -10,12 +10,14 @@
 <body>
 <div class="top"><div class="in">
 <a class="site" href="../index.html">NammaSpace</a>
-<div class="tabs"><a href="../index.html">Project</a><a href="../report/index.html">Report</a><a href="../research/index.html">Research</a><a href="../sop/index.html">SOP</a><a href="../results/index.html">Results</a><a href="../roadmap/index.html" class="on">Roadmap</a></div>
+<div class="tabs"><a href="../index.html">Project</a><a href="../round3/index.html">Round 3</a><a href="../report/index.html">Report</a><a href="../research/index.html">Research</a><a href="../sop/index.html">SOP</a><a href="../results/index.html">Results</a><a href="../roadmap/index.html" class="on">Roadmap</a></div>
 </div></div>
 <div class="page">
 <h1>Roadmap</h1>
-<p>Where NammaSpace stands after Round 2, and what comes next. Known limitations are listed in section 19 of the <a href="../report/index.html#limits">technical report</a>.</p>
+<p><a href="../round3/index.html#routing">See how routes cross rooms</a></p>
+<p>Where NammaSpace stands after Round 3, and what comes next. Known limitations are listed in section 19 of the <a href="../report/index.html#limits">technical report</a>.</p>
 
+<h2>Round 3 at IIT Bombay</h2><p>The third-floor lobby and auditorium now have separate height grids and a doorway connection. The next steps are to measure the seating tiers more accurately and automate door placement.</p>
 <h2>Done in Round 2</h2>
 <div class="wrap"><table>
 <tr><th>Item</th><th>What was built</th></tr>
@@ -28,12 +30,8 @@
 </table></div>
 <p class="small">Details in Part II of the <a href="../report/index.html#places">technical report</a> and on the <a href="../results/index.html#places">results</a> page.</p>
 
-<h2>Next: Round 3, a multi-floor venue</h2>
-<p>Round 3 is an on-site capture of a larger venue with more than one floor. Our collision grid is two-dimensional, so routes between floors need each floor as its own grid, joined where stairs or lifts connect them, and the capture walk has to include those connections. The SOP will need a section for larger spaces.</p>
-
 <h2>Augmented reality</h2>
-<p>The scene is metric, with the floor at zero and units in metres, and it carries a walkable map and named places. That makes it a candidate for augmented reality: held up in the real space, the phone could show the stored places and the route on top of the camera view. The main open question is how to place the phone accurately inside the scan.</p>
-
+<p>The prototype locates a phone using a reference image map or a QR marker. The Research Park test matched 41 of 48 requests. An on-site test still needs to measure position error and tracking drift in the auditorium.</p>
 <h2>Faster reconstruction with an AI model</h2>
 <p>COLMAP takes about 50 minutes on a laptop for the 4K scene. We tested LingBot-Map, a neural network that predicts camera poses: it was about ten times faster but scored about 8 dB lower, on 240 frames against COLMAP's 954. It is kept in <code>experimental/lingbot</code>. See section 14 of the <a href="../report/index.html#lingbot">report</a>.</p>
 

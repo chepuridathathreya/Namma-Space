@@ -4,8 +4,9 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 out="$root/tmp/wrangler_run/site_landing_$(date +%Y%m%d_%H%M%S)"
 mkdir -p "$out"
 copy_site() {
-  mkdir -p "$2"
-  (cd "$1" && tar cf - --exclude=__pycache__ --exclude=serve.py --exclude=START_WINDOWS.bat --exclude=README_RUN.txt .) | (cd "$2" && tar xf -)
+  local src="$1" dst="$2"; shift 2
+  mkdir -p "$dst"
+  (cd "$src" && tar cf - --exclude=__pycache__ --exclude=serve.py --exclude=START_WINDOWS.bat --exclude=README_RUN.txt "$@" .) | (cd "$dst" && tar xf -)
 }
 build_ar() {
   mkdir -p "$2/assets" "$2/vendor" "$2/fonts"
@@ -16,13 +17,15 @@ build_ar() {
   if [ -f "$1/assets/map.webp" ]; then cp "$1/assets/map.webp" "$2/assets/"; fi
 }
 copy_site "$root/web/landing" "$out"
-copy_site "$root/scenes/room/site" "$out/room"
-copy_site "$root/scenes/hallway-bedroom/site" "$out/hallway"
-copy_site "$root/scenes/bedroom-early/site" "$out/bedroom"
-copy_site "$root/scenes/hallway-bedroom-4k/site" "$out/hallway-4k"
-build_ar "$root/scenes/hallway-bedroom-4k/site" "$out/ar/hallway-4k"
-copy_site "$root/scenes/researchpark/site" "$out/researchpark"
-copy_site "$root/scenes/researchpark-blackwell/site" "$out/researchpark-blackwell"
-build_ar "$root/scenes/researchpark/site" "$out/ar/researchpark"
+copy_site "$root/scenes/earlier/room/site" "$out/room"
+copy_site "$root/scenes/earlier/hallway-bedroom/site" "$out/hallway"
+copy_site "$root/scenes/earlier/bedroom-early/site" "$out/bedroom"
+copy_site "$root/scenes/earlier/hallway-bedroom-4k/site" "$out/hallway-4k"
+build_ar "$root/scenes/earlier/hallway-bedroom-4k/site" "$out/ar/hallway-4k"
+copy_site "$root/scenes/earlier/researchpark/site" "$out/researchpark"
+copy_site "$root/scenes/earlier/researchpark-blackwell/site" "$out/researchpark-blackwell"
+build_ar "$root/scenes/earlier/researchpark/site" "$out/ar/researchpark"
+copy_site "$root/scenes/round3-venue" "$out/venue" --exclude='*.rad' --exclude=./ar --exclude=venue.json --exclude=README.md
+if [ -n "${STAGE_ONLY:-}" ]; then echo "$out"; exit 0; fi
 cd "$root/tmp/wrangler_run"
 npx wrangler pages deploy "$(basename "$out")" --project-name namma-space --branch main --commit-dirty=true

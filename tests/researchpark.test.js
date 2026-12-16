@@ -6,7 +6,7 @@ const { loadGrid, loadPois, segmentStaysWalkable } = require("./helpers.js");
 const { createNavigator } = require("../src/viewer/nav.js");
 const poi = require("../src/viewer/poi.js");
 
-const assets = path.resolve(__dirname, "../scenes/researchpark/site/assets");
+const assets = path.resolve(__dirname, "../scenes/earlier/researchpark/site/assets");
 const available = fs.existsSync(path.join(assets, "manifest.json"));
 const scene = available && loadPois(path.join(assets, "manifest.json"));
 const tagged = available && loadPois(path.join(assets, scene.pois)).pois;

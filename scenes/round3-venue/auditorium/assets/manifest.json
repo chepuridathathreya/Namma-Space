@@ -1,0 +1,92 @@
+{
+ "splat": "round3_auditorium.qsplat",
+ "grid": "round3_auditorium_collision.json",
+ "spark": {
+  "files": [
+   "round3_auditorium_sh1_1of2.spz",
+   "round3_auditorium_sh1_2of2.spz",
+   "round3_auditorium_floor.spz"
+  ],
+  "matrix": [
+   0.4119968319136842,
+   -0.08345789809910714,
+   -3.187316322513569,
+   0.0,
+   0.989553733200792,
+   -3.051767738729493,
+   0.20781970065830982,
+   0.0,
+   -3.030962548370554,
+   -1.0076906261934815,
+   -0.3654005778324999,
+   0.0,
+   1.9989375346110445,
+   1.7469352425582754,
+   -2.9572988503296775,
+   1.0
+  ],
+  "sh": 3,
+  "count": 1500000,
+  "floorPatch": 2428,
+  "rad": "round3_auditorium_full_sh3-lod.rad",
+  "paged": true,
+  "mobile": {
+   "files": [
+    "round3_auditorium_mobile_sh1.spz",
+    "round3_auditorium_floor.spz"
+   ],
+   "matrix": [
+    0.4119968319136842,
+    -0.08345789809910714,
+    -3.187316322513569,
+    0.0,
+    0.989553733200792,
+    -3.051767738729493,
+    0.20781970065830982,
+    0.0,
+    -3.030962548370554,
+    -1.0076906261934815,
+    -0.3654005778324999,
+    0.0,
+    1.9989375346110445,
+    1.7469352425582754,
+    -2.9572988503296775,
+    1.0
+   ],
+   "count": 397032,
+   "sh": 1
+  }
+ },
+ "arrival": {
+  "title": "Auditorium",
+  "subtitle": "At the main entrance door, at the top of the seating."
+ },
+ "spawns": {
+  "start": {
+   "x": 6.47,
+   "z": 1.43,
+   "forwardX": -0.95,
+   "forwardZ": -0.31
+  },
+  "entrance": {
+   "x": 6.47,
+   "z": 1.43,
+   "forwardX": -0.95,
+   "forwardZ": -0.31
+  }
+ },
+ "doors": [
+  {
+   "x": 7.93,
+   "z": 1.32,
+   "radius": 0.8,
+   "label": "Back to the 3rd floor lobby",
+   "href": "../lobby/?spawn=fromAuditorium"
+  }
+ ],
+ "pois": "pois.json",
+ "routing": {
+  "clearance": 0.6,
+  "penalty": 3
+ }
+}
