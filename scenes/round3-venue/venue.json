@@ -10,6 +10,7 @@
     "round3_lobby_collision.json",
     "round3_lobby_sh3_1of1.spz",
     "round3_lobby_floor.spz",
+    "pois.json",
     "pois_suggested.json",
     "poi_photos"
    ],
@@ -58,7 +59,9 @@
     "round3_auditorium_sh1_2of2.spz",
     "round3_auditorium_floor.spz",
     "round3_auditorium_mobile_sh1.spz",
-    "round3_auditorium_full_sh3-lod.rad"
+    "pois.json",
+    "pois_suggested.json",
+    "poi_photos"
    ],
    "extra": {
     "arrival": {
@@ -91,7 +94,8 @@
     "routing": {
      "clearance": 0.6,
      "penalty": 3
-    }
+    },
+    "pois": "pois.json"
    }
   }
  }

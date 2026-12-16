@@ -1,0 +1,66 @@
+
+==============================================================================
+ STEP 3 - stage 2/2: align splat to the collision map, clean it, build the website
+==============================================================================
+   $ C:\Tools\splat-repair\core\.venv\Scripts\python.exe D:\Namma space\src\pipeline\clean_floaters.py --ply D:\Namma space\workspace\runs\round3_lobby\site_build\_cleaned\splat.ply --splat-repair C:\Tools\splat-repair
+   floaters found: 232,112 of 1,500,000 splats (15.47%) in 6 s
+   WARNING: that is over the 5% safety limit, so real parts of the scene may be among them. The splat is left untouched.
+   $ C:\Python314\python.exe D:\Namma space\src\pipeline\finish_scene.py --result D:\Namma space\workspace\runs\round3_lobby\site_build\_cleaned --world D:\Namma space\workspace\runs\round3_lobby\world\world.json --sparse D:\Namma space\workspace\runs\round3_lobby\colmap\best --grid D:\Namma space\workspace\runs\round3_lobby\world\round3_lobby_collision.json --name round3_lobby --out D:\Namma space\workspace\runs\round3_lobby\site_build --title Round 3 Lobby
+   [1/7] reading result
+         1,500,000 gaussians, nerfstudio scale 1.00000
+   [2/7] testing alignment candidates against the COLMAP points
+         candidate identity                     median distance to COLMAP points: 0.174 m
+         candidate colmap_to_nerfstudio_swap    median distance to COLMAP points: 4.814 m
+         -> using 'identity'
+   [3/7] transforming gaussians into the viewer world frame
+   [4/7] trimming stray gaussians
+         removed 1,245,982  transparent (<0.05 opacity)
+         removed       683  too large (>1.0 m)
+         removed     3,122  far from any observed surface (>1.2 m)
+         kept 250,213 of 1,500,000
+   [5/7] sanity checks in the world frame
+         lowest dense height band (floor) at y = +0.03 m (should be ~0.00)
+         height range (1-99%): -0.14 .. +3.43 m
+   [6/7] writing cleaned PLY + .qsplat
+   Total Gaussians in PLY: 250,213
+   Raw buffer size: 4.06 MB
+   Success! Output written to D:\Namma space\workspace\runs\round3_lobby\site_build\round3_lobby.qsplat (3.76 MB)
+   [7/7] assembling the website (copy of the viewer template, the template itself is untouched)
+   
+   DONE. gaussians in viewer: 250,213   qsplat: 3.9 MB
+   WEBSITE_DIR=D:\Namma space\workspace\runs\round3_lobby\site_build\site
+   $ C:\Python314\python.exe D:\Namma space\src\pipeline\polish_splat.py --ply D:\Namma space\workspace\runs\round3_lobby\site_build\round3_lobby_world.ply --out-ply D:\Namma space\workspace\runs\round3_lobby\site_build\round3_lobby_world.ply --out-qsplat D:\Namma space\workspace\runs\round3_lobby\site_build\round3_lobby.qsplat D:\Namma space\workspace\runs\round3_lobby\site_build\site\assets\round3_lobby.qsplat --smooth-floor 0.0
+      splat floor at y = +0.002 m, 250,213 gaussians in
+      floor cut is off: the splats under a shiny floor stay, so the floor does not turn see-through
+      removed 4,536 above 3.3 m
+      sorted most-important-first (opacity x size), kept 245,677
+      first 250,000 carry 1.0x the average importance, the rest nanx
+   Total Gaussians in PLY: 245,677
+   Raw buffer size: 3.98 MB
+   Success! Output written to D:\Namma space\workspace\runs\round3_lobby\site_build\round3_lobby.qsplat (3.64 MB)
+      wrote D:\Namma space\workspace\runs\round3_lobby\site_build\round3_lobby_world.ply and 2 .qsplat file(s), 3.8 MB
+   $ C:\Python314\python.exe D:\Namma space\src\pipeline\build_collision_from_splat.py --ply D:\Namma space\workspace\runs\round3_lobby\site_build\round3_lobby_world.ply --world D:\Namma space\workspace\runs\round3_lobby\world\world.json --sparse D:\Namma space\workspace\runs\round3_lobby\colmap\best --grid D:\Namma space\workspace\runs\round3_lobby\world\round3_lobby_collision.json --out-grid D:\Namma space\workspace\runs\round3_lobby\site_build\round3_lobby_collision.json D:\Namma space\workspace\runs\round3_lobby\site_build\site\assets\round3_lobby_collision.json --preview D:\Namma space\workspace\runs\round3_lobby\site_build\round3_lobby_walkable_map.png
+      [1/4] reading the cleaned splat
+            245,677 gaussians, 31,366 solid enough to count
+      [2/4] finding the floor in the splat
+            splat floor at y = +0.002 m (the walking floor is y = 0.000)
+            several floor levels: 1% of cells measured from the splat, heights -0.62 .. +0.98 m
+      [3/4] building the walkable map from the splat
+      [4/4] combining with the camera-path map
+            ledges (floor rises over 0.35 m between cells) blocked in 564 cells
+            walkable cells: camera-path map 8155, splat map 2422, combined 7578
+            walked path inside the main region: 96%  (regions found: 42)
+   STOP: the start position is blocked in the combined map
+
+ STOPPED: walkable map from the splat failed with exit code 1
+
+------------------------------------------------------------------------------
+ TIME TAKEN
+------------------------------------------------------------------------------
+  find the result zip and the matching STEP 1 data            0s  ok
+  align splat to the collision map, clean it, build the website       18s  STOPPED
+------------------------------------------------------------------------------
+  TOTAL                                                      18s
+------------------------------------------------------------------------------
+
+ RESULT: STOPPED. Fix the problem above and run STEP 3 again.

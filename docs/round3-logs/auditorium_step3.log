@@ -1,0 +1,88 @@
+
+==============================================================================
+ STEP 3 - stage 2/2: align splat to the collision map, clean it, build the website
+==============================================================================
+   $ C:\Tools\splat-repair\core\.venv\Scripts\python.exe D:\Namma space\src\pipeline\clean_floaters.py --ply D:\Namma space\workspace\runs\round3_auditorium\site_build\_cleaned\splat.ply --splat-repair C:\Tools\splat-repair
+   floaters found: 10,201 of 1,500,000 splats (0.68%) in 10 s
+   removed them, 1,489,799 splats left
+   $ C:\Python314\python.exe D:\Namma space\src\pipeline\finish_scene.py --result D:\Namma space\workspace\runs\round3_auditorium\site_build\_cleaned --world D:\Namma space\workspace\runs\round3_auditorium\world\world.json --sparse D:\Namma space\workspace\runs\round3_auditorium\colmap\best --grid D:\Namma space\workspace\runs\round3_auditorium\world\round3_auditorium_collision.json --name round3_auditorium --out D:\Namma space\workspace\runs\round3_auditorium\site_build --title Round 3 Auditorium
+   [1/7] reading result
+         1,489,799 gaussians, nerfstudio scale 1.00000
+   [2/7] testing alignment candidates against the COLMAP points
+         candidate identity                     median distance to COLMAP points: 0.033 m
+         candidate colmap_to_nerfstudio_swap    median distance to COLMAP points: 1.564 m
+         -> using 'identity'
+   [3/7] transforming gaussians into the viewer world frame
+   [4/7] trimming stray gaussians
+         removed 1,089,963  transparent (<0.05 opacity)
+         removed       887  too large (>1.0 m)
+         removed       710  far from any observed surface (>1.2 m)
+         kept 398,239 of 1,489,799
+   [5/7] sanity checks in the world frame
+         lowest dense height band (floor) at y = +0.03 m (should be ~0.00)
+         height range (1-99%): -0.07 .. +2.69 m
+   [6/7] writing cleaned PLY + .qsplat
+   Total Gaussians in PLY: 398,239
+   Raw buffer size: 6.46 MB
+   Success! Output written to D:\Namma space\workspace\runs\round3_auditorium\site_build\round3_auditorium.qsplat (6.02 MB)
+   [7/7] assembling the website (copy of the viewer template, the template itself is untouched)
+   
+   DONE. gaussians in viewer: 398,239   qsplat: 6.3 MB
+   WEBSITE_DIR=D:\Namma space\workspace\runs\round3_auditorium\site_build\site
+   $ C:\Python314\python.exe D:\Namma space\src\pipeline\polish_splat.py --ply D:\Namma space\workspace\runs\round3_auditorium\site_build\round3_auditorium_world.ply --out-ply D:\Namma space\workspace\runs\round3_auditorium\site_build\round3_auditorium_world.ply --out-qsplat D:\Namma space\workspace\runs\round3_auditorium\site_build\round3_auditorium.qsplat D:\Namma space\workspace\runs\round3_auditorium\site_build\site\assets\round3_auditorium.qsplat --smooth-floor 0.0
+      splat floor at y = +0.002 m, 398,239 gaussians in
+      floor cut is off: the splats under a shiny floor stay, so the floor does not turn see-through
+      removed 332 above 3.3 m
+      sorted most-important-first (opacity x size), kept 397,907
+      first 250,000 carry 1.6x the average importance, the rest 0.0x
+   Total Gaussians in PLY: 397,907
+   Raw buffer size: 6.45 MB
+   Success! Output written to D:\Namma space\workspace\runs\round3_auditorium\site_build\round3_auditorium.qsplat (5.98 MB)
+      wrote D:\Namma space\workspace\runs\round3_auditorium\site_build\round3_auditorium_world.ply and 2 .qsplat file(s), 6.3 MB
+   $ C:\Python314\python.exe D:\Namma space\src\pipeline\build_collision_from_splat.py --ply D:\Namma space\workspace\runs\round3_auditorium\site_build\round3_auditorium_world.ply --world D:\Namma space\workspace\runs\round3_auditorium\world\world.json --sparse D:\Namma space\workspace\runs\round3_auditorium\colmap\best --grid D:\Namma space\workspace\runs\round3_auditorium\world\round3_auditorium_collision.json --out-grid D:\Namma space\workspace\runs\round3_auditorium\site_build\round3_auditorium_collision.json D:\Namma space\workspace\runs\round3_auditorium\site_build\site\assets\round3_auditorium_collision.json --preview D:\Namma space\workspace\runs\round3_auditorium\site_build\round3_auditorium_walkable_map.png
+      [1/4] reading the cleaned splat
+            397,907 gaussians, 36,625 solid enough to count
+      [2/4] finding the floor in the splat
+            splat floor at y = +0.077 m (the walking floor is y = 0.000)
+            several floor levels: 1% of cells measured from the splat, heights -0.07 .. +1.64 m
+      [3/4] building the walkable map from the splat
+      [4/4] combining with the camera-path map
+            ledges (floor rises over 0.35 m between cells) blocked in 460 cells
+            walkable cells: camera-path map 5952, splat map 3866, combined 6193
+            walked path inside the main region: 99%  (regions found: 98)
+            obstacle heights recorded for 440 of 2305 obstacle cells, tallest 2.62 m
+            backdrop behind the splat (plain floor and ceiling fill): {'floor': [54, 34, 30], 'ceiling': [88, 63, 53], 'ceilingY': 2.54}
+            wrote D:\Namma space\workspace\runs\round3_auditorium\site_build\round3_auditorium_collision.json
+            wrote D:\Namma space\workspace\runs\round3_auditorium\site_build\site\assets\round3_auditorium_collision.json
+            preview picture: D:\Namma space\workspace\runs\round3_auditorium\site_build\round3_auditorium_walkable_map.png
+   $ C:\Python314\python.exe D:\Namma space\src\pipeline\export_spark.py --ply D:\Namma space\workspace\runs\round3_auditorium\site_build\splat_trained.ply --assets D:\Namma space\workspace\runs\round3_auditorium\site_build\site\assets
+   [1/5] reading D:\Namma space\workspace\runs\round3_auditorium\site_build\splat_trained.ply
+         1,500,000 splats, 15 SH coefficients per channel beyond the base colour
+   [2/5] matching against the published round3_auditorium.qsplat
+         scale 3.21492, 360,415 of 376,970 attribute matches agree
+         397,907 of 397,907 published splats found (median offset 0.16 mm), 397,032 kept
+   [3/5] encoding SPZ with SH degree 3
+         round3_auditorium_sh3_1of1.spz: 397,032 splats, 18.0 MiB
+   [4/5] writing the transform into manifest.json
+   [5/5] done
+   $ C:\Python314\python.exe D:\Namma space\src\pipeline\patch_floor.py --ply D:\Namma space\workspace\runs\round3_auditorium\site_build\round3_auditorium_world.ply --grid D:\Namma space\workspace\runs\round3_auditorium\site_build\round3_auditorium_collision.json --sparse D:\Namma space\workspace\runs\round3_auditorium\colmap\best --world D:\Namma space\workspace\runs\round3_auditorium\world\world.json --frames D:\Namma space\workspace\runs\round3_auditorium\frames --assets D:\Namma space\workspace\runs\round3_auditorium\site_build\site\assets --out-qsplat D:\Namma space\workspace\runs\round3_auditorium\site_build\round3_auditorium.qsplat D:\Namma space\workspace\runs\round3_auditorium\site_build\site\assets\round3_auditorium.qsplat
+      floor at y = +0.002 m; 2,428 of 6,193 walkable cells (39%) are covered less than 50%
+      coloured from 562 frames; 0 cells were never seen up close and took their neighbours' colour
+   Total Gaussians in PLY: 400,335
+   Raw buffer size: 6.49 MB
+   Success! Output written to D:\Namma space\workspace\runs\round3_auditorium\site_build\round3_auditorium.qsplat (5.99 MB)
+      added 2,428 floor splats to the .qsplat and round3_auditorium_floor.spz
+
+ -> stage 2/2 finished in 2m 21s
+
+------------------------------------------------------------------------------
+ TIME TAKEN
+------------------------------------------------------------------------------
+  find the result zip and the matching STEP 1 data            0s  ok
+  align splat to the collision map, clean it, build the website    2m 21s  ok
+------------------------------------------------------------------------------
+  TOTAL                                                   2m 21s
+------------------------------------------------------------------------------
+
+ STEP 3 FINISHED. Website files: D:\Namma space\workspace\runs\round3_auditorium\site_build\site
+  Serve them with:  python -m http.server 8765 --directory D:\Namma space\workspace\runs\round3_auditorium\site_build\site
