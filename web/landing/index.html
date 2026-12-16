@@ -142,10 +142,12 @@ td.na { color: var(--muted); }
 kbd { font: 500 12px var(--font); color: var(--fg); border: 1px solid var(--edge); border-radius: 4px; padding: 0 var(--space-1); }
 @media (max-width: 880px) { .viewer { grid-template-columns: 1fr; } .viewer ul { grid-column: 1; grid-row: auto; } }
 
-.limits { display: grid; gap: var(--space-4); grid-template-columns: 1fr 1fr; }
+.limits { display: grid; gap: var(--space-4); grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
+.limits .card.works { border-color: rgba(52, 211, 153, 0.6); }
+.limits h3 { margin-bottom: var(--space-3); }
 .limits .card.next { border-color: var(--accent); }
 .limits ul { margin: 0; padding-left: var(--space-6); display: grid; gap: var(--space-2); color: var(--muted); font-size: 16px; }
-@media (max-width: 720px) { .limits { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) { .limits { grid-template-columns: 1fr; } }
 
 footer { padding: var(--space-8) 0 var(--space-12); border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 footer .wrap { display: flex; gap: var(--space-4); justify-content: space-between; flex-wrap: wrap; }
@@ -570,19 +572,32 @@ section.dusk { padding-block: calc(var(--space-16) + 64px); }
       <h2>What works today, and what comes next</h2>
     </div>
     <div class="limits">
+      <article class="card works">
+        <h3>Works today</h3>
+        <ul>
+          <li>Two rooms of the IIT Bombay venue, joined by a door you walk through; the next room swaps in without reloading.</li>
+          <li>45 places, searchable in English, हिन्दी and తెలుగు, with routes around seats and across rooms.</li>
+          <li>Runs in the browser on graphics cards, built-in graphics and phones, about 25 fps on a mid-range phone.</li>
+          <li>Optional spoken directions in three languages.</li>
+          <li>Repeatable from our GitHub: a multi-room guide with PASS or FAIL checks.</li>
+        </ul>
+      </article>
       <article class="card">
         <h3>Known limits</h3>
         <ul>
-          <li>Ceilings and areas the camera barely saw are rough or dark.</li>
-          <li>The walkable grid stores one floor height per 10 cm cell. It handles ramps and raked seating, but two floors stacked above each other need separate rooms joined by a door, and the auditorium tiers come out smoothed.</li>
-          <li>Scale assumes a fixed phone height rather than a measured reference object.</li>
+          <li>Ceilings and areas the camera barely saw are rough or dark; the auditorium back door was filmed mostly from far away and is soft.</li>
+          <li>One floor height per 10 cm cell: the seating tiers come out smoothed, and the steps between the rooms are crossed by a door, not walked.</li>
+          <li>Scale assumes a 1.4 m phone height rather than a measured reference.</li>
+          <li>Doors and room splits are set by hand today.</li>
         </ul>
       </article>
       <article class="card next">
         <h3>Next</h3>
         <ul>
-          <li>On-site augmented reality: our phone positioning prototype located 41 of 48 camera pictures at the test venue; it is not yet tested at IIT Bombay.</li>
-          <li>Stronger collision where one source of evidence disagrees with the other.</li>
+          <li>Test AR at the venue: positioning maps are built for both rooms (676 and 2,313 images); the test venue located 41 of 48 camera pictures.</li>
+          <li>Split rooms and place doors automatically from the link video.</li>
+          <li>Walkable steps between rooms, and sharper seating tiers.</li>
+          <li>Film doors and signs up close, and train longer for big halls.</li>
         </ul>
       </article>
     </div>
