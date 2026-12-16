@@ -1,6 +1,6 @@
 # How to Run the Pipeline
 
-Last updated: 2026-11-25. How each script works is in [how-it-works.md](how-it-works.md). This page is only the commands.
+Last updated: 2026-12-17. How each script works is in [how-it-works.md](how-it-works.md). This page is only the commands.
 
 For a picture of the whole flow, see the diagram in the [README](../README.md#approach).
 
@@ -188,15 +188,18 @@ Copy the result zip from Drive, Kaggle or the GPU PC to the laptop folder `works
 
 ## Step 7 - Tag places (STEP 4)
 
-1. Double-click **`scripts/windows/step4_tag_places.bat`**, or run `python src/pipeline/step4_tag_places.py --site scenes/<name>/site`.
-2. The scene opens at `http://localhost:8766/?edit=1`. Aim the centre dot at an object, press `T` and type a name.
-3. Press **Save to project**. Each place is checked against the walkable grid, the old file is backed up and `site/assets/pois.json` is written.
+1. Double-click **`scripts/windows/step4_tag_places.bat`**, or run `python src/pipeline/step4_tag_places.py --site scenes/<name>/site` (for a room of a multi-room venue: `--site scenes/<venue>/<room>`; two rooms at once need two ports, for example `--port 8767`).
+2. If the automatic place finder is installed (`C:\namma_poi`), STEP 4 first makes suggestions from the STEP 1 frames (a few minutes); if not, it says so and you pin places by hand. `--suggest` makes them again, `--no-suggest` skips them.
+3. The scene opens at `http://localhost:8766/?edit=1`. Review each suggestion (keep, rename, delete), or aim the centre dot at an object, press `T` and type a name.
+4. Press **Save to project**. Each place is checked against the walkable grid, the old file is backed up and `site/assets/pois.json` is written.
 
 Search, routes and the place file format are in [places-and-routes.md](places-and-routes.md).
 
 ## Step 8 - Publish the website
 
-Run `bash scripts/deploy.sh`. It copies the landing page and every scene site into a new folder under `tmp/wrangler_run/` and uploads it to the Cloudflare Pages project `namma-space`. It needs bash (Git Bash or WSL on Windows), Node.js for `npx wrangler`, and a Cloudflare login (`npx wrangler login`). Every file must be under 25 MiB, the Cloudflare Pages limit.
+Run `bash scripts/deploy.sh`. It copies the landing page, every scene site and the Round 3 venue (`scenes/round3-venue`, published at `/venue/`) into a new folder under `tmp/wrangler_run/` and uploads it to the Cloudflare Pages project `namma-space`. It needs bash (Git Bash or WSL on Windows), Node.js for `npx wrangler`, and a Cloudflare login (`npx wrangler login`). Every file must be under 25 MiB, the Cloudflare Pages limit. `STAGE_ONLY=1 bash scripts/deploy.sh` builds the folder without uploading, so you can preview it with `python scripts/serve_venue.py 8791 <that folder>`.
+
+For a venue with several rooms, build each room with the steps above, then follow [multi-room-guide.md](multi-room-guide.md) to join them with doors.
 
 ---
 

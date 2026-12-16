@@ -643,6 +643,9 @@
     activeDoor = hit;
     if (hit) doorBtn.textContent = hit.label + (mobileDevice ? "" : "  (E)");
   }
+  var doorWait = document.createElement("div"), doorWaitText = document.createElement("span"), doorWaitTrack = document.createElement("i"), doorWaitBar = document.createElement("b");
+  doorWait.id = "doorWait"; doorWait.hidden = true; doorWait.setAttribute("role", "status");
+  doorWaitTrack.append(doorWaitBar); doorWait.append(doorWaitText, doorWaitTrack); document.body.appendChild(doorWait);
   var doorTag = document.createElement("button"), doorTagRoom = document.createElement("b"), doorTagHint = document.createElement("span"), doorTagKey = document.createElement("kbd"), doorPoint = new THREE.Vector3();
   doorTag.type = "button"; doorTag.id = "doorTag"; doorTag.hidden = true;
   doorTagKey.textContent = mobileDevice ? "Tap" : "E";
@@ -696,7 +699,12 @@
       return Promise.all([fetchBuf(assets + room.manifest.grid), room.manifest.pois ? fetchBuf(assets + room.manifest.pois) : null]).then(function (res) {
         room.grid = parseGrid(JSON.parse(new TextDecoder().decode(res[0]))); room.grid.routing = room.manifest.routing || null;
         room.poiData = res[1] ? JSON.parse(new TextDecoder().decode(res[1])) : null;
-        return Promise.all(picked.spec.files.map(function (file) { return fetchBuf(assets + file); }));
+        var got = picked.spec.files.map(function () { return 0; }), sizes = picked.spec.files.map(function () { return 0; });
+        room.progress = { loaded: 0, total: 0 };
+        return Promise.all(picked.spec.files.map(function (file, i) { return fetchBuf(assets + file, function (loaded, total) {
+          got[i] = loaded; sizes[i] = total;
+          room.progress = { loaded: got.reduce(function (a, b) { return a + b; }, 0), total: sizes.reduce(function (a, b) { return a + b; }, 0) };
+        }); }));
       }).then(function (files) {
         var group = new THREE.Group(), m = new THREE.Matrix4().fromArray(picked.spec.matrix);
         m.decompose(group.position, group.quaternion, group.scale);
@@ -725,8 +733,15 @@
     whoosh = { t: 0, x: camera.position.x, y: camera.position.y, z: camera.position.z, fx: -Math.sin(yaw), fz: -Math.cos(yaw) };
     document.body.classList.add("whoosh");
     var held = new Promise(function (r) { setTimeout(r, WHOOSH_SECONDS * 1000); });
-    Promise.all([target.ready, held]).then(function () { swapTo(target, spawnName, door, carry, push); })
-      .catch(function () { location.href = door.href; });
+    var waitTitle = (target.title || doorRoomName(door)), waitTimer = setInterval(function () {
+      if (target.loaded) { clearInterval(waitTimer); return; }
+      var pr = target.progress || { loaded: 0, total: 0 };
+      doorWaitText.textContent = "Entering the " + waitTitle + (pr.total ? " · " + megabytes(pr.loaded) + " of " + megabytes(pr.total) : "");
+      doorWaitBar.style.width = (pr.total ? Math.round(100 * pr.loaded / pr.total) : 4) + "%";
+      doorWait.hidden = false;
+    }, 250);
+    Promise.all([target.ready, held]).then(function () { clearInterval(waitTimer); doorWait.hidden = true; swapTo(target, spawnName, door, carry, push); })
+      .catch(function () { clearInterval(waitTimer); location.href = door.href; });
   }
   function swapTo(target, spawnName, door, carry, push) {
     saveCurrent();
@@ -980,7 +995,7 @@
     window.__ready = true;
     startReveal(function () { if (!guideSeen() && q.get("guide") !== "0") openGuide(); });
     scheduleAutoTune();
-    setTimeout(prepareLinkedRooms, 2500);
+    setTimeout(prepareLinkedRooms, 300);
     requestAnimationFrame(tick);
   }).catch(function (e) { fail(String(e && e.message || e)); });
 })();

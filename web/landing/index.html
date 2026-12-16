@@ -190,18 +190,31 @@ section.dusk { padding-block: calc(var(--space-16) + 64px); }
 .hero h2.h1 { font-size: clamp(26px, 2.8vw, 40px); font-weight: 700; margin: var(--space-2) 0 var(--space-3); max-width: 24ch; }
 .compare-band { padding: clamp(40px, 6vw, 80px) 0; }
 .compare-band .head { margin-bottom: var(--space-6); }
-.cmp-tabs { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-4); }
-.cmp-tabs button { min-height: 40px; padding: 0 var(--space-4); border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font: 600 14px var(--font); cursor: pointer; }
-.cmp-tabs button[aria-selected="true"] { color: var(--fg); border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
-.cmp { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line); background: var(--surface); user-select: none; touch-action: pan-y; }
-.cmp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.cmp-photo { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.cmp { position: relative; aspect-ratio: 16 / 9; width: min(100%, calc((100vh - 220px) * 16 / 9)); margin: 0 auto; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line); background: var(--surface); user-select: none; touch-action: pan-y; }
+.cmp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: var(--ox, 50%) var(--oy, 50%); transform: scale(var(--zoom, 1)); transition: transform 0.15s ease-out; }
+.cmp:fullscreen { aspect-ratio: auto; border-radius: 0; border: 0; background: #000; }
+.cmp:fullscreen img { object-fit: contain; }
+.cmp-zoom { position: absolute; right: var(--space-3); bottom: var(--space-3); z-index: 2; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(26, 29, 36, 0.62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.16); }
+.cmp-zoom button { min-width: 40px; height: 36px; padding: 0 10px; border-radius: 999px; border: 0; background: transparent; color: var(--fg); font: 600 16px var(--font); cursor: pointer; }
+.cmp-zoom button:hover { background: rgba(255, 255, 255, 0.1); }
+.cmp-zoom button[data-zoom="full"] { font-size: 13px; }
+.cmp-zoom output { min-width: 34px; text-align: center; font: 600 13px var(--font); color: var(--muted); }
+.cmp-hint { color: var(--muted); margin: var(--space-2) auto 0; width: min(100%, calc((100vh - 220px) * 16 / 9)); font-size: 14px; }
+.cmp-thumbs { display: grid; grid-template-columns: repeat(3, minmax(0, 220px)); justify-content: center; gap: var(--space-4); margin-top: var(--space-6); }
+.cmp-thumbs button { display: grid; gap: var(--space-2); padding: 6px; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--surface); color: var(--muted); font: 600 13px var(--font); text-align: left; cursor: pointer; }
+.cmp-thumbs button[aria-selected="true"] { border-color: var(--accent); color: var(--fg); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18); }
+.cmp-thumbs button:hover { border-color: var(--accent); }
+.cmp-thumb { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; }
+.cmp-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cmp-thumb img:last-child { clip-path: inset(0 0 0 50%); }
+.cmp-thumb::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: #fff; }
+.cmp-clip { position: absolute; inset: 0; overflow: hidden; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
 .cmp-handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25); pointer-events: none; }
 .cmp-handle::after { content: "\2194"; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; display: grid; place-items: center; border-radius: 50%; background: rgba(26, 29, 36, 0.7); border: 1px solid rgba(255, 255, 255, 0.4); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font-size: 20px; }
 .cmp input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
 .cmp-label { position: absolute; top: var(--space-3); padding: 6px 10px; border-radius: var(--radius); background: rgba(26, 29, 36, 0.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.16); font-size: 13px; font-weight: 600; pointer-events: none; }
 .cmp-label.left { left: var(--space-3); } .cmp-label.right { right: var(--space-3); }
-@media (max-width: 720px) { .venue-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .venue-hero { min-height: 92vh; } }
+@media (max-width: 720px) { .cmp-thumbs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); } .venue-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .venue-hero { min-height: 92vh; } }
 </style>
 </head>
 <body>
@@ -248,17 +261,24 @@ section.dusk { padding-block: calc(var(--space-16) + 64px); }
       <h2>A real photo, and the same view from our reconstruction</h2>
       <p class="lede">Each pair uses the exact camera position and lens of a real video frame. Drag the handle to compare. The right side is rendered live by the 3D scene you can walk in.</p>
     </div>
-    <div class="cmp-tabs" role="tablist" aria-label="Choose a view">
-      <button type="button" role="tab" aria-selected="true" data-view="stage">From the stage</button>
-      <button type="button" role="tab" aria-selected="false" data-view="seats">From the seats</button>
-      <button type="button" role="tab" aria-selected="false" data-view="steps">Steps to the hall</button>
-    </div>
     <div class="cmp" id="cmp" style="--pos: 50%">
       <img class="cmp-splat" src="img/compare/stage_splat.jpg" width="1600" height="900" alt="The view from the stage, rendered from the 3D Gaussian splat" loading="lazy">
-      <img class="cmp-photo" src="img/compare/stage_photo.jpg" width="1600" height="900" alt="The view from the stage, in a real frame of our phone video" loading="lazy">
+      <div class="cmp-clip"><img class="cmp-photo" src="img/compare/stage_photo.jpg" width="1600" height="900" alt="The view from the stage, in a real frame of our phone video" loading="lazy"></div>
       <span class="cmp-label left">Phone video frame</span><span class="cmp-label right">Our 3D reconstruction</span>
       <span class="cmp-handle" aria-hidden="true"></span>
       <input type="range" min="0" max="100" value="50" aria-label="Slide between the photo and the reconstruction">
+      <div class="cmp-zoom" role="group" aria-label="Zoom">
+        <button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button>
+        <output aria-live="polite">1&times;</output>
+        <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+        <button type="button" data-zoom="full" aria-label="Full screen">Full screen</button>
+      </div>
+    </div>
+    <p class="cmp-hint">Scroll or use + to zoom into the same spot on both images; the zoomed view follows your pointer.</p>
+    <div class="cmp-thumbs" role="tablist" aria-label="More comparisons">
+      <button type="button" role="tab" aria-selected="true" data-view="stage"><span class="cmp-thumb"><img src="img/compare/stage_photo.jpg" alt="" loading="lazy"><img src="img/compare/stage_splat.jpg" alt="" loading="lazy"></span><span>From the stage</span></button>
+      <button type="button" role="tab" aria-selected="false" data-view="seats"><span class="cmp-thumb"><img src="img/compare/seats_photo.jpg" alt="" loading="lazy"><img src="img/compare/seats_splat.jpg" alt="" loading="lazy"></span><span>From the seats</span></button>
+      <button type="button" role="tab" aria-selected="false" data-view="steps"><span class="cmp-thumb"><img src="img/compare/steps_photo.jpg" alt="" loading="lazy"><img src="img/compare/steps_splat.jpg" alt="" loading="lazy"></span><span>Steps to the hall</span></button>
     </div>
   </div>
 </section>
@@ -599,13 +619,23 @@ section.dusk { padding-block: calc(var(--space-16) + 64px); }
   if (!cmp) return;
   var range = cmp.querySelector("input"), photo = cmp.querySelector(".cmp-photo"), splat = cmp.querySelector(".cmp-splat");
   range.addEventListener("input", function () { cmp.style.setProperty("--pos", range.value + "%"); });
+  var zoom = 1, out = cmp.querySelector(".cmp-zoom output");
+  function setZoom(z) { zoom = Math.min(6, Math.max(1, z)); cmp.style.setProperty("--zoom", zoom); out.textContent = (Math.round(zoom * 10) / 10) + "\u00d7"; if (zoom === 1) { cmp.style.setProperty("--ox", "50%"); cmp.style.setProperty("--oy", "50%"); } }
+  function aim(e) { var r = cmp.getBoundingClientRect(); cmp.style.setProperty("--ox", (100 * (e.clientX - r.left) / r.width).toFixed(1) + "%"); cmp.style.setProperty("--oy", (100 * (e.clientY - r.top) / r.height).toFixed(1) + "%"); }
+  cmp.addEventListener("wheel", function (e) { e.preventDefault(); aim(e); setZoom(zoom * (e.deltaY < 0 ? 1.25 : 0.8)); }, { passive: false });
+  cmp.addEventListener("pointermove", function (e) { if (zoom > 1) aim(e); });
+  cmp.querySelector(".cmp-zoom").addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+  cmp.querySelector('[data-zoom="in"]').addEventListener("click", function () { setZoom(zoom * 1.5); });
+  cmp.querySelector('[data-zoom="out"]').addEventListener("click", function () { setZoom(zoom / 1.5); });
+  cmp.querySelector('[data-zoom="full"]').addEventListener("click", function () { if (document.fullscreenElement) document.exitFullscreen(); else if (cmp.requestFullscreen) cmp.requestFullscreen(); });
   var names = { stage: "The view from the stage", seats: "The view from the seats", steps: "The granite steps to the hall" };
-  Array.prototype.forEach.call(document.querySelectorAll(".cmp-tabs button"), function (tab) {
+  Array.prototype.forEach.call(document.querySelectorAll(".cmp-thumbs button"), function (tab) {
     tab.addEventListener("click", function () {
-      Array.prototype.forEach.call(document.querySelectorAll(".cmp-tabs button"), function (t) { t.setAttribute("aria-selected", String(t === tab)); });
+      Array.prototype.forEach.call(document.querySelectorAll(".cmp-thumbs button"), function (t) { t.setAttribute("aria-selected", String(t === tab)); });
       var v = tab.dataset.view;
       photo.src = "img/compare/" + v + "_photo.jpg"; photo.alt = names[v] + " in a real frame of our phone video";
       splat.src = "img/compare/" + v + "_splat.jpg"; splat.alt = names[v] + " rendered from the 3D Gaussian splat";
+      setZoom(1);
     });
   });
 })();

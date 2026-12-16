@@ -163,6 +163,10 @@ body.whoosh #doorBtn, body.whoosh .poi-labels { opacity: 0; transition: opacity 
 #doorTag.ready kbd { display: block; }
 #doorBtn { background: var(--surface) !important; color: var(--fg) !important; border: 1px solid var(--accent) !important; -webkit-backdrop-filter: var(--glass-blur, none); backdrop-filter: var(--glass-blur, none); box-shadow: var(--glass-shadow, none); }
 body.whoosh #doorTag { opacity: 0; }
+#doorWait { position: fixed; left: 50%; top: 50%; z-index: 21; transform: translate(-50%, -50%); display: grid; gap: 10px; min-width: min(320px, 80vw); padding: 14px 18px; border-radius: var(--radius-sheet); background: var(--surface); border: 1px solid var(--glass-line, var(--line)); -webkit-backdrop-filter: var(--glass-blur, none); backdrop-filter: var(--glass-blur, none); box-shadow: var(--glass-shadow, none); color: var(--fg); font: 500 var(--text-m)/1.3 var(--font); text-align: center; }
+#doorWait[hidden] { display: none; }
+#doorWait i { display: block; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+#doorWait b { display: block; height: 100%; width: 4%; background: var(--accent); transition: width 0.25s; }
 #bar { width: 100%; height: var(--space-1); background: var(--line); overflow: hidden; border-radius: 2px; }
 #bar i { display: block; height: 100%; width: 0; background: var(--accent); }
 #err { color: var(--warn); }

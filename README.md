@@ -25,10 +25,10 @@ Constraints set by the organizers: open-source tools only, no commercial reconst
 |---|---|---|---|
 | Capture | One slow, steady 4K walk at one height with exposure locked, plus about 80 photos of corners. Rules are in the [capture SOP](docs/capture-sop.md). | Phone camera | `video.mp4` |
 | 1. Prepare | Keeps the sharpest frame of every half second, solves camera poses and sparse points, finds the floor, sets metric scale and builds a first collision grid from the camera path. | ffmpeg, OpenCV, COLMAP 3.9 | `bundle.zip` |
-| 2. Train | Trains a 3D Gaussian splat for 30,000 steps and scores it on held-out frames. Runs on a free Colab or Kaggle T4 ([cloud training](docs/cloud-training.md)) or on a local NVIDIA GPU of 16 GB or more. | nerfstudio 1.1.5 (splatfacto), gsplat 1.4, PyTorch | `splat.ply` |
+| 2. Train | Trains a 3D Gaussian splat for 30,000 steps and scores it on held-out frames. Runs on a free Colab or Kaggle T4 ([cloud training](docs/cloud-training.md)) or on a local NVIDIA GPU of 16 GB or more. Round 3 rooms were trained with gsplat MCMC, depth loss and a bilateral grid, 1.5 M Gaussians per room (`src/training/kaggle/STEP2_stack3_mcmc_kaggle.ipynb`). | nerfstudio 1.1.5 (splatfacto), gsplat 1.4, PyTorch | `splat.ply` |
 | 3. Finish | Moves the splat into the floor-aligned metric frame, removes floaters and mirror ghosts below the floor, compresses it best-first, and merges a splat-based collision grid with the camera-path grid. | NumPy, SciPy | `.qsplat`, `collision.json` |
 | 4. Tag places | A browser editor: aim at an object, press `T`, name it. Optional automatic suggestions (OWLv2 on the capture frames, placed in 3D from at least three views) wait for a person to accept, rename or reject them. Each place is checked against the walkable grid before it is saved. See [places and routes](docs/places-and-routes.md). | the viewer, Python, OWLv2 (local GPU) | `pois.json` |
-| Viewer | Static website. Draws the splat in full colour with Spark, stops the visitor at walls, searches places (typos, Hindi and Telugu words, "nearest" by walking distance) and draws an A* route on the same grid: 3D floor chevrons that flow toward the place, a light beacon on the destination, a heading arrow and turn-by-turn steps ("Walk 9.8 m, then bear left near the TV"). Details: [places and routes](docs/places-and-routes.md). | Spark 2.4, Three.js 0.180, WebGL2, plain JavaScript, Cloudflare Pages | website |
+| Viewer | Static website. Draws the splat in full colour with Spark, stops the visitor at walls, searches places (typos, Hindi and Telugu words, "nearest" by walking distance) and draws an A* route on the same grid: 3D floor chevrons that flow toward the place, a light beacon on the destination, a heading arrow and turn-by-turn steps ("Walk 9.8 m, then bear left near the TV"). Since Round 3: rooms joined by doors swap in place, routes and search cross between rooms, each device gets a build it can draw (full splat on a graphics card, a cleaned build on built-in graphics and phones), and optional voice guidance speaks English, Hindi or Telugu. Details: [places and routes](docs/places-and-routes.md) and the [multi-room guide](docs/multi-room-guide.md). | Spark 2.4, Three.js 0.180, WebGL2, plain JavaScript, Cloudflare Pages | website |
 
 ## Status
 
@@ -36,7 +36,7 @@ Constraints set by the organizers: open-source tools only, no commercial reconst
 |---|---|---|
 | 1 | Reconstruction and free roaming | Submitted, qualified for Round 2 on 10 Nov 2026 |
 | 2 | POI tagging, search and navigation | Built and live in all scenes with places: 15 places in the 4K scene, 6 in the hallway scene |
-| 3 | On-site capture of a multi-floor venue | Rehearsed end to end on a large test venue (research park, Experiment 5, live). On-site capture at IIT Bombay on 15 Dec 2026 |
+| 3 | On-site capture of a multi-floor venue | Done. Captured the IIT Bombay 3rd floor lobby and auditorium on 15 Dec 2026 (4 videos, 45.5 min, 338 photos); two rooms joined by a door, 45 places, live at https://namma-space.pages.dev/venue/. Pitch on 17 Dec 2026. Earlier rehearsal: research park, Experiment 5. |
 
 ## Results
 

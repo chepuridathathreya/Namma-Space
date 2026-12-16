@@ -1,8 +1,16 @@
 # How Everything Works - a Beginner's Guide
 
-Last updated: 2026-10-28. This guide assumes you know nothing about 3D reconstruction. It explains the idea, every script, every file type, the website, and how the *old* pipeline worked and why it broke. To run things, see [run-guide.md](run-guide.md).
+Last updated: 2026-12-17 (Round 3). This guide assumes you know nothing about 3D reconstruction. It explains the idea, every script, every file type, the website, and how the *old* pipeline worked and why it broke. To run things, see [run-guide.md](run-guide.md).
 
 ---
+
+## 0. What changed by Round 3 (17 Dec 2026)
+
+- **Training (STEP 2):** Round 3 rooms were trained with gsplat's MCMC strategy plus a depth loss and a bilateral grid, with a fixed budget of 1.5 million Gaussians per room ("Stack 3"). The older nerfstudio splatfacto route below still works.
+- **Floors with several levels (STEP 1 and 3):** the walkable map is 2.5D. Every 10 cm cell also stores a floor height, measured from the camera path and refined from the splat, so raked seating and small steps work. Two floors stacked above each other still need two rooms.
+- **Places (STEP 4):** STEP 4 makes automatic suggestions when the finder is installed, and a person confirms, renames or deletes each one.
+- **Several rooms:** a venue is several rooms, each its own reconstruction and walkable map, joined by doors. See [multi-room-guide.md](multi-room-guide.md).
+- **Viewer:** drawn with Spark (Three.js). Doors swap rooms in place with a push-in, routes and search cross rooms, each device gets a build it can draw, labels hide only behind real obstacles, and optional voice guidance speaks English, Hindi or Telugu.
 
 ## 1. The big idea in plain words
 
@@ -131,11 +139,12 @@ The viewer template lives in `src/viewer/` (the live bedroom site in `scenes/ear
 | File | Job |
 |---|---|
 | `index.html` | the page: title, buttons, the on-screen help |
-| `main.js` | our own renderer. Loads `assets/manifest.json`, decodes the `.qsplat`, draws the Gaussians with WebGL, sorts them back-to-front every moment (so see-through blobs blend correctly), handles W A S D, mouse look, and **collision** |
-| `vendor/three.min.js` | the Three.js library, kept local so the site works offline |
+| `main.js` | loads `assets/manifest.json`, picks the splat build for the device, draws it with Spark (`vendor/spark.module.js`, sorting runs in a worker), handles W A S D, mouse look, **collision**, doors between rooms and the live map |
+| `nav.js`, `poi.js`, `poi_ui.js`, `guide.js` | A* routes, place search, labels and cards, the 3D route arrows and destination marker, voice guidance |
+| `vendor/` | Spark and Three.js, kept local so the site works offline |
 | `assets/` | `manifest.json`, the `.qsplat`, the collision JSON (and the optional mesh) |
 
-**Collision in `main.js`:** every frame it tries to move you; if the new spot lies on a `blocked` square it slides you along the wall instead. Your eye height is fixed at `floorY + eyeHeight`. Detail buttons 250k, 500k and All set how many splats are drawn (the file is sorted best-first). Adding `?debug` to the address shows a diagnostics panel (GPU name, canvas size, frame time, sort delay). Buttons: `1` splat, `2` mesh (if any), `M` shows the grid, `R` resets to the start point, and the detail limits (250k / 500k / All) trade quality for speed.
+**Collision in `main.js`:** every frame it tries to move you; if the new spot lies on a `blocked` square it slides you along the wall instead. Your eye height follows the floor height of the cell you stand on, smoothed, so you rise up seating tiers. Detail buttons 250k, 500k and All set how many splats are drawn (the file is sorted best-first). Adding `?debug` to the address shows a diagnostics panel (GPU name, canvas size, frame time, sort delay). Buttons: `1` splat, `2` mesh (if any), `M` shows the grid, `R` resets to the start point, and the detail limits (250k / 500k / All) trade quality for speed.
 
 **Why it can be slow:** the browser must sort and draw up to 700,000 blobs every frame. FPS depends on that number (and on the GPU), not on how long the training took. Fewer Gaussians = faster.
 
