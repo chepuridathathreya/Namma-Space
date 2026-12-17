@@ -1,0 +1,574 @@
+{
+  "version": 1,
+  "pois": [
+    {
+      "id": "auto_d67547e195908ad56123",
+      "name": "Fire extinguisher 1",
+      "category": "fire extinguisher",
+      "aliases": [
+        "fire extinguisher",
+        "extinguisher",
+        "fire cylinder",
+        "अग्निशामक",
+        "आग बुझाने का यंत्र",
+        "అగ్నిమాపక యంత్రం"
+      ],
+      "photo": "poi_photos/d67547e195908ad56123.jpg",
+      "description": "Red fire extinguisher on the aisle wall, near the main entrance",
+      "views": 19,
+      "confidence": 0.896,
+      "stand": {
+        "x": 2.1458,
+        "z": 2.0684
+      },
+      "x": 3.355,
+      "y": 0.557,
+      "z": 2.901
+    },
+    {
+      "id": "auto_f2b2018c8ee0cac6d07f",
+      "name": "Fire extinguisher 2",
+      "category": "fire extinguisher",
+      "aliases": [
+        "fire extinguisher",
+        "extinguisher",
+        "fire cylinder",
+        "अग्निशामक",
+        "आग बुझाने का यंत्र",
+        "అగ్నిమాపక యంత్రం"
+      ],
+      "photo": "poi_photos/f2b2018c8ee0cac6d07f.jpg",
+      "description": "Red fire extinguisher near the stage",
+      "views": 23,
+      "confidence": 0.892,
+      "stand": {
+        "x": -5.2542,
+        "z": -2.9316
+      },
+      "x": -6.537,
+      "y": 0.687,
+      "z": -3.634
+    },
+    {
+      "id": "auto_1a5c75f0532a19dd9f6e",
+      "name": "Fire extinguisher 3",
+      "category": "fire extinguisher",
+      "aliases": [
+        "fire extinguisher",
+        "extinguisher",
+        "fire cylinder",
+        "अग्निशामक",
+        "आग बुझाने का यंत्र",
+        "అగ్నిమాపక యంత్రం"
+      ],
+      "photo": "poi_photos/1a5c75f0532a19dd9f6e.jpg",
+      "description": "Red fire extinguisher on the aisle wall, near the second entrance",
+      "views": 25,
+      "confidence": 0.862,
+      "stand": {
+        "x": 1.0458,
+        "z": -4.4316
+      },
+      "x": 2.226,
+      "y": 0.713,
+      "z": -5.235
+    },
+    {
+      "id": "place_4",
+      "name": "Second Entrance",
+      "aliases": [
+        "Second doorway",
+        "entrance 2",
+        "second door",
+        "exit",
+        "way out",
+        "fire exit",
+        "nikas",
+        "निकास",
+        "बाहर",
+        "బయటకు దారి",
+        "प्रवेश द्वार",
+        "ప్రవేశ ద్వారం"
+      ],
+      "category": "entrance",
+      "x": 7.9,
+      "y": 2.22,
+      "z": -4.68,
+      "description": "The second entrance and exit of the auditorium, at the top of the seating",
+      "stand": {
+        "x": 6.42,
+        "z": -4.56
+      }
+    },
+    {
+      "id": "place_5",
+      "name": "First Entrance",
+      "aliases": [
+        "Entrance 1",
+        "Main entrance",
+        "main door",
+        "lobby",
+        "back to lobby",
+        "exit",
+        "way out",
+        "fire exit",
+        "nikas",
+        "निकास",
+        "बाहर",
+        "బయటకు దారి",
+        "मुख्य द्वार",
+        "ప్రధాన ద్వారం"
+      ],
+      "category": "entrance",
+      "x": 8.41,
+      "y": 2.13,
+      "z": 1.77,
+      "description": "The main entrance and exit of the auditorium, the way back to the 3rd floor lobby",
+      "stand": {
+        "x": 6.93,
+        "z": 1.92
+      }
+    },
+    {
+      "id": "auto_59047d5bacf885a1a57a",
+      "name": "Door 1",
+      "category": "door",
+      "aliases": [
+        "door",
+        "side door",
+        "side exit",
+        "darwaza",
+        "दरवाज़ा",
+        "తలుపు"
+      ],
+      "photo": "poi_photos/59047d5bacf885a1a57a.jpg",
+      "description": "Wooden side door towards the stage, with an exit sign above it",
+      "views": 3,
+      "confidence": 0.386,
+      "stand": {
+        "x": -0.8542,
+        "z": 2.1684
+      },
+      "x": -0.198,
+      "y": 0.802,
+      "z": 3.467
+    },
+    {
+      "id": "auto_0a152b5321c71256c259",
+      "name": "Door 2",
+      "category": "door",
+      "aliases": [
+        "door",
+        "side door",
+        "darwaza",
+        "दरवाज़ा",
+        "తలుపు"
+      ],
+      "photo": "poi_photos/0a152b5321c71256c259.jpg",
+      "description": "Wooden door in the side wall, next to the stage",
+      "views": 12,
+      "confidence": 0.457,
+      "stand": {
+        "x": -3.6542,
+        "z": 2.2684
+      },
+      "x": -3.366,
+      "y": 0.997,
+      "z": 3.676
+    },
+    {
+      "id": "auto_46984238e5962325a6f7",
+      "name": "Speaker 1",
+      "category": "speaker",
+      "aliases": [
+        "speaker",
+        "sound system",
+        "sound box",
+        "स्पीकर",
+        "సౌండ్ స్పీకర్"
+      ],
+      "photo": "poi_photos/46984238e5962325a6f7.jpg",
+      "description": "Black stage speaker at the front of the stage",
+      "views": 10,
+      "confidence": 0.347,
+      "stand": {
+        "x": -0.6542,
+        "z": -2.6316
+      },
+      "x": -1.833,
+      "y": 0.605,
+      "z": -3.535
+    },
+    {
+      "id": "auto_f977ed6f5075acc577f2",
+      "name": "TV 1",
+      "category": "tv",
+      "aliases": [
+        "tv",
+        "television",
+        "stage monitor",
+        "screen on a stand",
+        "monitor",
+        "टीवी",
+        "మానిటర్",
+        "టీవీ"
+      ],
+      "photo": "poi_photos/f977ed6f5075acc577f2.jpg",
+      "description": "TV screen on a stand in front of the stage, facing the speaker",
+      "views": 8,
+      "confidence": 0.415,
+      "stand": {
+        "x": -0.7542,
+        "z": 0.4684
+      },
+      "x": -0.887,
+      "y": 0.423,
+      "z": -0.972
+    },
+    {
+      "id": "auto_9bce0ddcd4338c0b2d47",
+      "name": "Exit sign (main entrance)",
+      "category": "exit sign",
+      "aliases": [
+        "emergency exit sign",
+        "fire exit sign",
+        "निकास संकेत",
+        "ఎగ్జిట్ బోర్డు"
+      ],
+      "photo": "poi_photos/9bce0ddcd4338c0b2d47.jpg",
+      "description": "Green Fire Exit sign above the main entrance",
+      "views": 10,
+      "confidence": 0.329,
+      "stand": {
+        "x": 6.5458,
+        "z": 1.8684
+      },
+      "x": 7.875,
+      "y": 2.418,
+      "z": 2.419
+    },
+    {
+      "id": "auto_284eb08065f73ce7a041",
+      "name": "Exit sign (second entrance)",
+      "category": "exit sign",
+      "aliases": [
+        "emergency exit sign",
+        "fire exit sign",
+        "निकास संकेत",
+        "ఎగ్జిట్ బోర్డు"
+      ],
+      "photo": "poi_photos/284eb08065f73ce7a041.jpg",
+      "description": "Green Fire Exit sign above the second entrance",
+      "views": 6,
+      "confidence": 0.328,
+      "stand": {
+        "x": 6.1458,
+        "z": -4.6316
+      },
+      "x": 7.29,
+      "y": 2.515,
+      "z": -5.533
+    },
+    {
+      "id": "place_12",
+      "name": "Main screen",
+      "aliases": [
+        "projector screen",
+        "big screen",
+        "stage screen",
+        "screen",
+        "projection",
+        "स्क्रीन",
+        "पर्दा",
+        "స్క్రీన్",
+        "తెర"
+      ],
+      "category": "screen",
+      "x": -6.55,
+      "y": 1.87,
+      "z": -0.31,
+      "description": "The big projection screen on the back wall of the stage",
+      "stand": {
+        "x": -4.48,
+        "z": -0.31
+      }
+    },
+    {
+      "id": "place_13",
+      "name": "Speaker 4",
+      "aliases": [
+        "speaker",
+        "sound system",
+        "sound box",
+        "स्पीकर",
+        "సౌండ్ స్పీకర్"
+      ],
+      "category": "speaker",
+      "x": -1.54,
+      "y": 0.64,
+      "z": 1.14,
+      "description": "Black stage speaker at the front of the stage",
+      "stand": {
+        "x": -2.15,
+        "z": 1.22
+      }
+    },
+    {
+      "id": "place_14",
+      "name": "Speaker 3",
+      "aliases": [
+        "speaker",
+        "sound system",
+        "sound box",
+        "स्पीकर",
+        "సౌండ్ స్పీకర్"
+      ],
+      "category": "speaker",
+      "x": -1.48,
+      "y": 0.38,
+      "z": -0.21,
+      "description": "Black stage speaker at the front of the stage",
+      "stand": {
+        "x": -2.31,
+        "z": 0.03
+      }
+    },
+    {
+      "id": "place_15",
+      "name": "Speaker 2",
+      "aliases": [
+        "speaker",
+        "sound system",
+        "sound box",
+        "स्पीकर",
+        "సౌండ్ స్పీకర్"
+      ],
+      "category": "speaker",
+      "x": -1.57,
+      "y": 0.39,
+      "z": -2.23,
+      "description": "Black stage speaker at the front of the stage",
+      "stand": {
+        "x": -2.47,
+        "z": -2.19
+      }
+    },
+    {
+      "id": "place_16",
+      "name": "Speaker 5",
+      "aliases": [
+        "speaker",
+        "sound system",
+        "sound box",
+        "स्पीकर",
+        "సౌండ్ స్పీకర్"
+      ],
+      "category": "speaker",
+      "x": -0.62,
+      "y": 0.39,
+      "z": 1.43,
+      "description": "Black stage speaker at the front of the stage",
+      "stand": {
+        "x": 0.08,
+        "z": 1.74
+      }
+    },
+    {
+      "id": "place_17",
+      "name": "Speaker 6",
+      "aliases": [
+        "speaker",
+        "sound system",
+        "sound box",
+        "स्पीकर",
+        "సౌండ్ స్పీకర్"
+      ],
+      "category": "speaker",
+      "x": -1.39,
+      "y": 0,
+      "z": -3.96,
+      "description": "Black stage speaker at the front of the stage",
+      "stand": {
+        "x": -0.39,
+        "z": -4.17
+      }
+    },
+    {
+      "id": "place_18",
+      "name": "Right curtain",
+      "aliases": [
+        "curtain",
+        "stage curtain",
+        "right curtain",
+        "parda",
+        "पर्दा",
+        "తెర"
+      ],
+      "category": "curtain",
+      "x": -2.25,
+      "y": 1.45,
+      "z": -4.38,
+      "description": "Dark blue stage curtain on the right side of the stage, seen from the seats",
+      "stand": {
+        "x": -1.7,
+        "z": -4.53
+      }
+    },
+    {
+      "id": "place_19",
+      "name": "Left curtain",
+      "aliases": [
+        "curtain",
+        "stage curtain",
+        "left curtain",
+        "parda",
+        "पर्दा",
+        "తెర"
+      ],
+      "category": "curtain",
+      "x": -1.85,
+      "y": 1.4,
+      "z": 2.85,
+      "description": "Dark blue stage curtain on the left side of the stage, seen from the seats",
+      "stand": {
+        "x": -0.97,
+        "z": 2.59
+      }
+    },
+    {
+      "id": "place_20",
+      "name": "Fire extinguisher sign",
+      "aliases": [
+        "fire sign",
+        "extinguisher sign",
+        "fire safety sign",
+        "अग्निशामक संकेत",
+        "అగ్నిమాపక బోర్డు"
+      ],
+      "category": "sign",
+      "x": 2.02,
+      "y": 1.75,
+      "z": -5.5,
+      "description": "Red fire extinguisher sign on the wall above Fire extinguisher 3",
+      "stand": {
+        "x": 1.71,
+        "z": -4.4
+      }
+    },
+    {
+      "id": "place_21",
+      "name": "Exit sign (side door)",
+      "aliases": [
+        "emergency exit sign",
+        "fire exit sign",
+        "side exit sign",
+        "निकास संकेत",
+        "ఎగ్జిట్ బోర్డు"
+      ],
+      "category": "exit sign",
+      "x": -0.42,
+      "y": 2.04,
+      "z": 3.39,
+      "description": "Green exit sign above the side door near the stage (Door 1)",
+      "stand": {
+        "x": -0.33,
+        "z": 2.43
+      }
+    },
+    {
+      "id": "place_22",
+      "name": "Control room",
+      "aliases": [
+        "control room",
+        "sound room",
+        "projection room",
+        "booth",
+        "light and sound",
+        "नियंत्रण कक्ष",
+        "కంట్రోల్ రూమ్"
+      ],
+      "category": "room",
+      "x": 8.12,
+      "y": 2.11,
+      "z": -1.91,
+      "description": "Control room window in the back wall, between the two entrances",
+      "stand": {
+        "x": 6.9,
+        "z": -1.09
+      }
+    },
+    {
+      "id": "place_23",
+      "name": "Last row",
+      "aliases": [
+        "back row",
+        "last seats",
+        "back seats",
+        "top row",
+        "seats",
+        "kursi",
+        "पीछे की सीटें",
+        "आखिरी पंक्ति",
+        "వెనుక వరుస",
+        "చివరి వరుస"
+      ],
+      "category": "seats",
+      "x": 7.34,
+      "y": 1.5,
+      "z": -1.59,
+      "description": "The last and highest row of seats, next to the entrances",
+      "stand": {
+        "x": 7.03,
+        "z": -0.44
+      }
+    },
+    {
+      "id": "place_24",
+      "name": "First row",
+      "aliases": [
+        "front row",
+        "first seats",
+        "front seats",
+        "seats",
+        "kursi",
+        "आगे की सीटें",
+        "पहली पंक्ति",
+        "ముందు వరుస",
+        "మొదటి వరుస"
+      ],
+      "category": "seats",
+      "x": 0.25,
+      "y": 0.6,
+      "z": -1.01,
+      "description": "The first row of seats, closest to the stage",
+      "stand": {
+        "x": -0.11,
+        "z": -0.74
+      }
+    },
+    {
+      "id": "place_25",
+      "name": "Stage",
+      "aliases": [
+        "main stage area",
+        "stage",
+        "main stage",
+        "dais",
+        "manch",
+        "मंच",
+        "स्टेज",
+        "వేదిక",
+        "స్టేజ్"
+      ],
+      "category": "stage",
+      "x": -4,
+      "y": 0.35,
+      "z": -0.77,
+      "description": "The main wooden stage at the front of the auditorium",
+      "stand": {
+        "x": -2.6,
+        "z": 0.1
+      }
+    }
+  ]
+}

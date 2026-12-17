@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111318">
+<title>NammaSpace AR</title>
+<style>
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 400 600; font-display: swap; src: url(fonts/dm-sans-latin.woff2) format("woff2"); }
+:root {
+  color-scheme: dark;
+  --bg: #111318; --surface: #1A1D24; --surface-2: #23272F; --line: #2E333D; --edge: #6B7280;
+  --fg: #E5E7EB; --muted: #A1A1AA; --accent: #38BDF8; --on-accent: #0F172A; --dest: #F59E0B; --ok: #4ADE80; --warn: #FBBF24;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px;
+  --radius: 8px; --radius-sheet: 16px; --target: 48px;
+  --text-s: 13px; --text-m: 15px; --text-l: 17px; --text-xl: 24px;
+  --font: "DM Sans", system-ui, sans-serif;
+}
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: var(--text-m)/1.45 var(--font); -webkit-tap-highlight-color: transparent; }
+body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+button, select { font: inherit; color: inherit; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn { min-height: var(--target); padding: 0 var(--space-4); display: inline-flex; align-items: center; justify-content: center; font-weight: 600; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+.btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-size: var(--text-l); }
+.btn:disabled { opacity: 0.45; }
+select { min-height: var(--target); width: 100%; padding: 0 var(--space-3); background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; font-weight: 500; }
+.bar { display: flex; align-items: center; gap: var(--space-3); padding: max(var(--space-3), env(safe-area-inset-top)) var(--space-4) var(--space-3); background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar .what { flex: 1; min-width: 0; display: grid; }
+.bar .what small { color: var(--muted); font-size: var(--text-s); }
+.bar .what b { font-size: var(--text-l); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .dist { font-size: var(--text-xl); font-weight: 600; color: var(--accent); white-space: nowrap; }
+.mid { flex: 1; position: relative; min-height: 0; }
+#planMap { position: absolute; inset: 0; width: 100%; height: 100%; }
+.panel { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; }
+.panel h1 { margin: 0; font-size: var(--text-xl); line-height: 1.2; }
+.panel p { margin: 0; }
+.muted { color: var(--muted); }
+.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 28px 1fr; gap: var(--space-3); align-items: start; color: var(--muted); counter-increment: s; }
+.steps li::before { content: counter(s); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--fg); font-weight: 600; font-size: var(--text-s); }
+.steps li b { color: var(--fg); font-weight: 600; }
+.row { display: grid; grid-template-columns: 1fr auto; gap: var(--space-2); }
+.status { display: flex; align-items: center; gap: var(--space-2); font-weight: 600; }
+.status i { width: 10px; height: 10px; border-radius: 50%; background: var(--warn); flex: none; }
+.status.ok i { background: var(--ok); }
+#ar { position: fixed; inset: 0; display: flex; flex-direction: column; pointer-events: none; }
+#ar .bar, #ar .panel { pointer-events: auto; }
+#ar .mid { pointer-events: none; }
+#ar.toast .panel { padding-bottom: 150px; }
+#ar .bar { padding: max(44px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) var(--space-3) max(24px, env(safe-area-inset-left)); }
+.frame { position: absolute; left: 50%; top: 50%; width: 44vmin; height: 44vmin; max-width: 200px; max-height: 200px; transform: translate(-50%, -50%); border-radius: 16px; box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 6px rgba(0, 0, 0, 0.45); }
+.frame.found { box-shadow: 0 0 0 4px var(--ok), 0 0 0 7px rgba(0, 0, 0, 0.45); }
+.frame span { position: absolute; left: 0; right: 0; top: calc(100% + 14px); text-align: center; font-weight: 600; text-shadow: 0 1px 4px #000; }
+#liveMap { position: absolute; right: var(--space-3); top: var(--space-3); width: 38vmin; height: 38vmin; max-width: 200px; max-height: 200px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface), 0 4px 16px rgba(0, 0, 0, 0.5); }
+#ar:has(.guide:not([hidden])) #liveMap { top:auto; bottom:14px; width:26vmin; height:26vmin; max-width:118px; max-height:118px; }
+#ar .panel p:empty { display:none; }
+#ar .row { grid-template-columns:minmax(0,1fr) auto; }
+:root { --glass-line: rgba(255, 255, 255, 0.16); --glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08); --glass-blur: blur(14px) saturate(1.4); }
+#ar .bar, #ar .panel { background: rgba(26, 29, 36, 0.62); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow); border-color: var(--glass-line); }
+.btn, select { -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow); border-color: var(--glass-line); }
+#liveMap { -webkit-backdrop-filter: blur(6px) saturate(1.2); backdrop-filter: blur(6px) saturate(1.2); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22), 0 4px 16px rgba(0, 0, 0, 0.45); }
+@media (max-height:500px) {
+  #ar .bar { padding:6px 14px; }
+  #ar .panel, #ar.toast .panel { padding:8px 14px; gap:4px; }
+}
+</style>
+
+</head>
+<body>
+
+<div id="plan" style="display: contents">
+  <div class="bar"><div class="what"><small>NammaSpace AR</small><b id="sceneName">Hallway and bedroom</b></div><span class="dist" id="planDist"></span></div>
+  <div class="mid"><canvas id="planMap" aria-label="Top-down map of the house with your start point and route"></canvas></div>
+  <div class="panel">
+    <h1 id="planTitle">Loading the map…</h1>
+    <label id="fromRow" hidden><span class="muted">Where are you now?</span><select id="from"></select></label>
+    <label><span class="muted">Where do you want to go?</span><select id="to"></select></label>
+    <ol class="steps">
+      <li><span>Tap <b>Start AR</b> and allow the camera.</span></li>
+      <li><span id="step2">Point the camera at the <b id="stickerName">QR sticker</b>. This tells the phone which way you are facing.</span></li>
+      <li><span>Follow the <b>chevrons</b> and blue path to the orange pin.</span></li>
+    </ol>
+    <p id="planNote" class="muted" hidden></p>
+    <button type="button" class="btn primary" id="startBtn" disabled>Start AR</button>
+  </div>
+</div>
+
+<div id="ar" hidden>
+  <div class="bar"><div class="what"><small id="arStep">Step 2 of 3</small><b id="arWhat"></b></div><span class="dist" id="arDist"></span><button type="button" class="btn" id="exitBtn">Exit</button></div>
+  <div class="mid"><div class="frame" id="frame"><span id="frameText">Point this square at the sticker</span></div><canvas id="liveMap" width="400" height="400" aria-label="Live map, turns with you"></canvas></div>
+  <div class="panel">
+    <p class="status" id="status" role="status" aria-live="polite"><i></i><span id="statusText"></span></p>
+    <p id="help" class="muted"></p>
+    <button type="button" class="btn primary" id="lockBtn" hidden>Lock here</button>
+    <div class="row" id="walkRow" hidden><select id="go" aria-label="Where to go"></select><button type="button" class="btn" id="rescanBtn">Scan again</button></div>
+  </div>
+</div>
+
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+<script type="module">import * as THREE from "three"; window.THREE = THREE;</script>
+<script src="nav.js"></script>
+<script src="guide.js"></script>
+<script src="ar.js"></script>
+</body>
+</html>
