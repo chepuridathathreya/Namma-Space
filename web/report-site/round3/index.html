@@ -18,9 +18,10 @@
 <p>Choose “Stage” in the lobby. The viewer leads you to the granite steps. Press E or tap the door to enter the auditorium, where the route continues around the seats. Each room has its own 3D scene and walkable map.</p>
 <p><a href="https://namma-space.pages.dev/venue/">Open the live venue</a> &nbsp; / &nbsp; <a href="https://namma-space.pages.dev/venue/auditorium/">Go straight to the auditorium</a> &nbsp; / &nbsp; <a href="https://namma-space.pages.dev/#compare">Drag-to-compare photo and reconstruction</a></p>
 <div class="grid"><figure><img src="lobby.jpg" alt="Navigation arrows near the lobby lifts"><figcaption>The third-floor lobby has 20 places.</figcaption></figure><figure><img src="stage-view.jpg" alt="The stage in the auditorium model"><figcaption>The auditorium has 25 places.</figcaption></figure></div>
-<nav class="toc" aria-label="On this page"><a href="#capture">1. Capture SOP</a><a href="#reconstruction">2. 3D reconstruction and layout checks</a><a href="#routing">3. A* pathfinding and route tests</a><a href="#results">4. Image quality and limits</a><a href="#compare">Photo vs reconstruction</a></nav>
+<nav class="toc" aria-label="On this page"><a href="#capture">1. Capture SOP</a><a href="#reconstruction">2. 3D reconstruction and layout checks</a><a href="#places">3. Places (POIs)</a><a href="#routing">4. A* pathfinding and route tests</a><a href="#results">5. Image quality and limits</a><a href="#ar">6. AR navigation</a><a href="#compare">Photo vs reconstruction</a></nav>
 <h2 id="capture">1. Capture SOP</h2>
-<p>We recorded 45.5 minutes across four 4K videos at 30 frames per second and took 338 photographs. Our standard operating procedure now keeps rooms separate from capture through training.</p>
+<p>We recorded 45.5 minutes across four 4K videos (the auditorium walk at 30 frames per second, the other three at 25) and took 338 photographs. Our standard operating procedure now keeps rooms separate from capture through training.</p>
+<p><strong>Interruption on site.</strong> The plan was one continuous run per room. During the auditorium capture someone entered and closed the door, so that take stopped and was filmed again. The venue therefore came in four separate pieces, which broke the camera path between takes and caused the layout problem in section 2. The SOP now covers guarding the door, restarting with overlap from an already filmed spot, and checking each take on its own.</p>
 <ol><li><strong>Set up the phone.</strong> Lock exposure, hold the camera about 1.4 m above the floor and check a short test clip for blur.</li>
 <li><strong>Cover one room at a time.</strong> Walk slowly through the aisles and around the perimeter. Keep overlapping views of the floor and fixed features. Finish where you started.</li>
 <li><strong>Record the doorway.</strong> Film the approach, steps and exit in one short clip. Capture the reverse direction where possible. Take close photos of signs and door frames.</li>
@@ -32,8 +33,9 @@
 <div class="grid"><figure><img class="map" src="combined.jpg" alt="Overhead paths with the auditorium compressed into a narrow band"><figcaption>Combined model. The blue paths collapse together.</figcaption></figure><figure><img class="map" src="separate.jpg" alt="Distinct camera passes across the separate auditorium"><figcaption>Separate auditorium. The aisle passes are distinct.</figcaption></figure></div>
 <p><strong>Before training,</strong> compare the overhead tracks with the actual walk. Reject a map if rooms overlap or distinct aisles collapse. Rebuild the affected room and repeat the check.</p>
 <p>We trained each room separately for 30,000 steps in gsplat. Markov Chain Monte Carlo (MCMC) moves weak Gaussians to more useful regions within a budget of 1.5 million per room. We aligned the scenes to the floor, removed stray Gaussians and linked the two door positions manually.</p>
-<h2 id="routing">3. A* pathfinding</h2>
-<p>OWLv2 suggests objects. A person checks each name and assigns a reachable standing spot beside it. Search supports English, Hindi and Telugu. The standing spot gives the algorithm a target even when the object itself occupies a blocked cell.</p>
+<h2 id="places">3. Places (POIs)</h2>
+<p>OWLv2 suggests objects. A person checks each name and assigns a reachable standing spot beside it. Search supports English, Hindi and Telugu. The standing spot gives the algorithm a target even when the object itself occupies a blocked cell. The lobby has 20 places and the auditorium 25.</p>
+<h2 id="routing">4. A* pathfinding</h2>
 <ol><li><strong>Build a 2.5D grid.</strong> Each 10 cm cell stores one floor height. Camera paths and scene points identify open floor and obstacles. The map adds a 25 cm margin around obstacles.</li>
 <li><strong>Search eight neighbours.</strong> A* prioritizes the lowest <code>f = g + h</code>. The cost so far, <em>g</em>, uses 1 for a straight step and √2 for a diagonal. The auditorium adds a penalty near obstacles. The octile estimate <em>h</em> counts the remaining diagonal and straight steps on an open grid.</li>
 <li><strong>Check corners.</strong> A diagonal requires both adjacent side cells to be open. The viewer removes intermediate turns only when the shortcut has a clear line of sight and meets the clearance check.</li>
@@ -41,7 +43,7 @@
 <figure><img src="stage.png" style="max-height:440px;margin:auto" alt="Computed path from the green entrance marker along walkable cells to the red stage marker"><figcaption>The red line follows the auditorium grid from the green entrance marker to the stage. Pale cells are walkable. Dark cells are blocked or outside the mapped floor. The model estimates 10.9 m for this route.</figcaption></figure>
 <h3>Can the navigator reach every destination?</h3>
 <p>We ran the viewer’s A* search from each room’s default start to every saved standing spot. It returned a path for all 20 lobby destinations and all 25 auditorium destinations. This test checks connectivity in the saved grids. Physical route accuracy and AR tracking require separate field tests.</p>
-<h2 id="results">4. Image quality and limits</h2>
+<h2 id="results">5. Image quality and limits</h2>
 <p>We held out every eighth image and compared the rendered view with the original. Higher PSNR and SSIM indicate closer agreement. Lower LPIPS indicates greater perceptual similarity.</p>
 <h3 id="compare">Photo and reconstruction, same camera</h3>
 <p>Each pair places the rendered scene at the exact camera position and lens of a real video frame, so differences come from the reconstruction alone. The photo is on the left and the render on the right.</p>
@@ -53,6 +55,8 @@
 <tr><td>Auditorium</td><td>70 min</td><td>22.18</td><td>0.789</td><td>0.362</td><td>6,193</td></tr></tbody></table></div>
 <p>The auditorium scored higher on pixel accuracy, while the lobby preserved structure and perceptual detail better. The seating tiers appear smoother than the real steps, and the rear entrance lacks detail.</p>
 <p><strong>Browser rendering.</strong> The lobby uses 250,222 splats (244,173 plus a 6,049-splat floor patch). The auditorium uses 1.5 million on higher-performance GPUs and 397,032 on phones and lower-power GPUs.</p>
-<p><strong>AR prototype.</strong> At Research Park, the system localized 41 of 48 camera requests in 0.4 to 0.8 seconds per request. We have no equivalent result for this auditorium.</p>
+<h2 id="ar">6. AR navigation</h2>
+<p>The phone sends one camera frame with its lens values to a server on our laptop GPU. NetVLAD finds the 8 most similar map images, SuperPoint features are matched with LightGlue, and PnP with RANSAC gives the position, needing at least 50 inliers within 12 px. The server tries the other room if the first cannot place the photo.</p>
+<ul><li><strong>Lobby, frames left out of the map:</strong> 25 of 25 located, median error 5 cm.</li><li><strong>Auditorium, frames left out of the map:</strong> 29 of 30, median 2 cm; 2 wrong locks on look-alike chairs were caught by the 1.5 m rule.</li><li><strong>Live phone test, 17 December:</strong> the auditorium located 13 of 24 frames; the misses were blurred or too close.</li><li><strong>Earlier, at Research Park:</strong> 41 of 48 camera requests located in 0.4 to 0.8 s each.</li></ul>
 <p><a href="../report/index.html">Round 2 technical report</a> &nbsp; / &nbsp; <a href="../index.html#live-demo">Earlier browser demo</a> &nbsp; / &nbsp; <a href="https://github.com/chepuridathathreya/Namma-Space">Project repository</a></p>
 </div></body></html>
